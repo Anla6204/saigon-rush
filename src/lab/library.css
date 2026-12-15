@@ -310,7 +310,7 @@ body:has(.lab-library[open]) #modal-lab {
 .admin-list {
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
 .admin-list h3 {
   margin: 0;
@@ -667,3 +667,112 @@ body:has(.lab-library[open]) #modal-lab {
   line-height: 1.4;
 }
 .admin-row small[data-lesson]:empty { display: none; }
+
+#curve {
+  border-block: 1px solid #ded7c4;
+  font-size: 13px;
+}
+#curve summary {
+  font-weight: 700;
+  line-height: 22px;
+  color: #123e49;
+}
+#curve summary span {
+  float: right;
+  color: #08766b;
+  font-size: 12px;
+}
+#curve .curve-warn, .curve-gaps strong, #lib-batch-form #pace-note {
+  color: #ab371f;
+}
+#pace-note:empty { display:none; }
+.curve-body { padding: 0 3px 10px; }
+.curve-info, .curve-axis, .curve-gaps, .curve-gaps div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.curve-info, .curve-axis, .curve-body small, .curve-scale {
+  color: #506668;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.curve-info strong { color: #08766b; }
+.curve-chart { display:flex; gap:6px; margin-top:6px; }
+.curve-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  line-height: 1;
+  font-size: 11px;
+}
+.curve-plot { flex: 1; position: relative; height: clamp(88px,13vh,132px); }
+.curve-plot svg { width: 100%; height: 100%; }
+.curve-plot :is(path,line,polyline) { vector-effect: non-scaling-stroke; stroke-width: 3; stroke-linejoin:round; }
+.curve-plot .curve-grid { stroke: #ddd6c3; stroke-width: 1; }
+.curve-plot i, .curve-plot b {
+  position: absolute;
+  border-radius: 50%;
+  background: #08766b;
+  border: 2px solid #fff9e8;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%,-50%);
+}
+.curve-plot b {
+  background: #ffcf49;
+  border: 3px solid #123e49;
+  width: 16px;
+  height: 16px;
+}
+#curve input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.curve-plot:has(input:focus-visible) { outline: 2px solid #08766b; outline-offset: 2px; }
+.curve-axis { margin-left: 25px; font-size: 11px; }
+.curve-gaps { gap: 4px 12px; margin-top: 9px; font-size: 12px; }
+.curve-gaps div { gap: 5px; }
+#curve #fill-gaps {
+  margin: 10px 0 6px;
+  width: 100%;
+  min-height: 42px;
+  background: #d9f1e7;
+  color: #075d53;
+  box-shadow: 0 3px #9ecdc0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.curve-body small { display:block; text-align:center; }
+
+.curve-plot i.proposed {
+  background: #b4f5de;
+  border-color: #08766b;
+}
+.admin-bottom #range button {
+  display: inline;
+  min-height: 30px;
+  min-width: 0;
+  width: auto;
+  padding: 0 3px;
+  background: transparent;
+  color: #08766b;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+.admin-list::-webkit-scrollbar { display: none; }
+#curve summary { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+#curve summary::before { content: "▸"; }
+#curve[open] summary::before { content: "▾"; }
+#curve summary span { margin-left: auto; }

@@ -5,8 +5,8 @@ Ngày 16-12-2026. Tài liệu này thay thế luồng Thư viện, Trong game v�
 ## Từ ý tưởng đến bản chơi được
 
 1. Trong Puzzle Lab, chạm một dòng để chỉnh sửa trên phố 3D hoặc chọn **Tạo màn** để xếp tay. Bấm **Lưu** để chuyển sang hàng chờ.
-2. **Tạo hàng loạt** hiển thị giới hạn 50 màn mỗi lần. Nhập 1–50 màn, chọn nhanh khoảng điểm hoặc sửa **Điểm đầu** và **Điểm cuối**, rồi chọn phủ bạt nếu cần. **Tạo để xem trước** tự chọn xe, màu, kích thước, ô chờ, tên khu phố và số ngẫu nhiên mới. Xe bị chắn mới được phủ bạt. Mốc bắt đầu là 30 điểm mục tiêu. Mức đo có thể khác mục tiêu. Trình tạo từng màn có tùy chọn phủ bạt riêng.
-3. Trong **Chờ duyệt**, đánh dấu những màn cần áp dụng. Hệ thống đo cả chiến dịch, thay bản sửa tại đúng mã màn và sắp xếp ổn định theo điểm tăng dần. Màn bằng điểm giữ thứ tự cũ. Vị trí dự kiến hiện ngay bên tên. Nếu hai màn liền kề cách nhau hơn 20 điểm, Lab đề nghị thêm màn trung gian. Cảnh báo này không chặn admin.
+2. **Tạo hàng loạt** hiển thị giới hạn 50 màn mỗi lần. Nhập 1–50 màn, chọn nhanh khoảng điểm hoặc sửa **Mức đầu** và **Mức cuối**, rồi chọn phủ bạt nếu cần. **Tạo để xem trước** tự chọn xe, màu, kích thước, ô chờ, tên khu phố và số ngẫu nhiên mới. Xe bị chắn mới được phủ bạt. Mốc bắt đầu là 30 điểm mục tiêu. Mức đo có thể khác mục tiêu. Trình tạo từng màn có tùy chọn phủ bạt riêng.
+3. Trong **Chờ duyệt**, đánh dấu những màn cần áp dụng. Hệ thống đo cả chiến dịch, thay bản sửa tại đúng mã màn và sắp xếp ổn định theo điểm tăng dần. Màn bằng điểm giữ thứ tự cũ. Vị trí dự kiến hiện ngay bên tên. Nếu hai màn liền kề cách nhau hơn 12 điểm, Lab đề nghị thêm màn đệm. Cảnh báo này không chặn admin.
 4. **Áp dụng vào game** xác nhận trước khi ghi, kiểm tra lại trên máy chủ, đánh lại thứ tự và cập nhật danh sách trò chơi. ID của màn cũ được giữ khi đổi thứ tự. Tạo mới dùng ID mới. Một lần áp dụng tối đa 50 thay đổi. Cần build và triển khai lại để phân phối cho máy khác.
 5. Biểu tượng thùng rác xóa một màn đã áp dụng. **… → Xóa tất cả màn trong game** dọn chiến dịch. Cả hai đều cần xác nhận. Các thay đổi chưa duyệt vẫn còn trong trình duyệt, bản sửa của màn đã xóa trở thành ứng viên mới. Khi trống, nút chơi bị khóa và Lab vẫn mở được.
 6. Menu … có nhập và xuất JSON. Các nhóm cũ từ IndexedDB được đọc thành hàng chờ trên cùng trình duyệt và cổng. Dùng Phân tích trên trình sửa để xem kết quả từng bot.
@@ -23,9 +23,17 @@ Thiết kế dựa trên yêu cầu người chơi và luật trong src/core/rul
 
 ## Tạo đợt tiếp theo
 
-Số thứ tự màn và điểm độ khó độc lập. Lab đo lại cả màn trong game và hàng chờ, lấy điểm cao nhất của màn có lời giải cộng 1 để gợi ý điểm đầu, trong giới hạn 15–100. Khi chưa có màn, khoảng mặc định là 15–72. Điểm cuối gợi ý ít nhất 72 và cao hơn điểm đầu 20 nếu còn đủ khoảng trên thang 100. Khi đã đạt 100, chọn lại khoảng để thêm màn trung gian. Nếu đã nhập tay, kết quả đo về sau không ghi đè lựa chọn đó.
+Số thứ tự màn và điểm độ khó độc lập. Lab gợi ý điểm đầu cao hơn điểm cao nhất đang có trong game và hàng chờ 1 điểm, riêng sau 15 là 17 để giữ bài làm quen. Giới hạn từ 15 đến 100. Điểm cuối tự gợi ý theo số màn, khoảng 10 điểm mỗi bước sau hai màn làm quen. Ví dụ 5 màn đầu có khoảng gợi ý 15–47, 8 màn đầu có khoảng 15–72. Khi tạo tiếp, mức trần gợi ý là giá trị lớn hơn giữa 72 và điểm đầu cộng 20, tối đa 100. Tạo một màn sau phần làm quen được chừa thêm tối đa 5 điểm để tìm lời giải. Khi đã đạt 100, chọn lại khoảng để thêm màn trung gian. Nếu đã nhập tay hoặc bấm chọn nhanh, thay đổi số màn không ghi đè lựa chọn đó. Khi dải rộng, Lab gợi ý số màn để tăng đều.
 
 Chọn nhanh Dễ → Khó đặt 15–72, Dễ đặt 15–29, Vừa đặt 30–54, Khó đặt 55–100. Chỉ nhận màn có điểm mô phỏng trong khoảng, kể cả hai đầu. Khoảng hẹp có thể trả ít màn hơn yêu cầu. Lab báo số thực tạo. Nhập sai sẽ có thông báo tiếng Việt ngay trong bảng. Xóa khỏi hàng chờ, xóa khỏi game và áp dụng dùng hộp xác nhận của Lab. Hủy hoặc Escape giữ nguyên dữ liệu và lựa chọn.
+
+## Biểu đồ và màn đệm
+
+Khi có ít nhất 2 màn hợp lệ, mở **Biểu đồ độ khó** và chạm hoặc kéo trên đường biểu diễn để đọc từng điểm. Có thể dùng phím mũi tên. Trục ngang là thứ tự chơi, trục dọc là điểm mô phỏng từ 0 đến 100. Đoạn đỏ tăng trên 12 điểm. Khi chọn bản sửa hoặc màn mới, biểu đồ chuyển sang thứ tự dự kiến sau khi áp dụng. Bỏ chọn để đối chiếu với bản đang chơi. Với tối đa 25 màn, chấm xanh nhạt đánh dấu màn chờ duyệt. Danh sách dài dùng đường liên tục, trượt xem trạng thái từng màn.
+
+Bấm **Tạo thử … màn đệm** để tìm màn nằm giữa các cặp tăng nhanh. Lab giữ nguyên các lựa chọn trước và đưa màn tìm được vào hàng chờ. Nếu cần, bỏ chọn, xóa hoặc thử lại. Mốc 12 là cảnh báo, không chặn admin. Bấm **Áp dụng** mới ghi game. Mỗi lượt áp dụng vẫn giới hạn 50 thay đổi.
+
+Thử ngày 16-12-2026 với dãy 15, 17, 39, 49, 66. Hai vị trí gợi ý là 28 và 58. Với năm mã ngẫu nhiên 42, 813, 55, 176 và 1256, cả năm lần tìm được hai màn có lời giải. Bước lớn nhất giảm từ 22 xuống 11–12 điểm. Đây là mô phỏng, chưa đo trên người chơi. Kịch bản [kiểm tra trình duyệt](tools/qa_curve.mjs) cần một chiến dịch có đoạn tăng nhanh, thử trên bộ 5 màn và nhập thêm 50 màn mẫu trong phiên tách biệt.
 
 ## Phân bổ điểm trong một lần tạo hàng loạt
 

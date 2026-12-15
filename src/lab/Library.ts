@@ -1,10 +1,12 @@
+import { drawCurve } from './curvePanel';
+import { gaps, recommendedCount } from './curve';
 import { type DifficultyReport } from '../core/difficulty';
 import { lessonsFor, lessonTitles, type Lesson } from '../levels/tutorial';
 import { blankLevel, type LevelLoader } from '../levels/levelLoader';
 import type { SavedScreen } from './catalog';
 import { type LevelData } from '../core';
 import { openCatalog, readCatalog, writeCatalog, draftSafe, type Catalog, type Item } from './catalog';
-import { automaticRecipe, nextRange, rangedRecipe, signature, type Recipe, type Candidate } from './production';
+import { automaticRecipe, bridgeRecipe, nextRange, rangedRecipe, signature, type Recipe, type Candidate } from './production';
 import { themes, art } from './pieces';
 import { cells } from './layout';
 
@@ -35,6 +37,7 @@ export class Library {
   private message = '';
   private recipe: Recipe = automaticRecipe(5, 0);
   private suggest?: () => void;
+  private curveOpen = true;
 
   private base!: LevelData;
   private live: Item[] = [];
@@ -157,7 +160,20 @@ export class Library {
     } else {
       d.querySelectorAll('[data-lesson]').forEach(el => el.textContent = '');
     }
-    const jump = all.findIndex((item, i) => i > 0 && score(item) - score(all[i - 1]!) > 20);
+    const panel = d.querySelector<HTMLDetailsElement>('#curve')!;
+    const scores = all.map(score);
+    panel.hidden = all.length < 2;
+    if (ready && !panel.hidden) {
+      drawCurve(panel, scores, selected.length, all.map(item => this.active.has(item.key)), this.live.map(score), () => {
+        const recipe = bridgeRecipe(scores, crypto.getRandomValues(new Uint32Array(1))[0]!, this.recipe.cover ?? true);
+        if (recipe.count) this.run(recipe);
+      });
+    } else if (!panel.hidden) {
+      panel.innerHTML = all.some(i => this.results.has(i.key) && !Number.isFinite(score(i)))
+        ? '<summary>Cần kiểm tra lời giải để xem biểu đồ</summary>'
+        : '<summary>Đang đo độ khó…</summary>';
+    }
+    const jump = ready ? gaps(scores)[0] : undefined;
     items.forEach((item, i) => {
       const position = d.querySelector<HTMLElement>('[data-position="' + i + '"]');
       if (position)
@@ -165,10 +181,19 @@ export class Library {
     });
     order.textContent =
       selected.length && ready
-        ? jump > 0
-          ? `Màn ${jump} → ${jump + 1} tăng ${score(all[jump]!) - score(all[jump - 1]!)} điểm. Nên thêm màn ở giữa.`
+        ? jump
+          ? `Màn ${jump.index} → ${jump.index + 1} tăng ${jump.delta}.`
           : 'Thứ tự mới · Từ dễ đến khó'
         : '';
+    if (ready && selected.length && !panel.hidden) {
+      const view = document.createElement('button');
+      view.textContent = 'Xem biểu đồ';
+      view.onclick = () => {
+        panel.open = true;
+        panel.scrollIntoView({ block: 'start' });
+      };
+      order.append(' · ', view);
+    }
     btn.disabled = !selected.length || !ready || selected.length > 50;
     btn.textContent =
       selected.length > 50
@@ -313,10 +338,11 @@ export class Library {
       <nav><button id="new-level">＋ Tạo màn</button><button class="lib-main" id="batch">Tạo hàng loạt</button></nav>
       <div class="lib-status" role="status"></div>
       <div class="admin-list">
+      <details id="curve" ${this.curveOpen ? 'open' : ''}></details>
       <h3>Trong game · ${this.live.length} màn</h3>
       ${this.live.map(row).join('') || '<p>Chưa có màn nào được áp dụng.</p>'}
       ${pending.length ? `<h3 id="queued">Chờ duyệt · ${pending.length} <button id="select-all">Chọn / bỏ tất cả</button></h3>${pending.map((p, i) => row(p, this.live.length + i)).join('')}` : ''}
-      <details><summary>Cách tính độ khó</summary>Điểm 0–100, càng cao càng khó. Ba bot chơi 200 lượt mỗi bot. Tỷ lệ thua chiếm 80%, lớp xe chắn 10%, sức ép bãi 10%. Mỗi xe còn phủ bạt lúc đầu cộng 2 điểm, tối đa 6. Tổng tối đa 100. Ở bàn 6 xe, 2 màu và 4 ô chờ, trộn kiểu xe cùng màu cộng 2 điểm. Chạm màn rồi chọn Phân tích để xem chi tiết.</details></div>
+      <details><summary>Cách tính độ khó</summary>Thang độ khó 0–100, càng cao càng khó. Đoạn đỏ tăng trên 12. Chấm xanh nhạt là màn chờ duyệt. Ba bot chơi 200 lượt mỗi bot. Tỷ lệ thua chiếm 80%, lớp xe chắn 10%, sức ép bãi 10%. Mỗi xe còn phủ bạt lúc đầu cộng 2, tối đa 6. Tổng tối đa 100. Ở bàn 6 xe, 2 màu và 4 ô chờ, trộn kiểu xe cùng màu cộng 2. Chạm màn rồi chọn Phân tích để xem chi tiết.</details></div>
       <div class="admin-bottom"><small id="range"></small>${pending.length ? '<div class="review-actions"><button id="discard-selected" hidden></button><button class="lib-main" id="publish"></button></div>' : '<small>Chạm một màn để sửa hoặc chơi thử.</small><button hidden id="publish"></button>'}</div>
       <dialog class="lib-sheet"><form method="dialog"><button id="lib-import">Nhập bộ JSON</button><button id="delete-all" ${this.live.length ? '' : 'disabled'}>Xóa tất cả màn trong game</button><button id="lib-export">Xuất danh sách</button><button>Đóng</button></form></dialog><input type="file" accept=".json" id="lib-file" hidden>
       </section>`;
@@ -324,6 +350,8 @@ export class Library {
     this.message = '';
     const click = (id: string, fn: () => void) =>
       d.querySelector<HTMLButtonElement>('#' + id)?.addEventListener('click', fn);
+    const curve = d.querySelector<HTMLDetailsElement>('#curve')!;
+    curve.ontoggle = () => { this.curveOpen = curve.open; };
     click('lib-close', () => d.close());
     click('delete-all', () => void this.publish(this.live.map((x) => x.key)));
     click('files', () => d.querySelector('dialog')!.showModal());
@@ -375,7 +403,7 @@ export class Library {
     d.querySelectorAll<HTMLElement>('article').forEach((el, i) => {
       const item = rows[i]!,
         live = i < this.live.length;
-      if (item.key === this.focusKey) el.scrollIntoView({ block: 'start' });
+      if (!this.curveOpen && item.key === this.focusKey) el.scrollIntoView({ block: 'start' });
       el.querySelector<HTMLButtonElement>('.edit-row')!.onclick = () => {
         const edit = live ? (pending.find((p) => p.target === item.key) ?? item) : item;
         this.apply(structuredClone(edit.level), { key: edit.key, original: edit.level, live: live && edit === item });
@@ -400,14 +428,14 @@ export class Library {
         <button type="button" aria-label="Giảm" data-step="-1">−</button>
         <input id="batch-count" type="number" inputmode="numeric" min="1" max="50" required name="count" value="${this.recipe.count}">
         <button type="button" aria-label="Tăng" data-step="1">+</button></div>
-      <fieldset><legend>Độ khó <small>15–100 điểm</small></legend>
+      <fieldset><legend>Độ khó <small>15–100</small></legend>
         <div class="ranges">${['Dễ → Khó', 'Dễ', 'Vừa', 'Khó'].map((t,i) =>
           `<button type="button" data-preset="${i}">${t}</button>`).join('')}</div>
         <div class="score-fields">
-          <label>Điểm đầu<input name="start" type="number" inputmode="numeric" min="15" max="100" required></label>
-          <label>Điểm cuối<input name="end" type="number" inputmode="numeric" min="15" max="100" required></label>
+          <label>Mức đầu<input name="start" type="number" inputmode="numeric" min="15" max="100" required></label>
+          <label>Mức cuối<input name="end" type="number" inputmode="numeric" min="15" max="100" required></label>
         </div>
-        <p id="score-note"></p>
+        <p id="score-note"></p><p id="pace-note"></p>
       </fieldset>
       <label class="cover-option"><input type="checkbox" name="cover" ${this.recipe.cover ? 'checked' : ''}>Phủ bạt xe từ mức Vừa</label>
       <p id="batch-error" role="alert"></p>
@@ -458,7 +486,7 @@ export class Library {
       });
       this.data.chapters.push({ name: data.name + ' (nhập)', items });
       this.selectChapter(this.data.chapters.length - 1);
-      await this.save('Đã nhập ' + items.length + ' màn. Đang đo lại độ khó.');
+      await this.save('Đã nhập ' + items.length + ' màn.');
     } catch {
       this.warn('Tệp bộ màn không hợp lệ. Màn đã lưu giữ nguyên.');
     }
@@ -474,9 +502,12 @@ export class Library {
     const validate = () => {
       const n = count.valueAsNumber, a = start.valueAsNumber, b = end.valueAsNumber;
       const error = !Number.isInteger(n) || n < 1 || n > 50 ? 'Nhập từ 1 đến 50 màn mỗi lần.'
-        : [a,b].some(x => !Number.isInteger(x) || x < 15 || x > 100) ? 'Nhập điểm nguyên từ 15 đến 100.'
-        : b < a ? 'Điểm cuối phải bằng hoặc cao hơn điểm đầu.' : '';
+        : [a,b].some(x => !Number.isInteger(x) || x < 15 || x > 100) ? 'Nhập số nguyên từ 15 đến 100.'
+        : b < a ? 'Mức cuối phải bằng hoặc cao hơn mức đầu.' : '';
       form.querySelector('#batch-error')!.textContent = error;
+      const min = recommendedCount(a, b);
+      form.querySelector('#pace-note')!.textContent = !error && n < min
+        ? `Để tăng đều từ ${a} đến ${b}, nên tạo ít nhất ${min} màn.` : '';
       submit.disabled = !!error;
       buttons.forEach((btn,i) => btn.setAttribute('aria-pressed', String(presets[i]![0] === a && presets[i]![1] === b)));
       form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(btn =>
@@ -492,7 +523,7 @@ export class Library {
     let edited = false;
     this.suggest = () => {
       if (rows.some(item => !this.results.has(item.key))) {
-        note.textContent = 'Đang đo các màn hiện có để gợi ý điểm tiếp theo…';
+        note.textContent = 'Đang đo các màn hiện có để gợi ý độ khó tiếp theo…';
         if (!edited) submit.disabled = true;
         return;
       }
@@ -501,8 +532,8 @@ export class Library {
         const report = this.results.get(row.key);
         if (report?.status === 'solvable') highest = Math.max(highest, report.score);
       }
-      const range = nextRange(highest);
-      note.textContent = highest ? 'Cao nhất trong game và hàng chờ là ' + highest + ' điểm.'
+      const range = nextRange(highest, Math.max(1, Math.min(50, count.valueAsNumber || 1)));
+      note.textContent = highest ? 'Cao nhất trong game và hàng chờ là ' + highest + '.'
         : 'Màn mới được xếp từ dễ đến khó.';
       if (!edited) fill(range.start, range.end);
     };
@@ -510,6 +541,7 @@ export class Library {
     this.suggest();
     form.oninput = (e) => {
       if (e.target === start || e.target === end) edited = true;
+      if (!edited && e.target === count) this.suggest?.();
       validate();
     };
     buttons.forEach((button,i) => button.onclick = () => {
@@ -518,6 +550,7 @@ export class Library {
     });
     form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(btn => btn.onclick = () => {
       count.value = String(Math.min(50, Math.max(1, (Number(count.value) || 0) + Number(btn.dataset.step))));
+      if (!edited) this.suggest?.();
       validate();
     });
     form.onsubmit = (e) => {
@@ -528,7 +561,7 @@ export class Library {
       this.run();
     };
   }
-  private run() {
+  private run(recipe = this.recipe) {
     this.inspector?.terminate();
     this.suggest = undefined;
     const d = this.dialog;
@@ -554,15 +587,15 @@ export class Library {
         }
         if (m.done) {
           const progress = d.querySelector('progress')!;
-          progress.max = this.recipe.count;
+          progress.max = recipe.count;
           progress.value = m.done;
-          d.querySelector('p')!.textContent = `Đã kiểm tra ${m.done}/${this.recipe.count} · Giữ ${m.kept} màn`;
+          d.querySelector('p')!.textContent = `Đã kiểm tra ${m.done}/${recipe.count} · Giữ ${m.kept} màn`;
           return;
         }
         worker.terminate();
         const { list } = m.result as { list: Candidate[]; failed: number; duplicates: number };
         if (!list.length) {
-          fail('Chưa tìm được màn trong khoảng điểm này. Hãy mở rộng khoảng điểm.');
+          fail(recipe.bridges ? 'Chưa tìm được màn đệm phù hợp. Hãy thử lại.' : 'Chưa tìm được màn trong khoảng độ khó này. Hãy mở rộng khoảng độ khó.');
           return;
         }
         const items = list.map((c) => ({
@@ -575,14 +608,19 @@ export class Library {
           key: uid(),
         }));
         this.data.chapters.push({ name: themes[items[0]!.level.theme], items, generated: true });
-        this.selectChapter(this.data.chapters.length - 1);
-        void this.save(`Đã tạo ${items.length}/${this.recipe.count} màn có lời giải.`);
+        if (recipe.bridges) {
+          for (const item of items) this.active.add(item.key);
+          this.focusKey = undefined;
+          this.curveOpen = true;
+        } else this.selectChapter(this.data.chapters.length - 1);
+        const result = `Đã tạo ${items.length}/${recipe.count} màn${recipe.bridges ? ' đệm' : ''} có lời giải.`;
+        void this.save(result + (items.length < recipe.count ? ' Chưa tìm đủ màn trong khoảng độ khó.' : ''));
       };
       const exclude = [
         ...this.live.map((x) => x.level),
         ...this.data.chapters.flatMap((c) => c.items.map((item) => item.level)),
       ].map(signature);
-      worker.postMessage({ base: this.base, recipe: this.recipe, exclude });
+      worker.postMessage({ base: this.base, recipe, exclude });
     } catch {
       fail('Không mở được bộ sinh nền.');
     }

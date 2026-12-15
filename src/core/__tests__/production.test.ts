@@ -1,8 +1,10 @@
+import { gaps, maxStep, recommendedCount } from '../../lab/curve';
 import { it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { type LevelData, createInitialGameState, GameEngine, solveLevel, validateLevelData } from '../index';
 import {
   automaticRecipe,
+  bridgeRecipe,
   nextRange,
   rangedRecipe,
   batch,
@@ -166,4 +168,30 @@ it('continues from the highest measured score independently of campaign size', (
   const { list } = batch({ base: load(), recipe: rangedRecipe(5, 42, true, 51, 70), exclude: [] });
   expect(list).toHaveLength(5);
   expect(list.every(({ score }) => score >= 51 && score <= 70)).toBe(true);
+}, 30000);
+
+it('paces suggested batches while leaving manual bounds and introductory boards intact', () => {
+  expect(nextRange(0, 5)).toEqual({start: 15, end: 47});
+  expect(nextRange(15, 1)).toEqual({start: 17, end: 17});
+  expect(nextRange(0, 50).end).toBe(72);
+  expect(recommendedCount(15, 72)).toBe(8);
+  expect(recommendedCount(30, 54)).toBe(4);
+  expect(rangedRecipe(5, 42, true, 15, 72).end).toBe(72);
+  const { list } = batch({base: load(), recipe: rangedRecipe(5, 42, true, 15, 47), exclude: []});
+  expect(list).toHaveLength(5);
+  expect(maxStep(list.map(c => c.score))).toBeLessThanOrEqual(12);
+}, 30000);
+
+it('inserts solved boards in the two steep intervals without changing the original scores', () => {
+  const scores = [15, 17, 39, 49, 66];
+  const recipe = bridgeRecipe(scores, 813, true);
+  expect(recipe.bridges?.map(b => b.goal)).toEqual([28, 58]);
+  const { list } = batch({base: load(), recipe, exclude: []});
+  expect(list).toHaveLength(2);
+  expect(list.every(c => solveLevel(c.level).status === 'solvable')).toBe(true);
+  const after = [...scores,...list.map(c => c.score)].sort((a,b)=>a-b);
+  expect(gaps(after)).toHaveLength(0);
+  expect(maxStep(scores)).toBe(22);
+  expect(gaps([15, 15, 27])).toHaveLength(0);
+  expect(gaps([15, 72])[0]?.targets).toHaveLength(4);
 }, 30000);

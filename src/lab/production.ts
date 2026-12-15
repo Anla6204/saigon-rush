@@ -1,3 +1,4 @@
+import { ALERT, gaps, suggestedEnd } from './curve';
 import { solveLevel, validateLevelData, resolveVehicleLength, type LevelData, type LightingTheme } from '../core';
 import { analyzeDifficulty } from '../core/difficulty';
 import { generateLevel } from './generator';
@@ -84,9 +85,21 @@ export function variant(base: LevelData, kind: Variant, seed: number) {
   return null;
 }
 
-export function nextRange(highest: number) {
-  const start = Math.min(100, Math.max(15, highest + 1));
-  return { start, end: highest <= 0 ? 72 : Math.min(100, Math.max(72, start + 20)) };
+export function nextRange(highest: number, count = 50) {
+  const start = highest === 15 ? 17 : Math.min(100, Math.max(15, highest + 1));
+  const ceiling = highest <= 0 ? 72 : Math.min(100, Math.max(72, start + 20));
+  // Allow a little search room for a single board beyond the two exact tutorials.
+  return { start, end: count === 1 && start > 17 ? Math.min(start + 5, 100) : suggestedEnd(start, count, ceiling) };
+}
+
+export function bridgeRecipe(scores: number[], seed: number, cover: boolean): Recipe {
+  const bridges = gaps(scores).flatMap(g => g.targets.map((goal, i) => {
+    // Preserve slack on both sides. Avoid clustering all inserts near one endpoint.
+    const left = g.targets[i - 1] ?? g.from;
+    const right = g.targets[i + 1] ?? g.to;
+    return { goal, low: Math.max(15, left + 1, goal - 3), high: Math.min(right - 1, goal + 3) };
+  })).sort((a, b) => a.goal - b.goal);
+  return { ...rangedRecipe(bridges.length, seed, cover, 15, 100), intro: undefined, bridges };
 }
 
 export function rangedRecipe(count: number, seed: number, cover: boolean, start: number, end: number): Recipe {
@@ -99,6 +112,8 @@ export function rangedRecipe(count: number, seed: number, cover: boolean, start:
 
 export interface Recipe {
   bounded?: boolean;
+  // Only set when the admin asks for intermediate boards in the preview.
+  bridges?: { goal: number; low: number; high: number }[];
   intro?: 'start' | 'mixed' | 'done';
   cover?: boolean;
   count: number;
@@ -143,9 +158,11 @@ export function batch(
   const spare: Candidate[] = [];
   const frequency = (score: number) => counts.get(score) ?? 0;
   // Four is a preference, not a validity rule. Keep a solvable fallback if alternatives run out.
+  let previous: number | undefined;
   const cost = (score: number, goal: number) => {
     const used = spread ? frequency(score) : 0;
-    return Math.abs(score - goal) + used * 2 + Math.max(0, used - 3) * 100;
+    const excess = previous === undefined || !r.bounded || r.bridges ? 0 : Math.max(0, score - previous - ALERT);
+    return Math.abs(score - goal) + excess * 4 + used * 2 + Math.max(0, used - 3) * 100;
   };
   if (r.count < 1 || r.count > 50 || !Number.isInteger(r.count)) throw Error('Invalid size');
   let duplicates = 0,
@@ -156,7 +173,8 @@ export function batch(
     const intro = r.intro !== undefined && stage < 2 && (!r.bounded || r.end >= 15 + stage * 2);
     const progressRatio = r.intro ? (stage - 1) / Math.max(1, r.count + offset - 2) : i / Math.max(1, r.count - 1);
     const at = (a: number, b: number) => Math.round(a + (b - a) * progressRatio);
-    const goal = intro ? 15 + stage * 2 : at(r.intro ? 17 : r.start, r.end);
+    const bridge = r.bridges?.[i];
+    const goal = bridge?.goal ?? (intro ? 15 + stage * 2 : at(r.intro ? 17 : r.start, r.end));
     const fleet = Math.max(3, Math.min(7, Math.round(3 + (goal - 30) / 12)));
     const cars = r.bounded && !intro ? fleet * 3 : intro ? 6 : Math.max(r.intro ? 9 : 0, at(r.minCars / 3, r.maxCars / 3) * 3);
     const colors = r.bounded && !intro ? Math.min(6, fleet) : intro ? 2 : Math.max(r.intro ? 3 : 0, at(r.minColors, r.maxColors));
@@ -164,16 +182,17 @@ export function batch(
     let autoCapacity = Math.max(3, Math.min(10, colors + (goal < 30 ? 2 : goal < 45 ? 1 : goal < 60 ? 0 : -1)));
     const easyFollowup = (!!r.intro || !!r.bounded) && !intro && goal < 30;
     // Reuse measured easy alternatives rather than repeatedly searching the same range.
-    if (easyFollowup) {
+    if (easyFollowup && !bridge) {
       for (const candidate of spare) {
         if (frequency(candidate.score) >= 4 || (best && cost(candidate.score, goal) >= cost(best.score, goal))) continue;
         const key = signature(candidate.level);
         if (!seen.has(key) && !shapes.some((s) => tooSimilar(shape(key), s))) best = { ...candidate, goal };
       }
     }
-    const attempts = intro ? 30 : easyFollowup ? 63 : 12;
+    const attempts = bridge ? 31 : intro ? 30 : easyFollowup ? 63 : r.bounded && r.count <= 10 ? 20 : 12;
     for (let j = 0; j < attempts; j++) {
-      if (best && cost(best.score, goal) <= (spread ? Math.min(8, 2 + j) : 8)) break;
+      const tolerance = bridge ? (j < 12 ? 0 : 1) : spread ? Math.min(8, 2 + j) : 8;
+      if (best && cost(best.score, goal) <= tolerance) break;
       // Extra seeds live beyond the 50 regular blocks. Only search them for a crowded score.
       if (j >= 31 && (!best || frequency(best.score) < 4)) break;
       const seed = (r.seed + (j < 31 ? i * 31 + j : 50 * 31 + i * 32 + j - 31)) >>> 0;
@@ -189,6 +208,13 @@ export function batch(
         // Spend the final retries on the less common upper end of Easy.
         const pattern = j >= 24 && goal >= 26 ? (j % 2 ? 3 : 6) : (j + start) % easyPatterns.length;
         [size, palette, capacity, difficulty] = easyPatterns[pattern]!;
+      }
+      if (bridge && goal >= 26 && goal <= 32) {
+        // Around the Easy/Medium boundary try more space and interleaved colours.
+        size = 12;
+        palette = 4;
+        capacity = 5;
+        difficulty = j % 3 ? 'normal' : 'hard';
       }
       const l =
         r.mode === 'new'
@@ -223,6 +249,7 @@ export function batch(
       if (easyFollowup && report.score >= 30) continue;
       // Feedback shifts only automatic capacity. Always revalidate after a change.
       autoCapacity = Math.min(10, Math.max(3, capacity + (report.score < goal ? -1 : 1)));
+      if (bridge && (report.score < bridge.low || report.score > bridge.high)) continue;
       if (r.bounded && (report.score < r.start || report.score > r.end)) continue;
       l.parPeakDock = report.peak;
       if (r.cover && goal >= 30 && !l.vehicles.some((v) => v.mystery)) continue;
@@ -236,6 +263,7 @@ export function batch(
       seen.add(key);
       shapes.push(shape(key));
       counts.set(best.score, frequency(best.score) + 1);
+      previous = Math.max(previous ?? 0, best.score);
       list.push(best);
     }
     progress(i + 1, list.length);
