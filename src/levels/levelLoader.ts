@@ -15,6 +15,21 @@ export interface LevelProgressRecord {
 
 const PROGRESS_KEY = 'saigon_rush_progress_v1';
 
+export function blankLevel(): LevelData {
+  return {
+    id: 'empty',
+    order: 1,
+    name: 'Màn mới',
+    subtitle: '',
+    theme: 'market',
+    gridWidth: 5,
+    gridHeight: 5,
+    dockCapacity: 4,
+    maxUndos: 3,
+    vehicles: [],
+    obstacles: [],
+  };
+}
 export class LevelLoader {
   private manifest: LevelManifest | null = null;
   private cache = new Map<string, LevelData>();
@@ -26,11 +41,16 @@ export class LevelLoader {
       throw new Error(`Failed to load levels/manifest.json (HTTP ${res.status})`);
     }
     const data = (await res.json()) as LevelManifest;
-    if (!data || !Array.isArray(data.levels) || data.levels.length === 0) {
+    if (!data || !Array.isArray(data.levels)) {
       throw new Error('levels/manifest.json has no valid level entries.');
     }
     this.manifest = data;
     return data;
+  }
+
+  public replaceManifest(manifest: LevelManifest) {
+    this.cache.clear();
+    this.manifest = manifest;
   }
 
   public getManifestEntries(): LevelManifestEntry[] {
@@ -76,7 +96,7 @@ export class LevelLoader {
 
   public recordWin(levelId: string, peakDockUsed: number, parPeakDock = 5, undosUsed = 0, persist = true): number {
     const stars = peakDockUsed <= parPeakDock && undosUsed === 0 ? 3 : peakDockUsed <= 6 ? 2 : 1;
-    if(!persist)return stars;
+    if (!persist) return stars;
     const progress = this.getProgress();
     const prev = progress[levelId];
     progress[levelId] = {

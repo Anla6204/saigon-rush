@@ -1,6 +1,7 @@
 import {
   DIRECTION_DELTA,
   GameEngine,
+  solveLevel,
   getObstacleCells,
   getVehicleCells,
   resolveVehicleLength,
@@ -44,12 +45,17 @@ export function arrange(level: LevelData, random = Math.random) {
 
 export function placeInReverse(level: LevelData, order: VehicleData[], random: () => number, targetBlocked?: number) {
   const { gridWidth: w, gridHeight: h } = level;
+  const fixed = order.filter((v) => v.locked);
   for (let attempt = 0; attempt < 32; attempt++) {
-    const taken = new Set(level.obstacles.flatMap(cells).map((p) => p.y * w + p.x));
+    const taken = new Set([...level.obstacles, ...fixed].flatMap(cells).map((p) => p.y * w + p.x));
     const placed: VehicleData[] = [];
     // Each open ray represents an earlier placement that can still exit immediately.
     let rays: Set<number>[] = [];
     for (const v of order) {
+      if (v.locked) {
+        placed.push(v);
+        continue;
+      }
       const len = resolveVehicleLength(v);
       let best: VehicleData | undefined;
       let score = -1;
@@ -100,6 +106,13 @@ export function placeInReverse(level: LevelData, order: VehicleData[], random: (
     const moves = placed.map((v) => v.id).reverse();
     if (moves.every((id) => game.selectVehicle(id).moved) && game.getState().status === 'won')
       return { level: result, moves, peak: game.getState().peakDockUsed };
+    // A fixed car can have to exit earlier or later than its colour group.
+    if (fixed.length) {
+      const solved = solveLevel(result, { maxStates: 3500, timeoutMs: 120 });
+      if (solved.status === 'solvable')
+        return { level: result, moves: solved.solutionMoves, peak: solved.minPeakDockUsed };
+      if (attempt >= 2) return null;
+    }
   }
   return null;
 }

@@ -654,3 +654,58 @@ body { font-weight: 500 }
  .hud-toast { top:12px; max-width:45vw }
 }
 
+
+.hud-layer.learning :is(.hud-controls, #btn-solver-drawer),
+.hud-layer.lesson-won #btn-pause { display: none; }
+#lesson-prompt {
+  position: absolute;
+  bottom: calc(12px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, 94vw);
+  border-radius: 18px;
+  background: #fff9e8;
+  color: #123e49;
+  font-size: clamp(14px, 3.8vw, 16px);
+  line-height: 1.35;
+  font-weight: 700;
+  text-align: center;
+  padding: 12px 15px;
+  box-shadow: 0 4px #bd9060, 0 8px 20px #162e3940;
+}
+#lesson-target {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  width: clamp(46px, 14vw, 72px);
+  aspect-ratio: 1;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px #ffbf22, 0 0 16px 5px #ffbc239c;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#lesson-target::after {
+  position: absolute;
+  content: '';
+  inset: -5px;
+  border-radius: 50%;
+  border: 3px solid #ffe372;
+  animation: lesson-pulse 1.35s ease-out infinite;
+}
+@keyframes lesson-pulse {
+  to { transform: scale(1.45); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lesson-target::after { animation: none; }
+}
+body:has(#toggle-reduced-motion:checked) #lesson-target::after { animation: none; }
+@media (min-aspect-ratio: 13/10) and (min-width: 760px) {
+  #lesson-prompt { left: 14px; transform: none; width: min(360px, 30vw); }
+}
+@media (max-height: 540px) {
+  #lesson-prompt { font-size: 13px; padding: 8px 12px; }
+}

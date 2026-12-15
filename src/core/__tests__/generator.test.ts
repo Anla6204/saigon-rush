@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { type LevelData, GameEngine, validateLevelData, checkVehicleExitPath } from '../index';
 import { generateLevel, carCounts, maxColors, capacities } from '../../lab/generator';
 
-const base: LevelData = JSON.parse(readFileSync('public/levels/level-01.json', 'utf8'));
+const base: LevelData = JSON.parse(readFileSync('src/core/__tests__/fixtures/level-01.json', 'utf8'));
 let seed = 42;
 function random() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

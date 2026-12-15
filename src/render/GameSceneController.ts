@@ -204,7 +204,11 @@ export class GameSceneController {
     }else if(old!==level){
       this.currentLevel=level;
       this.lastState=state;
-      const retained=new Set(level.vehicles.filter(v=>old.vehicles.includes(v)).map(v=>v.id));
+      const retained = new Set(level.vehicles.filter(v => old.vehicles.includes(v)).map(v => v.id));
+      // Moving a blocker in Lab can change another, otherwise unchanged, vehicle.
+      for (const v of state.boardVehicles) {
+        if (this.vehicles.get(v.id)?.data.isMysteryHidden !== v.isMysteryHidden) retained.delete(v.id);
+      }
       for(const id of this.vehicles.keys())if(!retained.has(id))this.removeVehicleInstance(id);
       state.boardVehicles.forEach((v,i)=>{if(!retained.has(v.id))this.spawnBoardVehicle(v,i,false)});
     }
@@ -643,21 +647,15 @@ export class GameSceneController {
     if (mv.rig.mysteryTarp) {
       const tarp = mv.rig.mysteryTarp;
       mv.rig.mysteryTarp = null;
-      const p = new THREE.Vector3();
-      mv.rig.root.getWorldPosition(p);
-      this.vfx.spawnRing(p, vis.hex, 1.5, 0.45);
-      gsap.to(tarp.position, { y: 1.2, duration: 0.34, ease: 'power2.out' });
-      gsap.to(tarp.scale, {
-        x: 0.01,
-        y: 0.01,
-        z: 0.01,
-        duration: 0.32,
-        ease: 'power2.in',
-        onComplete: () => {
-          mv.rig.root.remove(tarp);
-            this.disposeTarp(tarp);
-        },
-      });
+      // Swap both surfaces in the same frame, even when the car exits immediately.
+      mv.rig.root.remove(tarp);
+      this.disposeTarp(tarp);
+      const model = mv.rig.model;
+      mv.rig.root.add(model);
+      if (!this.reducedMotion) {
+        this.vfx.spawnRing(mv.rig.root.getWorldPosition(new THREE.Vector3()), vis.hex, 1.5, 0.45);
+        gsap.from(model.scale, { y: model.scale.y * 0.8, duration: 0.22, ease: 'back.out(1.5)' });
+      }
     }
   }
 
@@ -719,7 +717,13 @@ export class GameSceneController {
         this.currentLevel.gridHeight
       );
       const targetYaw = directionToYaw(v.direction);
+      // Undo may re-cover a different vehicle than the one driving back.
       const existing = this.vehicles.get(v.id);
+      if (existing && existing.data.isMysteryHidden !== v.isMysteryHidden) {
+        this.removeVehicleInstance(v.id);
+        this.spawnBoardVehicle(v, 0, false);
+        continue;
+      }
 
       if (!existing) {
         const created = this.spawnBoardVehicle(v, 0, true);
@@ -847,7 +851,8 @@ export class GameSceneController {
         mesh.material.dispose();
       }
     }
-    if(mv.rig.mysteryTarp) this.disposeTarp(mv.rig.mysteryTarp);
+    gsap.killTweensOf(mv.rig.model.scale);
+    if (mv.rig.mysteryTarp) this.disposeTarp(mv.rig.mysteryTarp);
     mv.rig.highlightMeshes.forEach((m) => m.dispose());
     (mv.rig.directionArrow.material as THREE.Material).dispose();
     (mv.rig.colorblindBadge.material as THREE.Material).dispose();
@@ -969,7 +974,7 @@ export class GameSceneController {
       // 1. Per-vehicle non-synchronized engine idle hum (Rule 7.A)
       if (!this.reducedMotion) {
         for (const mv of this.vehicles.values()) {
-          if (!mv.isDriving) {
+          if (!mv.isDriving && !mv.rig.mysteryTarp) {
             const hum = Math.sin(t * 15.0 + mv.idlePhase) * 0.0045;
             mv.rig.chassis.position.y = hum;
           }

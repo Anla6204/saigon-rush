@@ -10,6 +10,9 @@ import type { GameState, LevelData } from './types';
 import { validateLevelData } from './levelValidator';
 
 export const LAB_RUNS = 200;
+export function hasMixedTypes(level: LevelData) {
+  return level.vehicles.some((v) => level.vehicles.some((other) => other.color === v.color && other.type !== v.type));
+}
 type Policy = 'random' | 'greedy' | 'planner';
 const step = (s: GameState, id: string) => applySelectVehicle(s, id).nextState;
 function matches(s: GameState, id: string) {
@@ -89,13 +92,22 @@ export function analyzeDifficulty(level: LevelData, runs = LAB_RUNS) {
   const random = simulate(initial, 'random', runs),
     greedy = simulate(initial, 'greedy', runs),
     planner = simulate(initial, 'planner', runs);
-  const score = Math.round(
-    100 *
-      (0.15 * (1 - random / runs) +
-        0.45 * (1 - greedy / runs) +
-        0.2 * (1 - planner / runs) +
-        0.1 * Math.min(1, (depth ?? 0) / 5) +
-        (0.1 * (s.peakDockUsed - 2)) / (level.dockCapacity - 2)),
+  const covered = initial.boardVehicles.filter((v) => v.isMysteryHidden).length;
+  // The colour-only bots cannot measure the visual task of matching different silhouettes.
+  const mixedIntro =
+    initial.boardVehicles.length === 6 && colors === 2 && level.dockCapacity === 4 && hasMixedTypes(level);
+  const score = Math.min(
+    100,
+    (mixedIntro ? 2 : 0) +
+      Math.min(6, 2 * covered) +
+      Math.round(
+        100 *
+          (0.15 * (1 - random / runs) +
+            0.45 * (1 - greedy / runs) +
+            0.2 * (1 - planner / runs) +
+            0.1 * Math.min(1, (depth ?? 0) / 5) +
+            (0.1 * (s.peakDockUsed - 2)) / (level.dockCapacity - 2)),
+      ),
   );
   const rating = score < 30 ? 'Dễ' : score < 55 ? 'Vừa' : score < 75 ? 'Khó' : 'Rất khó';
   return {
@@ -103,6 +115,7 @@ export function analyzeDifficulty(level: LevelData, runs = LAB_RUNS) {
     status: 'solvable' as const,
     score,
     rating,
+    covered,
     risk,
     runs,
     random,

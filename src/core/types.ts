@@ -44,6 +44,8 @@ export interface GridCoord {
 }
 
 export interface VehicleData {
+  /** Editor-only pin, ignored by game rules. */
+  locked?: boolean;
   id: string;
   type: VehicleType;
   color: ColorGroup;
@@ -61,6 +63,8 @@ export interface VehicleData {
 }
 
 export interface ObstacleData {
+  /** Editor-only pin, ignored by game rules. */
+  locked?: boolean;
   id: string;
   type: ObstacleType;
   x: number;
@@ -101,6 +105,8 @@ export interface LevelData {
 }
 
 export interface LevelManifestEntry {
+  labKey?: string;
+  score?: number;
   id: string;
   file: string;
   name: string;

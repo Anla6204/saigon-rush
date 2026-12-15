@@ -20,12 +20,12 @@ Tôi chọn **Car Match – Traffic Puzzle** làm cảm hứng về thể loại
 
 ### Đã hoàn thành & kiểm chứng
 - **Core Gameplay hoàn chỉnh (P0):** Cơ chế 1-direction Ray-to-Exit + Auto-Group Match-3 Holding Dock; quy tắc **Match-3 trên ô cuối luôn giải phóng trước khi kiểm tra thua tràn khay**; phát hiện đủ 2 điều kiện thua (`lost_dock_full` và `lost_gridlock`); chiến thắng khi dọn sạch phố; Restart tức thì không reload trang; 3 lượt Undo/màn (hỗ trợ lùi cả sau khi Match-3 hoặc vừa thua) + Hint dựa trên Solver.
-- **Data-Driven 100% (P0):** 5 màn chơi tách rời hoàn toàn trong `public/levels/manifest.json` và `level-01.json..level-05.json`, có JSON Schema/Rule Validator (`src/core/levelValidator.ts`). Thêm Màn 6 chỉ cần thêm file JSON và 1 mục trong `manifest.json`, **không sửa mã nguồn**.
+- **Chiến dịch** dùng danh sách trong `public/levels/manifest.json`. Các tệp màn do Puzzle Lab tạo tự động.
 - **Puzzle Solver điểm cộng (P1):** Chạy chung luật `src/core/rules.ts` với gameplay; tối ưu tìm **áp lực khay tối thiểu (`minPeakDockUsed`)** bằng Dijkstra/Best-First + canonical dock hashing + deadlock pruning; chạy được cả qua CLI (`npm run solve-levels`), Web Worker (`src/solver/solverWorker.ts`), bảng Solver Inspector và **Auto-Solve Playback** trong game.
 - **3D Art & Game Feel Sài Gòn (P1):** 5 mẫu xe Việt Nam dựng gốc bằng Blender 5.3.0 (`public/assets/models/*.glb`) với hệ xương bánh xe/đánh lái (`FL/FR/RL/RR`), kết hợp diorama nhà phố Sài Gòn, 2-pass raycasting chính xác theo mesh 3D, hoạt ảnh lái xe vào cua + nhún giảm xóc + va chạm báo còi khi bị chặn, chế độ hỗ trợ người khó phân biệt màu (ký hiệu hình học trên từng nhóm màu) và âm thanh procedural Web Audio API.
-- **Puzzle Lab (P2)** mở trực tiếp trên đường phố 3D. Đổi bản đồ bằng hai mũi tên cạnh tên phố, bấm tên phố để chỉnh lưới và bãi chờ. Kéo xe hoặc vật cản từ bãi vào ô đường. Chạm vào xe để đổi hướng, loại hoặc màu, kéo để di chuyển. Để tạo cả bàn, bấm **Tự sinh màn**. Chọn Dễ, Vừa hoặc Khó, từ 3 đến 24 xe theo bộ ba, 1–6 màu và 3–10 ô chờ. Bấm **Tạo màn mới** để dựng lại cả bàn, giữ tên và bối cảnh. Mỗi màn được chơi thử bằng GameEngine đến khi thắng trước khi hiển thị. Có thể tạo lại, hoàn tác, sửa xe và vật cản, kiểm tra lời giải, xuất nhập JSON hoặc chơi thử 3D.
-  - Mức Dễ dùng một loại xe cho mỗi màu. Mức Vừa và Khó trộn loại xe, thêm vật cản và ưu tiên bố cục có nhiều xe bị chắn hơn. Độ khó thực tế còn phụ thuộc số màu và số ô chờ.
-- **Kiểm thử tự động:** Unit tests (`npm test`: 29/29 passed) + Playwright E2E playtest thật trên desktop & mobile portrait (`node tools/qa_playtest.mjs`: 0 console errors).
+- [Puzzle Lab cho admin](LAB_ADMIN.md) trên localhost mở ngay danh sách màn của chiến dịch. Chạm để chỉnh sửa trên phố 3D, kiểm tra độ khó và chơi thử. **Tạo hàng loạt** sinh 1–50 màn, lọc trùng và xếp theo điểm đo. Kiểm tra **Chờ duyệt**, chọn màn và bấm **Áp dụng vào game** để ghi tệp màn cùng manifest của dự án. Build lại để phân phối.
+- Menu **… → Nhập bộ JSON** nhận [50 màn mẫu](examples/saigon-50.json). Xem [thuật toán và nguồn](LAB_PRODUCTION.md).
+- **Kiểm thử** gồm các bài kiểm tra tự động và quy trình Chrome trên bản sao dự án trong `tools/qa_lab_admin.mjs`.
 
 ### Chưa làm được / Hạn chế hiện tại
 - **Tối ưu Draw Call cho máy di động cấu hình thấp:** Ở Màn 5 (18 xe + nhà phố + diorama), tổng draw calls hiện ở mức ~555 (chủ yếu do mỗi xe dùng nhiều slot vật liệu riêng trên chassis và 4 bánh xe). Trên desktop và máy tầm trung chạy mượt, nhưng cần gộp texture atlas / instancing sâu hơn để đưa xuống dưới 120 draw calls cho máy yếu.
@@ -37,18 +37,17 @@ Tôi chọn **Car Match – Traffic Puzzle** làm cảm hứng về thể loại
 
 ## 3. Màn 5 khó hơn màn 1 ở chỗ nào? Bạn tăng độ khó bằng cách nào?
 
-Trong **Puzzle Lab**, bấm tên bản đồ → **Mở bản sao để chỉnh sửa** → chọn màn → **Phân tích**. Mỗi bot chạy 200 lượt, cho điểm lần lượt **13, 35, 47, 53, 70**. Nút ±1 ô thay đổi bản nháp và chạy lại. Xem [cách đo, dữ liệu trước và sau, nguồn nghiên cứu](LAB_DIFFICULTY.md). Tỷ lệ mô phỏng chưa được hiệu chỉnh bằng dữ liệu người chơi.
+Trong **Puzzle Lab**, chạm một dòng trong danh sách → **Phân tích**. Mỗi bot chạy 200 lượt. Chế độ **Dễ** và **Dễ → Khó** bắt đầu với hai màn 15 và 17 điểm, cùng 6 xe, 2 màu và 4 ô chờ. Màn 17 điểm có một màu ghép từ hai kiểu xe. Nút ±1 ô thay đổi bản nháp và chạy lại. Xem [cách đo, dữ liệu trước và sau, nguồn nghiên cứu](LAB_DIFFICULTY.md). Tỷ lệ mô phỏng chưa được hiệu chỉnh bằng dữ liệu người chơi.
 
-| Màn | Bối cảnh Sài Gòn | Số xe | Số màu | Vật cản | Cơ chế mới | Đỉnh khay tối ưu (`minPeakDock`) | Trạng thái Solver duyệt |
-| :--- | :--- | :---: | :---: | :---: | :--- | :---: | :---: |
-| **Màn 1** | Hẻm Nhỏ Buổi Sáng | 6 | 2 | 0 | Một loại xe cho mỗi màu | **3 / 4** | 18 |
-| **Màn 2** | Chợ Sáng | 9 | 3 | 2 | Vật cản cố định + phụ thuộc 2 lớp | **4 / 5** | 67 |
-| **Màn 3** | Phố Cà Phê | 12 | 4 | 3 | Ngã tư đan chéo + bẫy thứ tự màu | **5 / 6** | 141 |
-| **Màn 4** | Trung Tâm Thành Phố | 15 | 5 | 3 | **Xe buýt dài `1×3`** + **Xe phủ bạt (`mystery`)** | **5 / 7** | 174 |
-| **Màn 5** | Sài Gòn Giờ Cao Điểm | 18 | 6 | 4 | **6 nhóm màu**, 2 xe buýt `1×3`, 3 xe phủ bạt, chuỗi khóa sâu | **6 / 7** | 1.367 |
+Bảng dưới là kết quả thử trước khi thêm màn 17 điểm. Danh sách hiện tại do admin duyệt.
 
-- **Áp lực bãi chờ** Ở Màn 1, gom ba xe cùng màu sẽ giải phóng chỗ ngay cả khi vừa lấp ô thứ tư. Chọn hai xe mỗi màu sẽ làm đầy bãi và thua. Từ Màn 2, xe khác loại có thể cùng màu. Bãi tăng lên 5, 6 và 7 ô, giữ 7 ô ở Màn 5.
-- **Khóa không gian đa kích thước & thông tin ẩn:** Màn 5 kết hợp 2 xe buýt dài `1×3` chắn nhiều làn đường đồng thời và 3 xe phủ bạt (`mystery`) chỉ lộ màu khi lối thoát phía trước được dọn sạch, buộc người chơi phải lập kế hoạch giải phóng làn ưu tiên thay vì bấm ngẫu nhiên.
+| Màn | Khu phố | Xe | Màu | Ô chờ | Xe phủ bạt | Điểm |
+|---|---|---|---|---|---|---|
+| 1 | Hẻm buổi sáng | 6 | 2 | 4 | 0 | 15 |
+| 2 | Chợ Bến Thành | 9 | 3 | 4 | 0 | 21 |
+| 3 | Phố cà phê | 12 | 4 | 4 | 1 | 39 |
+| 4 | Bưu điện | 15 | 5 | 5 | 3 | 55 |
+| 5 | Phố lồng đèn | 18 | 6 | 3 | 3 | 73 |
 
 ---
 
@@ -84,13 +83,9 @@ npm run solve-levels      # Chạy Solver kiểm tra toàn bộ manifest levels 
 node tools/qa_playtest.mjs # Chạy Playwright E2E kiểm thử bấm 3D thật, thắng/thua/Undo & Puzzle Lab
 ```
 
-### Cách thêm Màn 6 mà KHÔNG sửa mã nguồn
-1. Tạo file `public/levels/level-06.json` (hoặc thiết kế trực tiếp trong **Puzzle Lab** trên trình duyệt, dùng **Xếp giúp** để gợi ý bố cục, bấm **Phân tích** rồi chọn **Tên bản đồ → Xuất JSON**).
-2. Mở `public/levels/manifest.json` và thêm 1 đối tượng vào mảng `"levels"`:
-   ```json
-   { "id": "level-06", "file": "level-06.json", "name": "Ngã Tư Bến Thành", "subtitle": "Màn 6 mở rộng", "theme": "sunset" }
-   ```
-3. Tải lại trình duyệt (hoặc chạy `npm run solve-levels`) — Màn 6 tự động xuất hiện trong màn hình Chọn Màn, được Validate và giải tự động bởi Solver mà không cần sửa bất kỳ dòng code `.ts` nào.
+### Thêm và xóa màn
+
+Xem [hướng dẫn Puzzle Lab](LAB_ADMIN.md). Mỗi lần áp dụng, game xếp lại toàn bộ chiến dịch theo điểm tăng dần. Có thể xóa từng màn hoặc dọn hết rồi tạo lại.
 
 ---
 

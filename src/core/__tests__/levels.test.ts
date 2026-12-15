@@ -1,3 +1,4 @@
+import { analyzeDifficulty } from '../difficulty';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,8 +9,8 @@ const manifestPath = path.join(levelsDir, 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as LevelManifest;
 
 describe('External JSON Levels — Validation, Solvability & Difficulty Escalation', () => {
-  it('loads manifest.json dynamically with at least 5 levels', () => {
-    expect(manifest.levels.length).toBeGreaterThanOrEqual(5);
+  it('loads manifest.json dynamically with unique IDs', () => {
+    expect(new Set(manifest.levels.map((l) => l.id)).size).toBe(manifest.levels.length);
   });
 
   const solverReports: Array<{ id: string; capacity: number; result: ReturnType<typeof solveLevel> }> = [];
@@ -19,6 +20,11 @@ describe('External JSON Levels — Validation, Solvability & Difficulty Escalati
       const filePath = path.join(levelsDir, entry.file);
       const data = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as LevelData;
 
+      expect(data.order).toBe(manifest.levels.indexOf(entry) + 1);
+      const report = analyzeDifficulty(data);
+      if (report.status !== 'solvable') throw Error(report.status);
+      expect(report.score).toBe(entry.score);
+      expect(report.score).toBeGreaterThanOrEqual(manifest.levels[data.order - 2]?.score ?? 0);
       const validation = validateLevelData(data);
       if (!validation.valid) {
         console.error(`Validation failed for ${entry.id}:`, validation.issues);
@@ -43,16 +49,14 @@ describe('External JSON Levels — Validation, Solvability & Difficulty Escalati
     });
   }
 
-  it('prints complete 5-level Solver difficulty progression report', () => {
+  it('prints complete campaign Solver difficulty progression report', () => {
     console.log('\n=== SAIGON RUSH — AUTOMATED SOLVER DIFFICULTY REPORT ===');
     for (const r of solverReports) {
       const m = r.result.metrics;
       console.log(
-        `${r.id} | status=${r.result.status} | cars=${m.totalVehicles} | colors=${m.colorCount} | obs=${m.obstacleCount} | initLegal=${m.initialLegalMoves} | minPeakDock=${r.result.minPeakDockUsed}/${r.capacity} | deadEndRatio=${m.deadEndRatio} | states=${r.result.statesExplored} | time=${r.result.elapsedMs}ms`
+        `${r.id} | status=${r.result.status} | cars=${m.totalVehicles} | colors=${m.colorCount} | obs=${m.obstacleCount} | initLegal=${m.initialLegalMoves} | minPeakDock=${r.result.minPeakDockUsed}/${r.capacity} | deadEndRatio=${m.deadEndRatio} | states=${r.result.statesExplored} | time=${r.result.elapsedMs}ms`,
       );
     }
     expect(solverReports.length).toBe(manifest.levels.length);
   });
 });
-
-

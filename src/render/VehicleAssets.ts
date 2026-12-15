@@ -12,6 +12,7 @@ import { COLOR_PALETTE } from './palette';
 
 export interface VehicleRig {
   root: THREE.Group;
+  model: THREE.Group;
   chassis: THREE.Object3D;
   wheels: THREE.Object3D[];
   steerPivots: THREE.Object3D[];
@@ -260,7 +261,9 @@ export class VehicleAssets {
       }
     });
 
-    root.add(modelClone);
+    // Keep the GLB off the scene graph until reveal. Neither its paint nor its
+    // shadow or raycast targets should protrude through the animated cover.
+    if (!isMysteryHidden) root.add(modelClone);
 
     // Subtle directional chevron right in front of nose (clear visual affordance of heading!)
     const arrowMat = new THREE.MeshBasicMaterial({
@@ -304,7 +307,7 @@ export class VehicleAssets {
     let mysteryTarp: THREE.Group | null = null;
     if (isMysteryHidden) {
       mysteryTarp = this.buildMysteryTarp(length, type);
-      mysteryTarp.userData.vehicleId = vehicleId;
+      mysteryTarp.traverse((node) => { node.userData.vehicleId = vehicleId; });
       root.add(mysteryTarp);
       // Hide directional color leak while tarp is active (keep neutral warm chevron!)
       arrowMat.color.setHex(0xe2e8f0);
@@ -312,6 +315,7 @@ export class VehicleAssets {
 
     return {
       root,
+      model: modelClone,
       chassis,
       wheels,
       steerPivots,

@@ -1,0 +1,5612 @@
+{
+  "format": "saigon-rush-v1",
+  "name": "Sài Gòn · 50 thử thách",
+  "levels": [
+    {
+      "id": "batch-813-1",
+      "order": 1,
+      "name": "Màn 1",
+      "subtitle": "Dễ · 6 xe · 2 màu",
+      "theme": "morning",
+      "gridWidth": 4,
+      "gridHeight": 4,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "E",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 15,
+        "seed": 813,
+        "goal": 15
+      }
+    },
+    {
+      "id": "batch-813-2",
+      "order": 2,
+      "name": "Màn 2",
+      "subtitle": "Dễ · 6 xe · 2 màu",
+      "theme": "market",
+      "gridWidth": 4,
+      "gridHeight": 4,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "E",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 15,
+        "seed": 844,
+        "goal": 16
+      }
+    },
+    {
+      "id": "batch-813-3",
+      "order": 3,
+      "name": "Màn 3",
+      "subtitle": "Dễ · 6 xe · 2 màu",
+      "theme": "cafe",
+      "gridWidth": 4,
+      "gridHeight": 4,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "E",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "E",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "S",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "S",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "E",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 15,
+        "seed": 881,
+        "goal": 17
+      }
+    },
+    {
+      "id": "batch-813-4",
+      "order": 4,
+      "name": "Màn 4",
+      "subtitle": "Dễ · 6 xe · 2 màu",
+      "theme": "downtown",
+      "gridWidth": 4,
+      "gridHeight": 4,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 15,
+        "seed": 906,
+        "goal": 18
+      }
+    },
+    {
+      "id": "batch-813-5",
+      "order": 5,
+      "name": "Màn 5",
+      "subtitle": "Dễ · 6 xe · 2 màu",
+      "theme": "sunset",
+      "gridWidth": 4,
+      "gridHeight": 4,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 15,
+        "seed": 968,
+        "goal": 21
+      }
+    },
+    {
+      "id": "batch-813-6",
+      "order": 6,
+      "name": "Màn 6",
+      "subtitle": "Dễ · 6 xe · 2 màu",
+      "theme": "morning",
+      "gridWidth": 4,
+      "gridHeight": 4,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "E",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "E",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 15,
+        "seed": 999,
+        "goal": 22
+      }
+    },
+    {
+      "id": "batch-813-7",
+      "order": 7,
+      "name": "Màn 7",
+      "subtitle": "Dễ · 6 xe · 2 màu",
+      "theme": "market",
+      "gridWidth": 4,
+      "gridHeight": 4,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "E",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 2,
+          "y": 3
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 15,
+        "seed": 1030,
+        "goal": 23
+      }
+    },
+    {
+      "id": "batch-813-8",
+      "order": 8,
+      "name": "Màn 8",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "cafe",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "E",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "E",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "S",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "S",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 4
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 20,
+        "seed": 1099,
+        "goal": 25
+      }
+    },
+    {
+      "id": "batch-813-9",
+      "order": 9,
+      "name": "Màn 9",
+      "subtitle": "Dễ · 9 xe · 3 màu",
+      "theme": "downtown",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "S",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "S",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 21,
+        "seed": 1128,
+        "goal": 26
+      }
+    },
+    {
+      "id": "batch-813-10",
+      "order": 10,
+      "name": "Màn 10",
+      "subtitle": "Dễ · 9 xe · 3 màu",
+      "theme": "sunset",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "W",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "S",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 21,
+        "seed": 1155,
+        "goal": 27
+      }
+    },
+    {
+      "id": "batch-813-11",
+      "order": 11,
+      "name": "Màn 11",
+      "subtitle": "Dễ · 9 xe · 3 màu",
+      "theme": "morning",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "E",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-8",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "E",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "E",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 4
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 21,
+        "seed": 1186,
+        "goal": 28
+      }
+    },
+    {
+      "id": "batch-813-12",
+      "order": 12,
+      "name": "Màn 12",
+      "subtitle": "Dễ · 6 xe · 2 màu",
+      "theme": "market",
+      "gridWidth": 4,
+      "gridHeight": 4,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "S",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 27,
+        "seed": 943,
+        "goal": 19
+      }
+    },
+    {
+      "id": "batch-813-13",
+      "order": 13,
+      "name": "Màn 13",
+      "subtitle": "Dễ · 6 xe · 2 màu",
+      "theme": "cafe",
+      "gridWidth": 4,
+      "gridHeight": 4,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [],
+      "vehicles": [
+        {
+          "id": "gen-6",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-5",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "E",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 1,
+          "y": 1
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 29,
+        "seed": 1063,
+        "goal": 24
+      }
+    },
+    {
+      "id": "batch-813-14",
+      "order": 14,
+      "name": "Màn 14",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "downtown",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "E",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "E",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "E",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 30,
+        "seed": 1341,
+        "goal": 34
+      }
+    },
+    {
+      "id": "batch-813-15",
+      "order": 15,
+      "name": "Màn 15",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "sunset",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "S",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "E",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "W",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 30,
+        "seed": 1433,
+        "goal": 37
+      }
+    },
+    {
+      "id": "batch-813-16",
+      "order": 16,
+      "name": "Màn 16",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "morning",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "E",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 31,
+        "seed": 1279,
+        "goal": 32
+      }
+    },
+    {
+      "id": "batch-813-17",
+      "order": 17,
+      "name": "Màn 17",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "market",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "S",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "W",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 4
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 32,
+        "seed": 1374,
+        "goal": 35
+      }
+    },
+    {
+      "id": "batch-813-18",
+      "order": 18,
+      "name": "Màn 18",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "cafe",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "E",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "E",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "S",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 32,
+        "seed": 1496,
+        "goal": 40
+      }
+    },
+    {
+      "id": "batch-813-19",
+      "order": 19,
+      "name": "Màn 19",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "downtown",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "E",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "E",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 4
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 34,
+        "seed": 1247,
+        "goal": 31
+      }
+    },
+    {
+      "id": "batch-813-20",
+      "order": 20,
+      "name": "Màn 20",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "sunset",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "E",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "E",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 34,
+        "seed": 1311,
+        "goal": 33
+      }
+    },
+    {
+      "id": "batch-813-21",
+      "order": 21,
+      "name": "Màn 21",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "morning",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "E",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 0,
+          "y": 4
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 35,
+        "seed": 1559,
+        "goal": 42
+      }
+    },
+    {
+      "id": "batch-813-22",
+      "order": 22,
+      "name": "Màn 22",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "market",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "pickup_truck",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "gen-11",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "S",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "E",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "E",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-10",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "E",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "S",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "E",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 35,
+        "seed": 1589,
+        "goal": 43
+      }
+    },
+    {
+      "id": "batch-813-23",
+      "order": 23,
+      "name": "Màn 23",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "cafe",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "E",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 36,
+        "seed": 1466,
+        "goal": 39
+      }
+    },
+    {
+      "id": "batch-813-24",
+      "order": 24,
+      "name": "Màn 24",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "downtown",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "N",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "W",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "S",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 4
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 37,
+        "seed": 1217,
+        "goal": 30
+      }
+    },
+    {
+      "id": "batch-813-25",
+      "order": 25,
+      "name": "Màn 25",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "sunset",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "E",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "E",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 5,
+          "y": 3
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "W",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 2,
+          "y": 5
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 37,
+        "seed": 1403,
+        "goal": 36
+      }
+    },
+    {
+      "id": "batch-813-26",
+      "order": 26,
+      "name": "Màn 26",
+      "subtitle": "Vừa · 9 xe · 3 màu",
+      "theme": "morning",
+      "gridWidth": 5,
+      "gridHeight": 5,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "N",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "S",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 37,
+        "seed": 1527,
+        "goal": 41
+      }
+    },
+    {
+      "id": "batch-813-27",
+      "order": 27,
+      "name": "Màn 27",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "market",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "E",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-11",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "S",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "N",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "gen-10",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "W",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 5,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 3,
+          "y": 5
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 37,
+        "seed": 1620,
+        "goal": 44
+      }
+    },
+    {
+      "id": "batch-813-28",
+      "order": 28,
+      "name": "Màn 28",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "cafe",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-11",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "N",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "E",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "S",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 37,
+        "seed": 1652,
+        "goal": 45
+      }
+    },
+    {
+      "id": "batch-813-29",
+      "order": 29,
+      "name": "Màn 29",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "downtown",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "pickup_truck",
+          "color": "ruby",
+          "direction": "E",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-11",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "E",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "W",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "E",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "S",
+          "x": 2,
+          "y": 5
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 3,
+          "y": 5
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 5
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 39,
+        "seed": 1681,
+        "goal": 46
+      }
+    },
+    {
+      "id": "batch-813-30",
+      "order": 30,
+      "name": "Màn 30",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "sunset",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "pickup_truck",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 2
+        },
+        {
+          "id": "gen-11",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "S",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "id": "gen-10",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "E",
+          "x": 2,
+          "y": 5
+        },
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "S",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "E",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "E",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 5,
+          "y": 0
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 42,
+        "seed": 1809,
+        "goal": 51
+      }
+    },
+    {
+      "id": "batch-813-31",
+      "order": 31,
+      "name": "Màn 31",
+      "subtitle": "Khó · 12 xe · 4 màu",
+      "theme": "morning",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "N",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "gen-11",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "S",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "W",
+          "x": 3,
+          "y": 5
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "W",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 5,
+          "y": 1
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 48,
+        "seed": 1721,
+        "goal": 48
+      }
+    },
+    {
+      "id": "batch-813-32",
+      "order": 32,
+      "name": "Màn 32",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "market",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "S",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-11",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "N",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "E",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "N",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "W",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "E",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "E",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 3,
+          "y": 5
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "S",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 4,
+          "y": 5
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 50,
+        "seed": 1749,
+        "goal": 49
+      }
+    },
+    {
+      "id": "batch-813-33",
+      "order": 33,
+      "name": "Màn 33",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "cafe",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "pickup_truck",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "gen-11",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "S",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-10",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "E",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "E",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "E",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "E",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 1,
+          "y": 5
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 50,
+        "seed": 1776,
+        "goal": 50
+      }
+    },
+    {
+      "id": "batch-813-34",
+      "order": 34,
+      "name": "Màn 34",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "downtown",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "pickup_truck",
+          "color": "ruby",
+          "direction": "N",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-11",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "E",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-10",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "S",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "S",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "E",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "E",
+          "x": 5,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 52,
+        "seed": 1869,
+        "goal": 53
+      }
+    },
+    {
+      "id": "batch-813-35",
+      "order": 35,
+      "name": "Màn 35",
+      "subtitle": "Khó · 12 xe · 4 màu",
+      "theme": "sunset",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 5,
+      "maxUndos": 3,
+      "parPeakDock": 5,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "N",
+          "x": 5,
+          "y": 6
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "W",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "gen-8",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "S",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-11",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "W",
+          "x": 3,
+          "y": 5
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "N",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-6",
+          "type": "city_bus",
+          "color": "amber",
+          "direction": "S",
+          "x": 6,
+          "y": 1
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "W",
+          "x": 6,
+          "y": 4
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "W",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "S",
+          "x": 6,
+          "y": 6
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 6,
+          "y": 5
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 53,
+        "seed": 1930,
+        "goal": 55
+      }
+    },
+    {
+      "id": "batch-813-36",
+      "order": 36,
+      "name": "Màn 36",
+      "subtitle": "Khó · 12 xe · 4 màu",
+      "theme": "morning",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "E",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-11",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "E",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "S",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "W",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "W",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "city_bus",
+          "color": "amber",
+          "direction": "E",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "S",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "W",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 53,
+        "seed": 1962,
+        "goal": 57
+      }
+    },
+    {
+      "id": "batch-813-37",
+      "order": 37,
+      "name": "Màn 37",
+      "subtitle": "Khó · 15 xe · 5 màu",
+      "theme": "market",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-15",
+          "type": "motorbike",
+          "color": "orange",
+          "direction": "S",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "gen-14",
+          "type": "motorbike",
+          "color": "orange",
+          "direction": "W",
+          "x": 6,
+          "y": 4
+        },
+        {
+          "id": "gen-13",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "W",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-12",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "N",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-11",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "E",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "N",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "N",
+          "x": 0,
+          "y": 6
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "E",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-6",
+          "type": "city_bus",
+          "color": "amber",
+          "direction": "E",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "E",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "E",
+          "x": 5,
+          "y": 1
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 54,
+        "seed": 2117,
+        "goal": 62
+      }
+    },
+    {
+      "id": "batch-813-38",
+      "order": 38,
+      "name": "Màn 38",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "cafe",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "pickup_truck",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "gen-11",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "N",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-10",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "E",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "S",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "W",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "W",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "E",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "S",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 57,
+        "seed": 1900,
+        "goal": 54
+      }
+    },
+    {
+      "id": "batch-813-39",
+      "order": 39,
+      "name": "Màn 39",
+      "subtitle": "Khó · 12 xe · 4 màu",
+      "theme": "downtown",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "N",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "id": "gen-11",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "W",
+          "x": 6,
+          "y": 5
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "N",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "id": "gen-8",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "E",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-10",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "N",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 6
+        },
+        {
+          "id": "gen-6",
+          "type": "city_bus",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "S",
+          "x": 3,
+          "y": 5
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 61,
+        "seed": 2024,
+        "goal": 59
+      }
+    },
+    {
+      "id": "batch-813-40",
+      "order": 40,
+      "name": "Màn 40",
+      "subtitle": "Vừa · 12 xe · 4 màu",
+      "theme": "sunset",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "E",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-11",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "N",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "E",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-9",
+          "type": "motorbike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-8",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-6",
+          "type": "taxi",
+          "color": "amber",
+          "direction": "S",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "S",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "gen-1",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "N",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 63,
+        "seed": 1838,
+        "goal": 52
+      }
+    },
+    {
+      "id": "batch-813-41",
+      "order": 41,
+      "name": "Màn 41",
+      "subtitle": "Khó · 15 xe · 5 màu",
+      "theme": "morning",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-15",
+          "type": "motorbike",
+          "color": "orange",
+          "direction": "S",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-14",
+          "type": "motorbike",
+          "color": "orange",
+          "direction": "E",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-13",
+          "type": "city_bus",
+          "color": "orange",
+          "direction": "S",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "W",
+          "x": 6,
+          "y": 4
+        },
+        {
+          "id": "gen-11",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "W",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-10",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "N",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "W",
+          "x": 6,
+          "y": 6
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 5,
+          "y": 6
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 5,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 6
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 63,
+        "seed": 2177,
+        "goal": 64
+      }
+    },
+    {
+      "id": "batch-813-42",
+      "order": 42,
+      "name": "Màn 42",
+      "subtitle": "Khó · 15 xe · 5 màu",
+      "theme": "market",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-15",
+          "type": "pickup_truck",
+          "color": "orange",
+          "direction": "N",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "id": "gen-14",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "E",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-13",
+          "type": "city_bus",
+          "color": "orange",
+          "direction": "S",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-11",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "N",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "W",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-8",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "S",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "S",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "S",
+          "x": 0,
+          "y": 6
+        },
+        {
+          "id": "gen-6",
+          "type": "city_bus",
+          "color": "amber",
+          "direction": "S",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 6,
+          "y": 6
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "S",
+          "x": 3,
+          "y": 5
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 4
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 65,
+        "seed": 2084,
+        "goal": 61
+      }
+    },
+    {
+      "id": "batch-813-43",
+      "order": 43,
+      "name": "Màn 43",
+      "subtitle": "Khó · 15 xe · 5 màu",
+      "theme": "cafe",
+      "gridWidth": 8,
+      "gridHeight": 8,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-15",
+          "type": "pickup_truck",
+          "color": "orange",
+          "direction": "W",
+          "x": 7,
+          "y": 6
+        },
+        {
+          "id": "gen-14",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "N",
+          "x": 1,
+          "y": 7
+        },
+        {
+          "id": "gen-13",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "E",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-12",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "S",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "gen-11",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "W",
+          "x": 7,
+          "y": 5
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "N",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "gen-8",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "E",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-10",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "N",
+          "x": 6,
+          "y": 4
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 6,
+          "y": 1
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "S",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "S",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 7,
+          "y": 4
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "N",
+          "x": 7,
+          "y": 2
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "E",
+          "x": 6,
+          "y": 7
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 65,
+        "seed": 2146,
+        "goal": 63
+      }
+    },
+    {
+      "id": "batch-813-44",
+      "order": 44,
+      "name": "Màn 44",
+      "subtitle": "Khó · 12 xe · 4 màu",
+      "theme": "downtown",
+      "gridWidth": 6,
+      "gridHeight": 6,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-11",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "N",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "W",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "S",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-8",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "W",
+          "x": 2,
+          "y": 5
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "W",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "E",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 5,
+          "y": 1
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 66,
+        "seed": 1992,
+        "goal": 58
+      }
+    },
+    {
+      "id": "batch-813-45",
+      "order": 45,
+      "name": "Màn 45",
+      "subtitle": "Khó · 12 xe · 4 màu",
+      "theme": "sunset",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-12",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "S",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "gen-11",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "W",
+          "x": 6,
+          "y": 6
+        },
+        {
+          "id": "gen-10",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "N",
+          "x": 0,
+          "y": 6
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "E",
+          "x": 5,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 66,
+        "seed": 2054,
+        "goal": 60
+      }
+    },
+    {
+      "id": "batch-813-46",
+      "order": 46,
+      "name": "Màn 46",
+      "subtitle": "Khó · 15 xe · 5 màu",
+      "theme": "morning",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-15",
+          "type": "motorbike",
+          "color": "orange",
+          "direction": "E",
+          "x": 0,
+          "y": 6
+        },
+        {
+          "id": "gen-14",
+          "type": "motorbike",
+          "color": "orange",
+          "direction": "N",
+          "x": 6,
+          "y": 6
+        },
+        {
+          "id": "gen-13",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "W",
+          "x": 6,
+          "y": 5
+        },
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "N",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "gen-11",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "E",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "N",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "W",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "gen-8",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "E",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "E",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "E",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "id": "gen-2",
+          "type": "motorbike",
+          "color": "cyan",
+          "direction": "S",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 66,
+        "seed": 2240,
+        "goal": 67
+      }
+    },
+    {
+      "id": "batch-813-47",
+      "order": 47,
+      "name": "Màn 47",
+      "subtitle": "Khó · 15 xe · 5 màu",
+      "theme": "market",
+      "gridWidth": 8,
+      "gridHeight": 8,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-15",
+          "type": "motorbike",
+          "color": "orange",
+          "direction": "N",
+          "x": 5,
+          "y": 7
+        },
+        {
+          "id": "gen-14",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "W",
+          "x": 6,
+          "y": 6
+        },
+        {
+          "id": "gen-13",
+          "type": "city_bus",
+          "color": "orange",
+          "direction": "N",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "gen-12",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "E",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-11",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "E",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "S",
+          "x": 7,
+          "y": 1
+        },
+        {
+          "id": "gen-8",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "S",
+          "x": 7,
+          "y": 5
+        },
+        {
+          "id": "gen-10",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "S",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "S",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "S",
+          "x": 0,
+          "y": 6
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "W",
+          "x": 0,
+          "y": 7
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "N",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "N",
+          "x": 6,
+          "y": 4
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "N",
+          "x": 6,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 68,
+        "seed": 2301,
+        "goal": 69
+      }
+    },
+    {
+      "id": "batch-813-48",
+      "order": 48,
+      "name": "Màn 48",
+      "subtitle": "Khó · 15 xe · 5 màu",
+      "theme": "cafe",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-15",
+          "type": "motorbike",
+          "color": "orange",
+          "direction": "W",
+          "x": 6,
+          "y": 4
+        },
+        {
+          "id": "gen-14",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "N",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "gen-13",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "W",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "gen-12",
+          "type": "motorbike",
+          "color": "ruby",
+          "direction": "W",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "gen-11",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "S",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-9",
+          "type": "taxi",
+          "color": "emerald",
+          "direction": "E",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "id": "gen-8",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "E",
+          "x": 3,
+          "y": 6
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "E",
+          "x": 6,
+          "y": 6
+        },
+        {
+          "id": "gen-7",
+          "type": "pickup_truck",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 6
+        },
+        {
+          "id": "gen-6",
+          "type": "city_bus",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "W",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "E",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 71,
+        "seed": 2208,
+        "goal": 66
+      }
+    },
+    {
+      "id": "batch-813-49",
+      "order": 49,
+      "name": "Màn 49",
+      "subtitle": "Khó · 15 xe · 5 màu",
+      "theme": "downtown",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 4,
+      "maxUndos": 3,
+      "parPeakDock": 4,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-15",
+          "type": "motorbike",
+          "color": "orange",
+          "direction": "N",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "id": "gen-14",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "N",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "gen-13",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "W",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "gen-12",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "S",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-11",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "S",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "S",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "gen-8",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "S",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "gen-10",
+          "type": "delivery_bike",
+          "color": "ruby",
+          "direction": "E",
+          "x": 6,
+          "y": 5
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 0,
+          "y": 6
+        },
+        {
+          "id": "gen-6",
+          "type": "city_bus",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-5",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "N",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-3",
+          "type": "delivery_bike",
+          "color": "cyan",
+          "direction": "W",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "S",
+          "x": 5,
+          "y": 2
+        },
+        {
+          "id": "gen-4",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "E",
+          "x": 5,
+          "y": 6
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "S",
+          "x": 2,
+          "y": 3
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 73,
+        "seed": 2274,
+        "goal": 68
+      }
+    },
+    {
+      "id": "batch-813-50",
+      "order": 50,
+      "name": "Màn 50",
+      "subtitle": "Khó · 15 xe · 5 màu",
+      "theme": "sunset",
+      "gridWidth": 7,
+      "gridHeight": 7,
+      "dockCapacity": 3,
+      "maxUndos": 3,
+      "parPeakDock": 3,
+      "obstacles": [
+        {
+          "id": "gen-cart",
+          "type": "banhmi_cart",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "gen-barrier",
+          "type": "barrier",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "gen-15",
+          "type": "pickup_truck",
+          "color": "orange",
+          "direction": "W",
+          "x": 6,
+          "y": 5
+        },
+        {
+          "id": "gen-14",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "N",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "gen-13",
+          "type": "taxi",
+          "color": "orange",
+          "direction": "E",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "gen-12",
+          "type": "taxi",
+          "color": "ruby",
+          "direction": "S",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "id": "gen-11",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "W",
+          "x": 5,
+          "y": 6
+        },
+        {
+          "id": "gen-10",
+          "type": "city_bus",
+          "color": "ruby",
+          "direction": "S",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "gen-9",
+          "type": "city_bus",
+          "color": "emerald",
+          "direction": "W",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "gen-8",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "W",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "gen-7",
+          "type": "delivery_bike",
+          "color": "emerald",
+          "direction": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "gen-6",
+          "type": "delivery_bike",
+          "color": "amber",
+          "direction": "S",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "id": "gen-5",
+          "type": "pickup_truck",
+          "color": "amber",
+          "direction": "W",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "id": "gen-4",
+          "type": "motorbike",
+          "color": "amber",
+          "direction": "E",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "gen-3",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "gen-2",
+          "type": "pickup_truck",
+          "color": "cyan",
+          "direction": "E",
+          "x": 5,
+          "y": 3
+        },
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan",
+          "direction": "W",
+          "x": 1,
+          "y": 3
+        }
+      ],
+      "garages": [],
+      "lab": {
+        "score": 78,
+        "seed": 2333,
+        "goal": 70
+      }
+    }
+  ]
+}

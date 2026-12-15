@@ -1,0 +1,64 @@
+{
+  "id": "lab-g101rm-1xyx5nu-e2pdrr",
+  "order": 1,
+  "name": "Hẻm buổi sáng",
+  "subtitle": "6 xe · 4 ô chờ",
+  "theme": "morning",
+  "gridWidth": 4,
+  "gridHeight": 4,
+  "dockCapacity": 4,
+  "maxUndos": 3,
+  "vehicles": [
+    {
+      "id": "gen-6",
+      "type": "motorbike",
+      "color": "amber",
+      "direction": "W",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "id": "gen-5",
+      "type": "motorbike",
+      "color": "amber",
+      "direction": "W",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "id": "gen-4",
+      "type": "motorbike",
+      "color": "amber",
+      "direction": "S",
+      "x": 0,
+      "y": 3
+    },
+    {
+      "id": "gen-3",
+      "type": "taxi",
+      "color": "cyan",
+      "direction": "E",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "gen-2",
+      "type": "taxi",
+      "color": "cyan",
+      "direction": "E",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "id": "gen-1",
+      "type": "taxi",
+      "color": "cyan",
+      "direction": "W",
+      "x": 1,
+      "y": 0
+    }
+  ],
+  "obstacles": [],
+  "garages": [],
+  "parPeakDock": 3
+}

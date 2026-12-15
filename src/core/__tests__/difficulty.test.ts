@@ -5,12 +5,12 @@ import { analyzeDifficulty, LAB_RUNS } from '../difficulty';
 import type { LevelData } from '../types';
 import { LevelLoader } from '../../levels/levelLoader';
 const load = (n: number, baseline = false): LevelData => {
-  const path = 'public/levels/level-0' + n + '.json';
+  const path = 'src/core/__tests__/fixtures/level-0' + n + '.json';
   return JSON.parse(
-    baseline ? execFileSync('git', ['show', 'd1de302:' + path], { encoding: 'utf8' }) : readFileSync(path, 'utf8'),
+    baseline ? execFileSync('git', ['show', 'd1de302:public/levels/level-0' + n + '.json'], { encoding: 'utf8' }) : readFileSync(path, 'utf8'),
   );
 };
-it('keeps a rising score and decreasing greedy win rate in campaign order', () => {
+it('keeps the original calibration fixtures ordered', () => {
   for (const runs of [LAB_RUNS, 1000]) {
     let lastScore = -1,
       lastWins = runs + 1;
@@ -25,7 +25,7 @@ it('keeps a rising score and decreasing greedy win rate in campaign order', () =
       expect(report.capacity).toBe(Math.min(7, i + 3));
       lastScore = report.score;
       lastWins = report.greedy;
-      console.log('current', i, JSON.stringify(report));
+      console.log('fixture', i, JSON.stringify(report));
     }
   }
 }, 30000);

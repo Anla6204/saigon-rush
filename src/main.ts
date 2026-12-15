@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 /**
  * SAIGON RUSH — Main Application Orchestrator
  * Connects pure-TS `GameEngine`, dynamic `LevelLoader`, Blender/Three.js `GameSceneController`,
@@ -18,11 +19,12 @@ for (const [id, icon] of Object.entries({
   const button = document.getElementById('btn-' + id)!;
   (button.querySelector('.act-icon') ?? button).prepend(createElement(icon, { width: 20, height: 20, 'stroke-width': 2.5 }));
 }
-import { GameEngine, GameState, LevelData } from './core';
+import { createInitialGameState, GameEngine, GameState, LevelData } from './core';
 import { AudioManager } from './audio/AudioManager';
 import { PuzzleLabModal } from './lab/PuzzleLabModal';
-import { LevelLoader } from './levels/levelLoader';
+import { LevelLoader,blankLevel } from './levels/levelLoader';
 import { GameSceneController } from './render/GameSceneController';
+import { Lessons, practice, prompts, type Lesson } from './levels/tutorial';
 import { SolverClient } from './solver/SolverClient';
 
 declare global {
@@ -47,6 +49,12 @@ class SaigonRushApp {
   private engine: GameEngine | null = null;
   private labModal: PuzzleLabModal;
 
+  private lessons = new Lessons();
+  private lesson?: Lesson;
+  private destination?: LevelData;
+  private lessonFrame = 0;
+  private target = document.getElementById('lesson-target')!;
+  private prompt = document.getElementById('lesson-prompt')!;
   private currentLevelIndex = 0;
   private isCustomLabLevel = false;
   private autoSolveTimer: number | null = null;
@@ -94,6 +102,7 @@ class SaigonRushApp {
       () => this.returnToMenu()
     );
 
+    if (!import.meta.env.DEV || !['localhost','127.0.0.1','[::1]'].includes(location.hostname)) document.getElementById('btn-lab')?.remove();
     this.bindUiEvents();
   }
 
@@ -112,9 +121,9 @@ class SaigonRushApp {
 
       // Load Level 1 behind Main Menu so the live animated 3D Saigon diorama welcomes the player immediately!
       await document.fonts.load('800 72px "Be Vietnam Pro"', 'PHỞ CƠM TẤM BÁNH MÌ');
-      const previewLevel = await this.loader.loadLevelByIndex(0);
-      this.engine = new GameEngine(previewLevel);
-      this.sceneCtrl.loadLevelScene(previewLevel, this.engine.getState(), false);
+      const previewLevel = this.loader.getManifestEntries().length?await this.loader.loadLevelByIndex(0):blankLevel();
+      this.engine = this.loader.getManifestEntries().length ? new GameEngine(previewLevel) : null;
+      this.sceneCtrl.loadLevelScene(previewLevel, this.engine?.getState() ?? createInitialGameState(previewLevel), false);
       this.sceneCtrl.setInputLocked(true);
 
       this.elLoadingFill.style.width = '100%';
@@ -159,7 +168,7 @@ class SaigonRushApp {
       this.audio.unlock();
       this.audio.playUiClick();
       this.elMenu.classList.add('hidden');
-      this.labModal.open();
+      this.labModal.manage();
     });
     document.getElementById('btn-menu-settings')?.addEventListener('click', () => {
       this.audio.unlock();
@@ -176,6 +185,11 @@ class SaigonRushApp {
       this.audio.playUiClick();
       this.showScreen('menu');
     });
+
+    this.target.onclick = () => {
+      const id = this.target.dataset.vehicle;
+      if (id && this.lesson) this.handleVehicleTap(id);
+    };
 
     // Gameplay HUD actions
     this.btnUndo.addEventListener('click', () => this.handleUndo());
@@ -300,6 +314,17 @@ class SaigonRushApp {
   }
 
   private showScreen(screen: 'menu' | 'levels' | 'gameplay'): void {
+    if(screen==='menu'){
+      const empty=!this.loader.getManifestEntries().length;
+      const play=document.querySelector<HTMLButtonElement>('#btn-play')!;
+      play.disabled=empty;
+      document.querySelector<HTMLButtonElement>('#btn-levels')!.disabled=empty;
+      let notice=document.getElementById('empty-campaign');
+      if(!notice){notice=document.createElement('p');notice.id='empty-campaign';play.before(notice)}
+      notice.hidden=!empty;
+      notice.textContent=import.meta.env.DEV?'Chưa có màn. Vào Puzzle Lab để tạo màn.':'Chưa có màn chơi.';
+      if(this.currentLevelIndex>=this.loader.getManifestEntries().length)this.currentLevelIndex=0;
+    }
     this.elMenu.classList.toggle('hidden', screen !== 'menu');
     this.elLevels.classList.toggle('hidden', screen !== 'levels');
     this.elHud.classList.toggle('hidden', screen !== 'gameplay');
@@ -319,8 +344,8 @@ class SaigonRushApp {
             <div class="level-tile-left">
               <div class="level-num-badge">${idx + 1}</div>
               <div>
-                <h3>${entry.name}</h3>
-                <p>${entry.subtitle}</p>
+                <h3></h3>
+                <p></p>
               </div>
             </div>
             <div class="level-stars">${stars}</div>
@@ -330,6 +355,9 @@ class SaigonRushApp {
       .join('');
 
     this.elLevelsGrid.querySelectorAll<HTMLButtonElement>('.level-tile').forEach((btn) => {
+      const row=entries[Number(btn.dataset.levelIdx)]!;
+      btn.querySelector('h3')!.textContent=row.name;
+      btn.querySelector('p')!.textContent=row.subtitle;
       btn.addEventListener('click', () => {
         this.audio.playUiClick();
         const idx = Number(btn.dataset.levelIdx);
@@ -343,7 +371,41 @@ class SaigonRushApp {
     this.currentLevelIndex = index;
     this.isCustomLabLevel = false;
     const level = await this.loader.loadLevelByIndex(index);
-    this.launchLevel(level);
+    this.destination = level;
+    this.startNextLesson();
+  }
+
+  private startNextLesson() {
+    const level = this.destination!;
+    this.lesson = this.lessons.next(level);
+    this.launchLevel(this.lesson ? practice(this.lesson, level.theme) : level);
+  }
+
+  private guide(state: GameState) {
+    cancelAnimationFrame(this.lessonFrame);
+    this.target.classList.add('hidden');
+    this.prompt.classList.toggle('hidden', !this.lesson);
+    this.elHud.classList.toggle('learning', !!this.lesson);
+    delete this.target.dataset.vehicle;
+    if (!this.lesson || !this.engine) return;
+    const steps = prompts[this.lesson];
+    const index = state.movesCount;
+    this.elHudLevelNum.textContent = 'TẬP';
+    this.elHudRemaining.textContent = 'Bước ' + Math.min(index + 1, steps.length) + ' / ' + steps.length;
+    this.prompt.textContent = steps[index] ?? 'Tuyệt lắm! Bạn đã dọn sạch đường.';
+    if (state.status !== 'playing') return;
+    const id = this.engine.getLevel().vehicles[index]!.id;
+    this.target.dataset.vehicle = id;
+    this.target.setAttribute('aria-label', steps[index]!);
+    const follow = () => {
+      const pos = this.sceneCtrl.getVehicleScreenPosition(id);
+      if (pos) {
+        this.target.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
+        this.target.classList.remove('hidden');
+      }
+      this.lessonFrame = requestAnimationFrame(follow);
+    };
+    follow();
   }
 
   private startCustomLevel(level: LevelData): void {
@@ -356,6 +418,8 @@ class SaigonRushApp {
     this.elDefeatModal.classList.add('hidden');
     this.elPauseModal.classList.add('hidden');
 
+    this.elToast.classList.add('hidden');
+    this.elCombo.classList.add('hidden');
     this.engine = new GameEngine(level);
     const initialState = this.engine.getState();
     this.sceneCtrl.loadLevelScene(level, initialState, true);
@@ -378,6 +442,9 @@ class SaigonRushApp {
   }
 
   private returnToMenu(): void {
+    this.lesson = undefined;
+    this.destination = undefined;
+    cancelAnimationFrame(this.lessonFrame);
     this.stopAutoSolve();
     this.showScreen('menu');
   }
@@ -387,6 +454,10 @@ class SaigonRushApp {
     const stateBefore = this.engine.getState();
     if (stateBefore.status !== 'playing') return;
 
+    if (this.lesson && vehicleId !== this.target.dataset.vehicle) {
+      this.prompt.textContent = 'Chạm xe có vòng sáng. ' + prompts[this.lesson][stateBefore.movesCount];
+      return;
+    }
     const { events } = this.engine.selectVehicle(vehicleId);
     const stateAfter = this.engine.getState();
 
@@ -394,12 +465,23 @@ class SaigonRushApp {
     this.syncHud(this.engine.getLevel(), stateAfter);
 
     for (const ev of events) {
-      if (ev.type === 'MATCH_CLEARED' && ev.comboCount >= 2) {
+      if (!this.lesson && ev.type === 'MATCH_CLEARED' && ev.comboCount >= 2) {
         this.showComboBadge(ev.comboCount);
       } else if (ev.type === 'LEVEL_WON') {
         this.stopAutoSolve();
         this.sceneCtrl.setInputLocked(true);
-        window.setTimeout(() => this.openVictoryModal(stateAfter), 780);
+        if (this.lesson) {
+          this.lessons.complete(this.lesson);
+          const engine = this.engine;
+          this.prompt.textContent = this.lessons.next(this.destination!)
+            ? 'Giỏi lắm! Cùng thử tình huống tiếp theo.'
+            : 'Hoàn thành hướng dẫn! Vào màn ' + (this.currentLevelIndex + 1) + '…';
+          this.elHud.classList.add('lesson-won');
+          window.setTimeout(() => {
+            this.elHud.classList.remove('lesson-won');
+            if (this.engine === engine && this.lesson && this.destination) this.startNextLesson();
+          }, 1600);
+        } else window.setTimeout(() => this.openVictoryModal(stateAfter), 780);
       } else if (ev.type === 'LEVEL_LOST') {
         this.stopAutoSolve();
         this.sceneCtrl.setInputLocked(true);
@@ -512,6 +594,7 @@ class SaigonRushApp {
     const undosLeft = this.engine?.getUndosRemaining() ?? 0;
     this.elHudUndoLeft.textContent = String(undosLeft);
     this.btnUndo.disabled = !(this.engine?.canUndo() ?? false);
+    this.guide(state);
   }
 
   private openVictoryModal(state: GameState): void {
@@ -534,7 +617,7 @@ class SaigonRushApp {
     } else if (this.currentLevelIndex + 1 < total) {
       nextBtn.textContent = `Chơi Màn ${this.currentLevelIndex + 2} ➡`;
     } else {
-      nextBtn.textContent = '🏆 Hoàn tất cả 5 màn! Chọn màn';
+      nextBtn.textContent = `Hoàn tất ${total} màn! Chọn màn`;
     }
 
     this.elVictoryModal.classList.remove('hidden');

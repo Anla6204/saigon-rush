@@ -5,6 +5,11 @@ import {
   createElement,
   X,
   Dices,
+  Gauge,
+  FolderOpen,
+  Save,
+  Lock,
+  LockOpen,
   SlidersHorizontal,
   RotateCw,
   Undo2,
@@ -34,6 +39,9 @@ import { SolverClient } from '../solver/SolverClient';
 import { arrange, canPlace, cells, directions, type Piece } from './layout';
 import { art, names, obstacles, themes } from './pieces';
 import './lab.css';
+import { saveScreen, type SavedScreen } from './catalog';
+import { Library } from './Library';
+
 import {
   generateLevel,
   difficultyNames,
@@ -56,7 +64,7 @@ export class PuzzleLabModal {
   private onTestPlay: (level: LevelData) => void;
   private onClose: () => void;
 
-  private draft: LevelData;
+  private draft!: LevelData;
   private activeTool: LabTool = 'vehicle';
   private selectedVehicleType: VehicleType = 'taxi';
   private selectedColor: ColorGroup = 'cyan';
@@ -75,7 +83,8 @@ export class PuzzleLabModal {
   private settings = false;
   private busy = false;
   private auto = false;
-  private config: GeneratorOptions = { difficulty: 'normal', cars: 12, colors: 4, capacity: 6 };
+
+  private config: GeneratorOptions = { difficulty: 'normal', cover: true, cars: 12, colors: 4, capacity: 6 };
 
   private generatorPanel() {
     const { difficulty, cars, colors, capacity } = this.config;
@@ -90,7 +99,8 @@ export class PuzzleLabModal {
       <b>Độ khó</b>
       <div class="gen-choices">${Object.entries(difficultyNames)
         .map(
-          ([key, label]) => `<button data-difficulty="${key}" aria-pressed="${difficulty === key}">${label}</button>`,
+          ([key, label], i) =>
+            `<button data-difficulty="${key}" aria-pressed="${difficulty === key}"><span aria-hidden="true">${'★'.repeat(i + 1)}</span>${label}</button>`,
         )
         .join('')}</div>
       <small>${explanation[difficulty]}</small>
@@ -105,7 +115,10 @@ export class PuzzleLabModal {
         ${select('capacity', 'Ô chờ', capacities, capacity)}
       </div>
       <small>${cars / 3} bộ ba · Tối đa ${maxColors(cars)} màu với ${cars} xe</small>
+      <label class="lab-cover"><input id="gen-cover" type="checkbox" ${this.config.cover ? 'checked' : ''}>Phủ bạt xe đang bị chắn</label>
+      ${this.pieces.some((p) => p.locked) ? '<small>Giữ vật đã khóa và kích thước lưới.</small>' : ''}
       <button id="lab-generate">Tạo màn mới</button>
+          <button id="lab-arrange" ${!validateLevelData(this.draft).valid || this.draft.garages?.length ? 'disabled' : ''}>Xếp lại xe hiện có</button>
     </div>`;
   }
 
@@ -121,33 +134,25 @@ export class PuzzleLabModal {
     this.solver = solver;
     this.onTestPlay = onTestPlay;
     this.onClose = onClose;
-    this.draft = this.createDefaultLevel6Draft();
   }
 
-  private createDefaultLevel6Draft(): LevelData {
-    return {
-      id: 'level-06',
-      order: 6,
-      name: 'Ngã tư Bến Thành',
-      subtitle: 'Màn 6 tạo trực tiếp từ Puzzle Lab',
-      theme: 'market',
-      gridWidth: 5,
-      gridHeight: 5,
-      dockCapacity: 7,
-      maxUndos: 3,
-      parPeakDock: 4,
-      obstacles: [{ id: 'l6-obs1', type: 'banhmi_cart', x: 2, y: 2 }],
-      vehicles: [
-        { id: 'l6-v1', type: 'taxi', color: 'cyan', x: 0, y: 1, direction: 'N' },
-        { id: 'l6-v2', type: 'motorbike', color: 'cyan', x: 1, y: 0, direction: 'N' },
-        { id: 'l6-v3', type: 'delivery_bike', color: 'cyan', x: 4, y: 0, direction: 'E' },
-        { id: 'l6-v4', type: 'taxi', color: 'emerald', x: 3, y: 4, direction: 'E' },
-        { id: 'l6-v5', type: 'motorbike', color: 'emerald', x: 0, y: 4, direction: 'W' },
-        { id: 'l6-v6', type: 'pickup_truck', color: 'emerald', x: 1, y: 3, direction: 'S' },
-      ],
-    };
+  public manage(focusKey?: string) {
+    this.close();
+    void new Library(
+      this.loader,
+      (level, source) => {
+        if (source) this.sources.set(level, source);
+        this.draft = level;
+        this.undo = [];
+        this.redo = [];
+        this.reset();
+        this.note = level.name;
+        this.open();
+      },
+      this.onClose,
+      focusKey,
+    ).open();
   }
-
   public open(seedLevel?: LevelData): void {
     if (seedLevel) {
       this.draft = structuredClone(seedLevel);
@@ -210,7 +215,14 @@ export class PuzzleLabModal {
     this.busy = false;
     this.revision++;
   }
-  private commit(next: LevelData, note = '', selected: string | null = null) {
+  private sources = new WeakMap<LevelData, SavedScreen>();
+  private commit(
+    next: LevelData,
+    note = '',
+    selected: string | null = null,
+    source: SavedScreen | null | undefined = this.sources.get(this.draft),
+  ) {
+    if (source) this.sources.set(next, source);
     this.undo.push(this.draft);
     if (this.undo.length > 60) this.undo.shift();
     this.redo = [];
@@ -261,6 +273,11 @@ export class PuzzleLabModal {
       : { x, y, id, type: this.selectedObstacleType };
   }
   private apply(piece: Piece, keep = false) {
+    if (this.pieces.some((p) => p.locked && p.id === piece.id)) {
+      this.note = 'Mở khóa trước khi chỉnh sửa.';
+      this.render();
+      return;
+    }
     if (!canPlace(this.draft, piece)) {
       this.note = 'Không đủ chỗ. Hãy đổi hướng hoặc chọn vị trí trống khác.';
       this.render();
@@ -277,6 +294,12 @@ export class PuzzleLabModal {
   }
   private changeBrush() {
     const p = this.selected;
+    if (p?.locked) {
+      this.choose(p);
+      this.note = 'Mở khóa trước khi sửa.';
+      this.render();
+      return;
+    }
     if (!p) {
       this.render();
       return;
@@ -339,8 +362,8 @@ export class PuzzleLabModal {
         ? names[this.selectedVehicleType] +
           ' · ' +
           VEHICLE_DEFAULT_LENGTH[this.selectedVehicleType] +
-          ' ô · Chạm hoặc kéo vào ô'
-        : 'Chạm hoặc kéo vật cản vào ô';
+          ' ô · Kéo vào ô trống'
+        : 'Kéo vật cản vào ô trống';
     const layer = this.pieces
       .map((p) => {
         const footprint = cells(p),
@@ -352,7 +375,7 @@ export class PuzzleLabModal {
           'color' in p
             ? `${names[p.type]} · ${COLOR_PALETTE[p.color].labelVi} · ${headings[directions.indexOf(p.direction)]}`
             : obstacles[p.type];
-        return `<button class="lab-piece ${selection === p ? 'picked' : ''} ${p.id === this.firstMove ? 'first' : ''}" data-piece="${escape(p.id)}" title="${title}" aria-label="${title}" style="grid-area:${top + 1}/${left + 1}/${Math.max(...ys) + 2}/${Math.max(...xs) + 2}"></button>`;
+        return `<button class="lab-piece ${p.locked ? 'pinned' : ''} ${selection === p ? 'picked' : ''} ${p.id === this.firstMove ? 'first' : ''}" data-piece="${escape(p.id)}" title="${title}" aria-label="${title}" style="grid-area:${top + 1}/${left + 1}/${Math.max(...ys) + 2}/${Math.max(...xs) + 2}"></button>`;
       })
       .join('');
     const board = Array.from({ length: w * h }, (_, i) => {
@@ -380,13 +403,13 @@ export class PuzzleLabModal {
         <div class="lab-map">${arrow('map', -1, 'Bản đồ trước')}
           <button id="lab-settings" aria-expanded="${this.settings}" title="Cấu hình màn"><strong>${themes[level.theme]}</strong><small>${icon(SlidersHorizontal)} ${w} × ${h} · ${level.dockCapacity} ô chờ</small></button>
           ${arrow('map', 1, 'Bản đồ sau')}</div>
-        <button id="lab-auto" aria-expanded="${this.auto}">${icon(Dices)} Tự sinh<span> màn</span></button>
-        ${tool('close-btn', X, 'Thoát Lab')}
+        <button id="lab-library" aria-label="Danh sách màn">${icon(FolderOpen)} Danh sách</button>
+        <button id="lab-save" aria-label="Lưu màn">${icon(Save)} Lưu</button>
       </header>
       <div class="lab-grid" style="--w:${w};--h:${h}">${board}${layer}</div>
       <footer class="lab-bottom">
         <div class="lab-context">
-          ${selection ? tool('delete', Trash2, 'Xóa') + tool('done', Check, 'Xong') : ''}
+          ${selection ? tool('pin', selection.locked ? LockOpen : Lock, selection.locked ? 'Mở khóa' : 'Khóa') + tool('delete', Trash2, 'Xóa', !!selection.locked) + tool('done', Check, 'Xong') : ''}
           <div class="lab-solver-msg" role="status">${escape(this.note || (selection ? hint : issue || hint))}</div>
         </div>
         <div class="lab-bays">
@@ -406,28 +429,25 @@ export class PuzzleLabModal {
         <div class="lab-tools">
           ${tool('undo', Undo2, 'Hoàn tác', !this.undo.length)}${tool('redo', Redo2, 'Làm lại', !this.redo.length)}
           <button id="lab-turn" title="Xoay xe" ${vehicles ? '' : 'disabled'}>${icon(RotateCw)} <b>${arrows[directions.indexOf(this.selectedDir)]}</b></button>
-          <button id="lab-arrange" ${!val.valid || level.garages?.length ? 'disabled' : ''}>Xếp giúp</button>
-          <button id="lab-solve-btn" ${!val.valid || this.busy ? 'disabled' : ''}>Phân tích</button>
+          <button id="lab-auto" aria-label="Tạo màn" aria-expanded="${this.auto}">${icon(Dices)} Tạo màn</button>
+
+          <button id="lab-solve-btn" ${!val.valid || this.busy ? 'disabled' : ''}>${icon(Gauge)}Phân tích</button>
           <button id="lab-play-btn" ${val.valid ? '' : 'disabled'}>${icon(Play)} Chơi thử</button>
         </div>
       </footer>
       <div class="lab-shade" ${this.auto || this.settings || this.analysis ? '' : 'hidden'}></div>
       <section class="lab-pop" ${this.auto || this.settings || this.analysis ? '' : 'hidden'}>
-        <header>${this.analysis ? 'Phân tích độ khó' : this.auto ? 'Tự sinh màn' : 'Cấu hình màn'}${tool('collapse', X, 'Đóng cấu hình')}</header>
+        <header>${this.analysis ? 'Phân tích độ khó' : this.auto ? 'Tạo màn' : 'Cấu hình màn'}${tool('collapse', X, 'Đóng cấu hình')}</header>
         ${this.analysis ? `<div class="lab-analysis">${analysisPanel(this.report, this.busy)}</div>` : ''}
         ${this.auto ? this.generatorPanel() : ''}
         <div class="lab-settings" ${this.settings ? '' : 'hidden'}>
-          <label>Mở bản sao để chỉnh sửa<select id="lab-campaign"><option value="">Chọn màn có sẵn…</option>${this.loader
-            .getManifestEntries()
-            .map((e, i) => `<option value="${i}">${i + 1} · ${escape(e.name)}</option>`)
-            .join('')}</select></label>
           <label>Tên màn<input id="lab-name" value="${escape(level.name)}"></label>
           <label>Bản đồ<select id="lab-theme">${options(themes, level.theme)}</select></label>
           <div class="gen-fields">${size('w', 'Số cột', w, 3, 12)}${size('h', 'Số hàng', h, 3, 12)}${size('capacity', 'Ô chờ', level.dockCapacity, 3, 10)}</div>
           <label class="lab-cover"><input id="lab-mystery" type="checkbox" ${this.selectedMystery ? 'checked' : ''}> Phủ bạt xe đang chọn</label>
-          <div class="lab-files"><button id="lab-import-btn">Nhập JSON</button><button id="lab-export-btn">Xuất JSON</button></div>
+          <details><summary>Tệp và xóa bàn</summary><div class="lab-files"><button id="lab-import-btn">Nhập JSON</button><button id="lab-export-btn">Xuất JSON</button></div>
           <input id="lab-file-input" type="file" accept=".json" hidden>
-          <button id="lab-clear-btn">Xóa bàn</button>
+          <button id="lab-clear-btn">Xóa bàn</button></details>
         </div>
         ${this.note && !this.analysis ? `<small>${escape(this.note)}</small>` : ''}
       </section>`;
@@ -578,20 +598,95 @@ export class PuzzleLabModal {
           el.querySelector<HTMLSelectElement>('#gen-' + key)?.focus({ preventScroll: true });
         };
     }
+    click('#lab-library', () => {
+      const original = this.sources.get(level)?.original;
+      if (
+        (original
+          ? JSON.stringify(original) !== JSON.stringify(level)
+          : level.vehicles.length || level.obstacles.length) &&
+        !confirm('Bỏ thay đổi chưa lưu và về danh sách?')
+      )
+        return;
+      this.manage();
+    });
+    click('#lab-save', () => {
+      const source = this.sources.get(level);
+      const d = document.createElement('dialog');
+      d.className = 'lab-save-sheet';
+      d.innerHTML = `<form><header>${source ? 'Lưu thay đổi' : 'Lưu màn mới'}<button type="button" aria-label="Hủy">×</button></header>
+      <label>Tên màn<input required maxlength="80" value="${escape(level.name)}"></label>
+      <small>Màn sẽ vào hàng chờ duyệt. Chọn Áp dụng để cập nhật game.</small>
+      <p role="alert"></p>
+      <button class="primary">Lưu và về danh sách</button>
+      ${source ? '<button value="copy">Lưu thành màn mới</button>' : ''}</form>`;
+      document.body.append(d);
+      d.onclose = () => d.remove();
+      d.querySelector('button')!.onclick = () => d.close();
+      d.querySelector('form')!.onsubmit = async (e) => {
+        e.preventDefault();
+        const name = d.querySelector('input')!.value.trim();
+        if (!name) {
+          d.querySelector('p')!.textContent = 'Hãy nhập tên màn.';
+          return;
+        }
+        const next = { ...level, name };
+        d.inert = true;
+        try {
+          const target = (e.submitter as HTMLButtonElement)?.value === 'copy' ? undefined : source;
+          const record = await saveScreen(
+            next,
+            target,
+            this.report?.status === 'solvable' ? this.report.score : undefined,
+          );
+          this.draft = next;
+          if (target) target.original = record.original;
+          this.sources.set(next, target ?? record);
+          d.close();
+          this.manage(record.key);
+        } catch (err) {
+          d.querySelector('p')!.textContent =
+            err instanceof Error && !(err instanceof DOMException)
+              ? err.message
+              : 'Chưa lưu được. Kiểm tra bộ nhớ trình duyệt.';
+        } finally {
+          d.inert = false;
+        }
+      };
+      d.showModal();
+    });
+    click('#lab-pin', () => {
+      const piece = this.selected;
+      if (!piece) return;
+      this.commit(
+        {
+          ...level,
+          vehicles: level.vehicles.map((v) => (v.id === piece.id ? { ...v, locked: !v.locked } : v)),
+          obstacles: level.obstacles.map((v) => (v.id === piece.id ? { ...v, locked: !v.locked } : v)),
+        },
+        piece.locked ? 'Đã mở khóa.' : 'Đã khóa. Tự sinh sẽ giữ vật này.',
+        piece.id,
+      );
+    });
+    el.querySelector<HTMLInputElement>('#gen-cover')?.addEventListener(
+      'change',
+      (e) => (this.config.cover = (e.target as HTMLInputElement).checked),
+    );
     click('#lab-generate', () => {
       const result = generateLevel(level, this.config);
       if (!result) {
-        this.note = 'Chưa xếp được màn. Thử tạo lại hoặc giảm số xe.';
+        this.note = 'Chưa xếp được màn. Kiểm tra khóa, số màu hoặc giảm số xe.';
         this.render();
         return;
       }
       this.settings = this.auto = false;
-      this.commit(result.level, `Đã kiểm tra · ${result.level.subtitle}. Bấm tạo lần nữa để đổi bố cục.`);
+      this.commit(
+        result.level,
+        `Đã tạo · ${result.level.vehicles.length} xe · ${result.level.vehicles.filter((v) => v.mystery).length} xe phủ bạt`,
+        null,
+        null,
+      );
     });
-    click('#lab-close-btn', () => {
-      this.close();
-      this.onClose();
-    });
+
     click('#lab-settings', () => {
       this.settings = !this.settings;
       this.auto = false;
@@ -608,7 +703,15 @@ export class PuzzleLabModal {
     );
     click('#lab-clear-btn', () => {
       this.settings = false;
-      this.commit({ ...level, vehicles: [], obstacles: [], garages: [] });
+      this.commit(
+        {
+          ...level,
+          vehicles: level.vehicles.filter((v) => v.locked),
+          obstacles: level.obstacles.filter((v) => v.locked),
+          garages: [],
+        },
+        this.pieces.some((p) => p.locked) ? 'Đã giữ các vật khóa.' : '',
+      );
     });
     for (const [selector, from, to] of [
       ['#lab-undo', this.undo, this.redo],
@@ -717,6 +820,7 @@ export class PuzzleLabModal {
       };
     }
     click('#lab-arrange', () => {
+      this.auto = false;
       const result = arrange(level);
       if (!result) {
         this.note = 'Chưa tìm được cách xếp. Thử tăng kích thước bàn hoặc bớt vật cản.';
@@ -761,22 +865,6 @@ export class PuzzleLabModal {
           void analyze();
         }),
     );
-    el.querySelector<HTMLSelectElement>('#lab-campaign')!.onchange = async (e) => {
-      const value = (e.target as HTMLSelectElement).value;
-      if (!value) return;
-      const revision = this.revision;
-      try {
-        const copy = await this.loader.loadLevelByIndex(Number(value));
-        if (revision !== this.revision || !this.settings) return;
-        this.settings = false;
-        this.commit(copy, 'Bản sao · ' + copy.name + ' · Có thể hoàn tác');
-      } catch {
-        if (revision === this.revision) {
-          this.note = 'Không mở được màn.';
-          this.render();
-        }
-      }
-    };
     click('#lab-play-btn', () => {
       if (validateLevelData(level).valid) {
         this.close();
@@ -829,7 +917,7 @@ export class PuzzleLabModal {
         )
           throw Error();
         this.settings = false;
-        this.commit(data);
+        this.commit(data, 'Đã nhập màn', null, null);
       } catch {
         this.note = 'Tệp không hợp lệ. Bàn hiện tại được giữ nguyên.';
         this.render();

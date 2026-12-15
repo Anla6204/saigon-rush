@@ -2,39 +2,49 @@
   "version": 1,
   "levels": [
     {
-      "id": "level-01",
-      "file": "level-01.json",
-      "name": "Hẻm Nhỏ Buổi Sáng",
-      "subtitle": "3 xe máy vàng, 3 taxi xanh và bãi 4 ô",
-      "theme": "morning"
+      "id": "lab-g101rm-1xyx5nu-e2pdrr",
+      "file": "lab-2f9147f3abca40e8e197a963.json",
+      "name": "Hẻm buổi sáng",
+      "subtitle": "6 xe · 4 ô chờ",
+      "theme": "morning",
+      "labKey": "g101rm-1xyx5nu-e2pdrr",
+      "score": 15
     },
     {
-      "id": "level-02",
-      "file": "level-02.json",
-      "name": "Chợ Sáng",
-      "subtitle": "Ghép 3 xe cùng màu, kể cả khi khác loại",
-      "theme": "market"
+      "id": "lab-lgf97x-7ee69b-19ca7zd",
+      "file": "lab-f23b1d27e6b0b2cd3d13dc46.json",
+      "name": "Chợ Bến Thành",
+      "subtitle": "6 xe · 4 ô chờ",
+      "theme": "market",
+      "labKey": "lgf97x-7ee69b-19ca7zd",
+      "score": 17
     },
     {
-      "id": "level-03",
-      "file": "level-03.json",
-      "name": "Phố Cà Phê",
-      "subtitle": "Tính toán thứ tự để khay chờ không bị tràn",
-      "theme": "cafe"
+      "id": "lab-1hnwhwz-1b8mggw-e2kuhi",
+      "file": "lab-b7ad5fd7c9e20e6db90492c8.json",
+      "name": "Phố cà phê",
+      "subtitle": "9 xe · 3 ô chờ",
+      "theme": "cafe",
+      "labKey": "1hnwhwz-1b8mggw-e2kuhi",
+      "score": 39
     },
     {
-      "id": "level-04",
-      "file": "level-04.json",
-      "name": "Trung Tâm Thành Phố",
-      "subtitle": "Xe buýt dài và xe phủ bạt giữa Quận 1",
-      "theme": "downtown"
+      "id": "lab-1k8djp6-1t3abng-auazwp",
+      "file": "lab-8114c45dc2f9f8bd76cea462.json",
+      "name": "Bưu điện",
+      "subtitle": "15 xe · 4 ô chờ",
+      "theme": "downtown",
+      "labKey": "1k8djp6-1t3abng-auazwp",
+      "score": 49
     },
     {
-      "id": "level-05",
-      "file": "level-05.json",
-      "name": "Sài Gòn Giờ Cao Điểm",
-      "subtitle": "Thử thách chiến thuật đỉnh cao lúc tan tầm",
-      "theme": "sunset"
+      "id": "lab-1i1ydfh-v7vnyp-12sw1pk",
+      "file": "lab-d9f5b630fcb06cbb201f1f7c.json",
+      "name": "Phố lồng đèn",
+      "subtitle": "21 xe · 5 ô chờ",
+      "theme": "sunset",
+      "labKey": "1i1ydfh-v7vnyp-12sw1pk",
+      "score": 66
     }
   ]
 }

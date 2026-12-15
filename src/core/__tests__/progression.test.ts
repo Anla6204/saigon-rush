@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { GameEngine, validateLevelData, type LevelData } from '../index';
 import { arrange, canPlace } from '../../lab/layout';
 
-const load = (n: number): LevelData => JSON.parse(readFileSync('public/levels/level-0' + n + '.json', 'utf8'));
+const load = (n: number): LevelData => JSON.parse(readFileSync('src/core/__tests__/fixtures/level-0' + n + '.json', 'utf8'));
 it('introduces one type per colour before mixing types on the market board', () => {
   const first = load(1);
   expect(first.dockCapacity).toBe(4);

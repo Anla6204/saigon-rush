@@ -1,10 +1,14 @@
 # Saigon Rush · Phân tích độ khó P0
 
-Bản 1, ngày 16-12-2026. Phạm vi gồm đánh giá bản nháp, chỉnh bãi chờ và cân bằng năm màn chính. P0 ở đây là giai đoạn phân tích của Puzzle Lab. Phần sinh hàng loạt và quản lý chương chưa thuộc giai đoạn này.
+> Tài liệu lịch sử trước khi thay chiến dịch. Xem [quy trình hiện tại và điểm phủ bạt](LAB_ADMIN.md). Điểm bộ mới là 15, 21, 39, 55 và 73.
+
+Bản 1, ngày 16-12-2026. Phạm vi gồm đánh giá bản nháp, chỉnh bãi chờ và cân bằng năm màn chính. P0 ở đây là giai đoạn phân tích của Puzzle Lab. Phần sinh hàng loạt và quản lý chương được ghi ở [P1](LAB_PRODUCTION.md).
+
+Bản [giao diện mobile](LAB_MOBILE.md) hiển thị điểm và gợi ý trước. Mở **Xem kết quả mô phỏng** để xem số liệu từng bot.
 
 ## Cách sử dụng
 
-Mở Puzzle Lab, chạm tên bản đồ ở góc trên trái, chọn một màn trong **Mở bản sao để chỉnh sửa**. Hai mũi tên quanh tên bản đồ chỉ thay đổi bối cảnh. Có thể phân tích cả màn nhập JSON, tự sinh và tự xếp.
+Mở Puzzle Lab, chạm một dòng trong [danh sách quản trị](LAB_ADMIN.md). Hai mũi tên quanh tên bản đồ chỉ thay đổi bối cảnh. Có thể phân tích cả màn nhập JSON, tự sinh và tự xếp.
 
 Bấm **Phân tích** trên thanh dưới. Nút **− 1 ô** hoặc **+ 1 ô** đổi sức chứa từ 3 đến 10, rồi chạy lại trên cùng bản nháp. Đóng bảng để thấy xe đầu tiên có viền vàng. Hoàn tác để so sánh hoặc khôi phục bàn cũ. Chơi thử trong Lab không ghi sao vào chiến dịch. Xuất JSON trước khi tải lại trang nếu muốn giữ thay đổi.
 

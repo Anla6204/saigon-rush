@@ -380,9 +380,9 @@
   .lab-header {
     right: auto;
   }
-  .lab-header #lab-auto {
+  .lab-header #lab-save {
     position: fixed;
-    right: 54px;
+    right: 8px;
   }
   .lab-header #lab-close-btn {
     position: fixed;
@@ -490,3 +490,221 @@
 .lab-analysis small {
   font-size: 12px;
 }
+
+#modal-lab .lab-tools button,
+#modal-lab .lab-context button,
+#modal-lab .lab-header > button {
+  height: 46px;
+  min-width: 42px;
+}
+#modal-lab .lab-tools button:disabled {
+  opacity: 1;
+  background: #e1dfd4;
+  color: #889798;
+  box-shadow: 0 4px #978570;
+}
+#modal-lab .lab-tools :is(#lab-auto, #lab-solve-btn) {
+  flex-direction: column;
+  font-size: 11px;
+  gap: 1px;
+}
+#modal-lab #lab-play-btn {
+  background: #ffd254;
+  color: #163d43;
+  box-shadow: 0 4px #c67d21;
+  font-size: 15px;
+  padding-inline: 16px;
+}
+#lab-play-btn svg {
+  fill: currentColor;
+}
+#modal-lab #lab-auto {
+  background: #08766b;
+  color: #fff;
+  box-shadow: 0 4px #044e48;
+}
+#modal-lab #lab-done {
+  background: #08766b;
+  color: white;
+  box-shadow: 0 4px #044e48;
+}
+#modal-lab .lab-bays button[aria-pressed='true'] {
+  background: #ffdd7c;
+  box-shadow: inset 0 0 0 3px #ffbd30;
+}
+#modal-lab .lab-pop {
+  border-radius: 22px;
+  padding: 18px;
+  font-size: 14px;
+}
+#modal-lab .lab-pop :is(button, select, input:not([type='checkbox'])) {
+  min-height: 44px;
+  border-radius: 12px;
+}
+#modal-lab .lab-pop :is(input, select) {
+  font-size: 16px;
+}
+#modal-lab .lab-pop button {
+  font-weight: 700;
+}
+#modal-lab #lab-collapse {
+  min-width: 44px;
+}
+#modal-lab #lab-clear-btn {
+  margin-top: 10px;
+  width: 100%;
+}
+#modal-lab .gen-choices button {
+  flex-direction: column;
+  min-height: 60px;
+}
+.gen-choices span {
+  color: #d58e11;
+  font-size: 16px;
+  line-height: 1;
+}
+.gen-choices [aria-pressed='true'] span {
+  color: #ffd052;
+}
+#modal-lab #lab-generate {
+  box-shadow: 0 4px #cd882d;
+  border: 0;
+  font-size: 16px;
+}
+.lab-pop summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: #006a61;
+}
+.lab-scale {
+  background: #e5dfcc;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.lab-scale i {
+  display: block;
+  height: 12px;
+  background: #08766b;
+  border-radius: 8px;
+}
+.lab-analysis {
+  gap: 6px;
+}
+.lab-tune {
+  padding-top: 8px;
+}
+.lab-shade {
+  background: #0c283b77;
+}
+@media (max-width: 560px) {
+  #modal-lab .lab-pop {
+    inset: auto 6px calc(10px + var(--safe-bottom));
+    width: auto;
+    max-height: calc(100% - 24px - var(--safe-top) - var(--safe-bottom));
+  }
+  .lab-tools {
+    gap: 5px;
+  }
+  #modal-lab #lab-play-btn {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .lab-tools svg {
+    width: 19px;
+  }
+  .lab-solver-msg {
+    font-size: 12px;
+  }
+  .lab-bays small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 375px), (max-height: 550px) {
+  #modal-lab .lab-tools button,
+  #modal-lab .lab-context button {
+    min-width: 35px;
+    padding-inline: 4px;
+    height: 42px;
+  }
+  #modal-lab #lab-play-btn {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  #modal-lab .lab-tools :is(#lab-auto, #lab-solve-btn) {
+    font-size: 10px;
+  }
+  .lab-tools {
+    gap: 3px;
+  }
+  .lab-bays small {
+    font-size: 10px;
+  }
+}
+@media (max-height: 550px) and (min-width: 700px) {
+  #modal-lab .lab-header > button {
+    height: 38px;
+  }
+  .lab-context {
+    gap: 4px;
+  }
+  .lab-bottom {
+    gap: 6px;
+  }
+  .lab-solver-msg {
+    padding: 4px;
+  }
+}
+
+#modal-lab .lab-tools button {
+  white-space: nowrap;
+}
+@media (max-width: 560px) and (min-height: 551px) {
+  #modal-lab .lab-tools button {
+    padding-inline: 4px;
+  }
+  #modal-lab #lab-play-btn {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 349px) {
+  #modal-lab .lab-tools button {
+    min-width: 33px;
+    padding-inline: 2px;
+  }
+  #modal-lab #lab-play-btn {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  .lab-tools svg {
+    width: 16px;
+  }
+}
+
+#modal-lab #lab-save {
+  background: #08766b;
+  color: white;
+  box-shadow: 0 4px #04574a;
+}
+#modal-lab .lab-tools #lab-auto {
+  background: #fff9e8;
+  color: #103c45;
+  box-shadow: 0 4px #ae8255;
+}
+@media (max-width: 560px), (max-height: 550px) {
+  #modal-lab .lab-header :is(#lab-library, #lab-save) {
+    flex-direction: column;
+    gap: 0;
+    font-size: 11px;
+    width: 46px;
+  }
+}
+@media (max-width: 345px) {
+  .lab-header {
+    gap: 3px;
+  }
+  .lab-map button {
+    width: 24px;
+  }
+}
+
+#modal-lab #lab-library{width:auto;white-space:nowrap;min-width:68px}

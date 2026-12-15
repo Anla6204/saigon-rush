@@ -74,15 +74,21 @@ try {
   await page.click('#btn-hint');
   await page.waitForTimeout(400);
 
-  // Test Blocked Tap on l1-c3 (blocked by l1-e1) via REAL 3D screen coordinates!
-  const blockedPos = await page.evaluate(() => window.__SAIGON_RUSH__.getVehicleScreenPos('l1-c3'));
-  await page.mouse.click(blockedPos.x, blockedPos.y);
-  await page.waitForTimeout(250);
-  const afterBlockedMoves = await page.evaluate(() => window.__SAIGON_RUSH__.getState().movesCount);
-  if (afterBlockedMoves !== 0) throw new Error(`Blocked tap should not advance moves, got ${afterBlockedMoves}`);
-
-  // Play winning sequence on Level 1 via REAL mouse clicks on 3D vehicles!
-  const l1Order = ['l1-c1', 'l1-e1', 'l1-c2', 'l1-c3', 'l1-e2', 'l1-e3'];
+  const {blockedPos,l1Order}=await page.evaluate(async()=>{
+    const {solveLevel,getLegalMoves}=await import('/src/core/index.ts');
+    const game=window.__SAIGON_RUSH__;
+    const state=game.getState();
+    const blocked=state.boardVehicles.find(v=>!getLegalMoves(state).includes(v.id));
+    const manifest=await (await fetch('./levels/manifest.json')).json();
+    const level=await (await fetch('./levels/'+manifest.levels[0].file)).json();
+    return {blockedPos:blocked?game.getVehicleScreenPos(blocked.id):null,l1Order:solveLevel(level).solutionMoves};
+  });
+  if(blockedPos){
+    await page.mouse.click(blockedPos.x, blockedPos.y);
+    await page.waitForTimeout(250);
+    const moves=await page.evaluate(()=>window.__SAIGON_RUSH__.getState().movesCount);
+    if(moves!==0)throw Error('Blocked tap advanced the board');
+  }
   for (const vid of l1Order) {
     const pt = await page.evaluate((id) => window.__SAIGON_RUSH__.getVehicleScreenPos(id), vid);
     if (!pt) throw new Error(`Missing screen position for ${vid}`);
@@ -110,8 +116,20 @@ try {
 
   const l5RenderStats = await page.evaluate(() => window.__SAIGON_RUSH__.getRenderStats());
 
-  // Trigger real Dock-Full Defeat on Level 5 by picking 7 unmatched cars from different colors!
-  const badMoves = ['l5-i1', 'l5-c2', 'l5-r1', 'l5-o1', 'l5-o2', 'l5-r2', 'l5-i2'];
+  const badMoves=await page.evaluate(async()=>{
+    const {getLegalMoves,applySelectVehicle}=await import('/src/core/index.ts');
+    let state=window.__SAIGON_RUSH__.getState();
+    const moves=[];
+    while(state.status==='playing'){
+      const ids=getLegalMoves(state);
+      const options=ids.map(id=>({id,next:applySelectVehicle(state,id).nextState}));
+      const pick=options.sort((a,b)=>b.next.dock.length-a.next.dock.length)[0];
+      if(!pick)break;
+      moves.push(pick.id);
+      state=pick.next;
+    }
+    return moves;
+  });
   for (const vid of badMoves) {
     await page.evaluate((id) => window.__SAIGON_RUSH__.selectVehicle(id), vid);
     await page.waitForTimeout(120);
@@ -147,6 +165,7 @@ try {
   await page.click('#btn-pause-menu');
   await page.waitForTimeout(200);
   await page.click('#btn-lab');
+  await page.click('[data-index="0"] .edit-row');
   await page.waitForTimeout(250);
   await page.click('#lab-solve-btn');
   await page.waitForFunction(
@@ -157,7 +176,7 @@ try {
   await page.screenshot({ path: path.join(outDir, '08_puzzle_lab.png') });
   const labMsg = await page.textContent('.lab-solver-msg');
   if (!labMsg || !labMsg.includes('CÓ LỜI GIẢI')) {
-    throw new Error(`Expected Puzzle Lab Solver to prove default Level 6 solvable, got: ${labMsg}`);
+    throw new Error(`Expected Puzzle Lab Solver to prove first campaign level solvable, got: ${labMsg}`);
   }
 
   const report = {
