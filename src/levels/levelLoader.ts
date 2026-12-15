@@ -74,8 +74,9 @@ export class LevelLoader {
     }
   }
 
-  public recordWin(levelId: string, peakDockUsed: number, parPeakDock = 5, undosUsed = 0): number {
+  public recordWin(levelId: string, peakDockUsed: number, parPeakDock = 5, undosUsed = 0, persist = true): number {
     const stars = peakDockUsed <= parPeakDock && undosUsed === 0 ? 3 : peakDockUsed <= 6 ? 2 : 1;
+    if(!persist)return stars;
     const progress = this.getProgress();
     const prev = progress[levelId];
     progress[levelId] = {

@@ -1,3 +1,4 @@
+import { analyzeDifficulty, type DifficultyReport } from '../core/difficulty';
 import {
   GameState,
   HintResult,
@@ -38,11 +39,18 @@ export class SolverClient {
           // Graceful fallback to sync execution if worker fails
           this.worker?.terminate();
           this.worker = null;
+          for (const call of this.pending.values()) call.reject(new Error('Worker unavailable'));
+          this.pending.clear();
         };
       } catch {
         this.worker = null;
       }
     }
+  }
+
+  public async analyze(level: LevelData): Promise<DifficultyReport> {
+    if (!this.worker) return analyzeDifficulty(level);
+    return this.dispatch<DifficultyReport>({ id: this.nextId++, kind: 'analyze', level });
   }
 
   public async solveLevelAsync(level: LevelData, options?: SolverOptions): Promise<SolverResult> {

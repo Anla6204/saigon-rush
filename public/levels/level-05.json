@@ -32,7 +32,7 @@
     { "id": "l5-c3", "type": "delivery_bike", "color": "cyan", "x": 2, "y": 4, "direction": "N", "mystery": true },
     { "id": "l5-a2", "type": "taxi", "color": "amber", "x": 1, "y": 4, "direction": "W" },
     { "id": "l5-i3", "type": "pickup_truck", "color": "ivory", "x": 4, "y": 5, "direction": "N" },
-    { "id": "l5-e3", "type": "taxi", "color": "emerald", "x": 2, "y": 5, "direction": "S" },
-    { "id": "l5-a3", "type": "motorbike", "color": "amber", "x": 3, "y": 5, "direction": "N", "mystery": true }
+    { "id": "l5-e3", "type": "taxi", "color": "amber", "x": 2, "y": 5, "direction": "S" },
+    { "id": "l5-a3", "type": "motorbike", "color": "emerald", "x": 3, "y": 5, "direction": "N", "mystery": true }
   ]
 }

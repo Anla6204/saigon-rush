@@ -193,7 +193,35 @@ export class GameSceneController {
   }
 
   /** Rebuilds the diorama and all vehicles cleanly from a fresh LevelData + GameState. */
-  public loadLevelScene(level: LevelData, state: GameState, animateIntro = true): void {
+  private editing=false;
+
+  public showEditor(level:LevelData,state:GameState,top:number,bottom:number){
+    this.setInputLocked(true);
+    const old=this.currentLevel;
+    if(!this.editing || !old || old.theme!==level.theme || old.gridWidth!==level.gridWidth ||
+      old.gridHeight!==level.gridHeight || JSON.stringify(old.obstacles)!==JSON.stringify(level.obstacles)){
+      this.loadLevelScene(level,state,false,true);
+    }else if(old!==level){
+      this.currentLevel=level;
+      this.lastState=state;
+      const retained=new Set(level.vehicles.filter(v=>old.vehicles.includes(v)).map(v=>v.id));
+      for(const id of this.vehicles.keys())if(!retained.has(id))this.removeVehicleInstance(id);
+      state.boardVehicles.forEach((v,i)=>{if(!retained.has(v.id))this.spawnBoardVehicle(v,i,false)});
+    }
+    return this.cameraRig.fitEditor(level.gridWidth,level.gridHeight,top,bottom);
+  }
+
+  public snapshotEditor(){
+    if(this.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const shot=document.createElement('canvas');
+    shot.width=this.canvas.width;shot.height=this.canvas.height;
+    this.renderer.render(this.scene,this.cameraRig.camera);
+    shot.getContext('2d')!.drawImage(this.canvas,0,0);
+    return shot;
+  }
+
+  public loadLevelScene(level: LevelData, state: GameState, animateIntro = true,editing=false): void {
+    this.editing=editing;
     this.clearLevelObjects();
     this.currentLevel = level;
     this.lastState = state;
@@ -210,7 +238,7 @@ export class GameSceneController {
     this.hemiLight.intensity = theme.hemiIntensity;
 
     // Build Saigon miniature street diorama
-    this.currentDiorama = this.dioramaBuilder.build(level);
+    this.currentDiorama = this.dioramaBuilder.build(level,editing);
     this.scene.add(this.currentDiorama.group);
 
     // Fit orthographic camera cleanly to level grid + 7-slot dock

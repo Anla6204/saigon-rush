@@ -39,7 +39,7 @@ export interface BuiltDiorama {
 }
 
 export class DioramaBuilder {
-  public build(level: LevelData): BuiltDiorama {
+  public build(level: LevelData, editing=false): BuiltDiorama {
     const group = new THREE.Group();
     group.name = 'SaigonDiorama';
 
@@ -160,7 +160,7 @@ export class DioramaBuilder {
     );
     dockAsphalt.position.set(0, 0.01, dockZ);
     dockAsphalt.receiveShadow = true;
-    group.add(dockAsphalt);
+    if(!editing) group.add(dockAsphalt);
 
     const bayBorderMat = trackM(
       new THREE.MeshStandardMaterial({
@@ -176,7 +176,7 @@ export class DioramaBuilder {
     );
     borderFrame.position.set(0, 0.0, dockZ);
     borderFrame.receiveShadow = true;
-    group.add(borderFrame);
+    if(!editing) group.add(borderFrame);
 
     const dockPositions: THREE.Vector3[] = [];
     const slotMeshes: THREE.Mesh[] = [];
@@ -190,7 +190,7 @@ export class DioramaBuilder {
       const slotMesh = new THREE.Mesh(slotGeom, sMat);
       slotMesh.position.set(sx, 0.042, dockZ);
       slotMesh.receiveShadow = true;
-      group.add(slotMesh);
+      if(!editing) group.add(slotMesh);
       slotMeshes.push(slotMesh);
     }
 

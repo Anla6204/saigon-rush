@@ -12,7 +12,7 @@ it('introduces one type per colour before mixing types on the market board', () 
   for (const v of first.vehicles)
     expect(first.vehicles.filter((t) => t.color === v.color && t.type === v.type)).toHaveLength(3);
   const market = load(2);
-  expect(market.dockCapacity).toBe(7);
+  expect(market.dockCapacity).toBe(5);
   expect(market.vehicles.some((v) => market.vehicles.some((t) => v.color === t.color && v.type !== t.type))).toBe(
     true,
   );

@@ -1,3 +1,4 @@
+import { analyzeDifficulty } from '../core/difficulty';
 /**
  * SAIGON RUSH — Dedicated Web Worker for Puzzle Solver
  * Keeps the Three.js 60 FPS animation loop 100% smooth while analyzing complex puzzles!
@@ -6,6 +7,7 @@
 import { GameState, LevelData, SolverOptions, findHintForState, solveFromState, solveLevel } from '../core';
 
 export type SolverWorkerRequest =
+  | { id: number; kind: 'analyze'; level: LevelData }
   | { id: number; kind: 'solve_level'; level: LevelData; options?: SolverOptions }
   | { id: number; kind: 'solve_state'; state: GameState; options?: SolverOptions }
   | { id: number; kind: 'hint'; state: GameState; options?: SolverOptions };
@@ -13,7 +15,9 @@ export type SolverWorkerRequest =
 self.onmessage = (e: MessageEvent<SolverWorkerRequest>) => {
   const req = e.data;
   try {
-    if (req.kind === 'solve_level') {
+    if (req.kind === 'analyze') {
+      self.postMessage({ id: req.id, ok: true, result: analyzeDifficulty(req.level) });
+    } else if (req.kind === 'solve_level') {
       const result = solveLevel(req.level, req.options);
       self.postMessage({ id: req.id, ok: true, result });
     } else if (req.kind === 'solve_state') {

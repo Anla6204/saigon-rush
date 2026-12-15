@@ -2,11 +2,11 @@
   "id": "level-03",
   "order": 3,
   "name": "Phố Cà Phê",
-  "subtitle": "4 nhóm màu đan xen — ưu tiên ghép gọn để khay 7 ô không kẹt cứng",
+  "subtitle": "4 nhóm màu đan xen — ưu tiên ghép gọn để bãi 6 ô không kẹt cứng",
   "theme": "cafe",
   "gridWidth": 5,
   "gridHeight": 6,
-  "dockCapacity": 7,
+  "dockCapacity": 6,
   "maxUndos": 3,
   "parPeakDock": 5,
   "obstacles": [
@@ -16,7 +16,7 @@
   ],
   "vehicles": [
     { "id": "l3-o1", "type": "taxi", "color": "orange", "x": 0, "y": 1, "direction": "N" },
-    { "id": "l3-a1", "type": "pickup_truck", "color": "amber", "x": 3, "y": 0, "direction": "E" },
+    { "id": "l3-a1", "type": "pickup_truck", "color": "orange", "x": 3, "y": 0, "direction": "E" },
     { "id": "l3-e1", "type": "taxi", "color": "emerald", "x": 4, "y": 2, "direction": "N" },
     { "id": "l3-c1", "type": "taxi", "color": "cyan", "x": 1, "y": 2, "direction": "W" },
     { "id": "l3-o2", "type": "motorbike", "color": "orange", "x": 2, "y": 2, "direction": "W" },
@@ -25,7 +25,7 @@
     { "id": "l3-e2", "type": "pickup_truck", "color": "emerald", "x": 2, "y": 3, "direction": "E" },
     { "id": "l3-a3", "type": "taxi", "color": "amber", "x": 4, "y": 3, "direction": "S" },
     { "id": "l3-c3", "type": "delivery_bike", "color": "cyan", "x": 1, "y": 4, "direction": "S" },
-    { "id": "l3-o3", "type": "taxi", "color": "orange", "x": 1, "y": 5, "direction": "E" },
+    { "id": "l3-o3", "type": "taxi", "color": "amber", "x": 1, "y": 5, "direction": "E" },
     { "id": "l3-e3", "type": "taxi", "color": "emerald", "x": 3, "y": 4, "direction": "S" }
   ]
 }

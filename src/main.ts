@@ -85,7 +85,7 @@ class SaigonRushApp {
     this.sceneCtrl = new GameSceneController(canvas, this.audio);
 
     this.labModal = new PuzzleLabModal(
-      document.getElementById('modal-lab')!,
+      document.getElementById('modal-lab')!, this.sceneCtrl, this.loader,
       this.solver,
       (customLevel) => {
         this.isCustomLabLevel = true;
@@ -517,7 +517,7 @@ class SaigonRushApp {
   private openVictoryModal(state: GameState): void {
     if (!this.engine) return;
     const level = this.engine.getLevel();
-    const stars = this.loader.recordWin(level.id, state.peakDockUsed, level.parPeakDock ?? 5, state.undosUsed);
+    const stars = this.loader.recordWin(level.id, state.peakDockUsed, level.parPeakDock ?? 5, state.undosUsed, !this.isCustomLabLevel);
 
     document.getElementById('victory-title')!.textContent = `${level.name}`;
     document.getElementById('victory-stars')!.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);

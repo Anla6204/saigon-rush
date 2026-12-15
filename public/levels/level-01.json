@@ -14,7 +14,7 @@
   "vehicles": [
     { "id": "l1-c1", "type": "taxi", "color": "cyan", "x": 0, "y": 2, "direction": "N" },
     { "id": "l1-e1", "type": "motorbike", "color": "amber", "x": 1, "y": 0, "direction": "N" },
-    { "id": "l1-c2", "type": "taxi", "color": "cyan", "x": 2, "y": 0, "direction": "E" },
+    { "id": "l1-c2", "type": "taxi", "color": "cyan", "x": 3, "y": 0, "direction": "W" },
     { "id": "l1-c3", "type": "taxi", "color": "cyan", "x": 1, "y": 2, "direction": "N" },
     { "id": "l1-e2", "type": "motorbike", "color": "amber", "x": 3, "y": 3, "direction": "E" },
     { "id": "l1-e3", "type": "motorbike", "color": "amber", "x": 0, "y": 3, "direction": "W" }

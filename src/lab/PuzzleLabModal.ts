@@ -1,9 +1,21 @@
-/**
- * SAIGON RUSH — [P2] Puzzle Lab (In-Browser Level 6 Designer, Validator, Solver & Test Play)
- * Allows creating, editing, validating, solving, exporting JSON, and immediately test-playing
- * a brand-new Level 6 directly in the browser — ideal for live VNGGames interview demos!
- */
-
+import type { DifficultyReport } from '../core/difficulty';
+import type { LevelLoader } from '../levels/levelLoader';
+import { analysisPanel } from './analysisPanel';
+import {
+  createElement,
+  X,
+  Dices,
+  SlidersHorizontal,
+  RotateCw,
+  Undo2,
+  Redo2,
+  ChevronLeft,
+  ChevronRight,
+  Trash2,
+  Check,
+  Play,
+} from 'lucide';
+import type { GameSceneController } from '../render/GameSceneController';
 import {
   ColorGroup,
   Direction,
@@ -58,9 +70,11 @@ export class PuzzleLabModal {
   private note = '';
   private firstMove = '';
   private revision = 0;
+  private analysis = false;
+  private report?: DifficultyReport;
   private settings = false;
   private busy = false;
-  private auto = true;
+  private auto = false;
   private config: GeneratorOptions = { difficulty: 'normal', cars: 12, colors: 4, capacity: 6 };
 
   private generatorPanel() {
@@ -97,6 +111,8 @@ export class PuzzleLabModal {
 
   constructor(
     container: HTMLElement,
+    private scene: GameSceneController,
+    private loader: LevelLoader,
     solver: SolverClient,
     onTestPlay: (level: LevelData) => void,
     onClose: () => void,
@@ -139,15 +155,55 @@ export class PuzzleLabModal {
       this.redo = [];
       this.reset();
     }
+    this.auto = this.settings = false;
+    window.addEventListener('resize', this.resize);
     this.container.classList.remove('hidden');
     this.render();
   }
 
+  private resize = () => this.render();
+  private stopSlide?: () => void;
+  private switchMap(theme: LightingTheme, step: number) {
+    this.stopSlide?.();
+    const snapshot = this.scene.snapshotEditor();
+    this.settings = false;
+    this.commit({ ...this.draft, theme });
+    if (!snapshot) return;
+    const canvas = document.getElementById('game-canvas')!;
+    const grid = this.container.querySelector('.lab-grid')!;
+    snapshot.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20';
+    document.body.append(snapshot);
+    const opts = { duration: 440, easing: 'cubic-bezier(.3,.05,.2,1)' };
+    const out = snapshot.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(' + step * 100 + '%)' }],
+      opts,
+    );
+    const enter = [{ transform: 'translateX(' + -step * innerWidth + 'px)' }, { transform: 'translateX(0)' }];
+    const a = canvas.animate(enter, opts),
+      b = grid.animate(enter, opts);
+    this.stopSlide = () => {
+      snapshot.remove();
+      out.cancel();
+      a.cancel();
+      b.cancel();
+      this.stopSlide = undefined;
+    };
+    out.onfinish = this.stopSlide;
+  }
+
   public close(): void {
+    this.analysis = false;
+    this.stopSlide?.();
+    window.removeEventListener('resize', this.resize);
+    this.revision++;
+    this.busy = false;
+    this.note = '';
     this.container.classList.add('hidden');
   }
 
   private reset() {
+    this.analysis = false;
+    this.report = undefined;
     this.selectedId = null;
     this.note = '';
     this.firstMove = '';
@@ -252,9 +308,10 @@ export class PuzzleLabModal {
     } else this.apply({ ...p, type: this.selectedObstacleType }, true);
   }
   private render() {
+    if (this.container.classList.contains('hidden')) return;
     const level = this.draft;
     const { gridWidth: w, gridHeight: h } = level;
-    const prev = this.container.querySelector('.lab-card')?.scrollTop ?? 0;
+
     const val = validateLevelData(level);
     const selection = this.selected;
     const used = new Set(
@@ -274,11 +331,16 @@ export class PuzzleLabModal {
     const state = createInitialGameState(level);
     const exits = state.boardVehicles.filter((v) => checkVehicleExitPath(state, v).canExit);
     const blocked = selection && 'color' in selection && !exits.some((v) => v.id === selection.id);
-    const hint = this.auto
-      ? 'Tạo màn mới để thay bàn hiện tại. Bạn có thể hoàn tác hoặc chạm vào xe để sửa.'
-      : selection
-        ? `${blocked ? 'Xe đang bị chắn. ' : ''}Chạm ô trống để dời, hoặc kéo trực tiếp.`
-        : 'Chạm ô trống để đặt. Chạm vào xe để sửa hoặc kéo để dời.';
+    const hint = selection
+      ? blocked
+        ? 'Xe bị chắn · Kéo để dời'
+        : 'Kéo hoặc chạm ô trống để dời'
+      : this.activeTool === 'vehicle'
+        ? names[this.selectedVehicleType] +
+          ' · ' +
+          VEHICLE_DEFAULT_LENGTH[this.selectedVehicleType] +
+          ' ô · Chạm hoặc kéo vào ô'
+        : 'Chạm hoặc kéo vật cản vào ô';
     const layer = this.pieces
       .map((p) => {
         const footprint = cells(p),
@@ -290,7 +352,7 @@ export class PuzzleLabModal {
           'color' in p
             ? `${names[p.type]} · ${COLOR_PALETTE[p.color].labelVi} · ${headings[directions.indexOf(p.direction)]}`
             : obstacles[p.type];
-        return `<button class="lab-piece ${selection === p ? 'picked' : ''} ${p.id === this.firstMove ? 'first' : ''}" data-piece="${escape(p.id)}" title="${title}" aria-label="${title}" style="grid-area:${top + 1}/${left + 1}/${Math.max(...ys) + 2}/${Math.max(...xs) + 2}">${art(p)}</button>`;
+        return `<button class="lab-piece ${selection === p ? 'picked' : ''} ${p.id === this.firstMove ? 'first' : ''}" data-piece="${escape(p.id)}" title="${title}" aria-label="${title}" style="grid-area:${top + 1}/${left + 1}/${Math.max(...ys) + 2}/${Math.max(...xs) + 2}"></button>`;
       })
       .join('');
     const board = Array.from({ length: w * h }, (_, i) => {
@@ -306,67 +368,81 @@ export class PuzzleLabModal {
     const size = (id: string, label: string, n: number, min: number, max: number) =>
       `<label>${label}<input id="lab-${id}" type="number" min="${min}" max="${max}" value="${n}"></label>`;
     const vehicles = this.activeTool === 'vehicle';
+    const paint = COLOR_PALETTE[this.selectedColor];
+    const obstacle = this.selectedObstacleType;
+    const icon = (i: typeof X) => createElement(i, { width: 19, height: 19, 'stroke-width': 2.5 }).outerHTML;
+    const arrow = (key: string, dir: number, label: string) =>
+      `<button data-cycle="${key}" data-step="${dir}" title="${label}" aria-label="${label}">${icon(dir === 1 ? ChevronRight : ChevronLeft)}</button>`;
+    const tool = (id: string, i: typeof X, label: string, disabled = false) =>
+      `<button id="lab-${id}" title="${label}" aria-label="${label}" ${disabled ? 'disabled' : ''}>${icon(i)}</button>`;
     this.container.innerHTML = `
-    <div class="modal-card lab-card">
       <header class="lab-header">
-        <div><h2>Puzzle Lab</h2><small>${escape(level.name)} · ${w} × ${h} · Bãi ${level.dockCapacity} ô</small></div>
-        <button id="lab-settings" aria-expanded="${this.settings}">${this.settings ? 'Thu gọn' : 'Cài đặt màn'}</button>
-        <button id="lab-close-btn" aria-label="Đóng">✕</button>
+        <div class="lab-map">${arrow('map', -1, 'Bản đồ trước')}
+          <button id="lab-settings" aria-expanded="${this.settings}" title="Cấu hình màn"><strong>${themes[level.theme]}</strong><small>${icon(SlidersHorizontal)} ${w} × ${h} · ${level.dockCapacity} ô chờ</small></button>
+          ${arrow('map', 1, 'Bản đồ sau')}</div>
+        <button id="lab-auto" aria-expanded="${this.auto}">${icon(Dices)} Tự sinh<span> màn</span></button>
+        ${tool('close-btn', X, 'Thoát Lab')}
       </header>
-      <section class="lab-settings" ${this.settings ? '' : 'hidden'}>
-        <label>Tên màn<input id="lab-name" value="${escape(level.name)}"></label>
-        <label>Bối cảnh<select id="lab-theme">${options(themes, level.theme)}</select></label>
-        ${size('w', 'Cột', w, 3, 12)}${size('h', 'Hàng', h, 3, 12)}${size('capacity', 'Ô đỗ', level.dockCapacity, 3, 10)}
-        <button id="lab-import-btn">Nhập JSON</button><button id="lab-export-btn">Xuất JSON</button>
-        <input id="lab-file-input" type="file" accept=".json" hidden>
-      </section>
-      <div class="lab-body">
-       <div class="lab-field">
-         <div class="lab-grid" style="--w:${w};--h:${h}">${board}${layer}</div>
-         <div class="lab-toolbar">
-           <button id="lab-undo" ${this.undo.length ? '' : 'disabled'}>↶ Hoàn tác</button>
-           <button id="lab-redo" aria-label="Làm lại" title="Làm lại" ${this.redo.length ? '' : 'disabled'}>↷</button>
-           <button id="lab-clear-btn">Xóa bàn</button>
-           <button id="lab-arrange" ${!val.valid || level.garages?.length ? 'disabled' : ''} title="Giữ vật cản, đổi vị trí và hướng xe để có lời giải">Xếp giúp</button>
-         </div>
-       </div>
-       <div class="lab-panel">
-        <div class="lab-tabs">
-          <button id="lab-auto" aria-pressed="${this.auto}">Tự sinh màn</button>
-          <button data-tool="vehicle" aria-pressed="${!this.auto && vehicles}">Xe</button>
-          <button data-tool="obstacle" aria-pressed="${!this.auto && !vehicles}">Vật cản</button>
+      <div class="lab-grid" style="--w:${w};--h:${h}">${board}${layer}</div>
+      <footer class="lab-bottom">
+        <div class="lab-context">
+          ${selection ? tool('delete', Trash2, 'Xóa') + tool('done', Check, 'Xong') : ''}
+          <div class="lab-solver-msg" role="status">${escape(this.note || (selection ? hint : issue || hint))}</div>
         </div>
-        ${selection ? `<div class="lab-edit"><b>Đang sửa</b><button id="lab-delete">Xóa</button><button id="lab-done">Xong</button></div>` : ''}
-        ${
-          this.auto
-            ? this.generatorPanel()
-            : vehicles
-              ? `
-         <div class="lab-types">${(Object.keys(names) as VehicleType[]).map((type) => `<button data-type="${type}" aria-pressed="${type === this.selectedVehicleType}" title="${names[type]} · ${VEHICLE_DEFAULT_LENGTH[type]} ô">${art({ type, color: this.selectedColor, x: 0, y: 0, id: '', direction: 'N' })}<span>${names[type]}</span></button>`).join('')}</div>
-         <div class="lab-direction">
-           <b>Hướng</b>${directions.map((d, i) => `<button data-dir="${d}" aria-label="${headings[i]}" aria-pressed="${d === this.selectedDir}">${arrows[i]}</button>`).join('')}
-           <span>${VEHICLE_DEFAULT_LENGTH[this.selectedVehicleType]} ô</span>
-         </div>
-         <div class="lab-color-label"><b>Màu · số xe</b><label><input id="lab-mystery" type="checkbox" ${this.selectedMystery ? 'checked' : ''}> Phủ bạt</label></div>
-         <div class="lab-colors">${colors.map((c, i) => `<button data-color="${c}" title="${COLOR_PALETTE[c].labelVi}" aria-label="${COLOR_PALETTE[c].labelVi}, ${counts[i]} xe" aria-pressed="${this.selectedColor === c}"><i style="background:${COLOR_PALETTE[c].cssHex}"></i>${counts[i]}</button>`).join('')}</div>
-         `
-              : `<div class="lab-obstacles">${(Object.keys(obstacles) as ObstacleType[]).map((type) => `<button data-obs="${type}" aria-pressed="${type === this.selectedObstacleType}">${art({ id: '', type, x: 0, y: 0 })}${obstacles[type]}</button>`).join('')}</div>`
-        }
-         <div class="lab-feedback" role="status">
-           <div class="lab-solver-msg ${issue && !this.auto ? 'err' : ''}">${escape(this.note || (!this.auto && issue) || hint)}</div>
-           <small>${fleet.length} xe · ${exits.length} xe có thể ra ngay</small>
-         </div>
-         <div class="lab-actions">
-          <button id="lab-solve-btn" ${!val.valid || this.busy ? 'disabled' : ''}>Kiểm tra lời giải</button>
-          <button id="lab-play-btn" ${val.valid ? '' : 'disabled'}>Chơi thử 3D</button>
-         </div>
-       </div>
-      </div>
-    </div>`;
-    this.container.querySelector('.lab-card')!.scrollTop = prev;
+        <div class="lab-bays">
+          <div class="lab-fleet">
+            <small><i style="background:${paint.cssHex}"></i>${paint.labelVi} · ${counts[colors.indexOf(this.selectedColor)]} xe</small>
+            ${arrow('color', -1, 'Màu trước')}
+            ${(Object.keys(names) as VehicleType[]).map((type) => `<button data-type="${type}" aria-label="${names[type]}" title="${names[type]} · ${VEHICLE_DEFAULT_LENGTH[type]} ô" aria-pressed="${vehicles && type === this.selectedVehicleType}">${art({ type, color: this.selectedColor, x: 0, y: 0, id: '', direction: 'N' })}</button>`).join('')}
+            ${arrow('color', 1, 'Màu sau')}
+          </div>
+          <div class="lab-object">
+            <small>${obstacles[obstacle]}</small>
+            ${arrow('obs', -1, 'Vật cản trước')}
+            <button data-obs="${obstacle}" aria-label="${obstacles[obstacle]}" aria-pressed="${!vehicles}">${art({ id: '', type: obstacle, x: 0, y: 0 })}</button>
+            ${arrow('obs', 1, 'Vật cản sau')}
+          </div>
+        </div>
+        <div class="lab-tools">
+          ${tool('undo', Undo2, 'Hoàn tác', !this.undo.length)}${tool('redo', Redo2, 'Làm lại', !this.redo.length)}
+          <button id="lab-turn" title="Xoay xe" ${vehicles ? '' : 'disabled'}>${icon(RotateCw)} <b>${arrows[directions.indexOf(this.selectedDir)]}</b></button>
+          <button id="lab-arrange" ${!val.valid || level.garages?.length ? 'disabled' : ''}>Xếp giúp</button>
+          <button id="lab-solve-btn" ${!val.valid || this.busy ? 'disabled' : ''}>Phân tích</button>
+          <button id="lab-play-btn" ${val.valid ? '' : 'disabled'}>${icon(Play)} Chơi thử</button>
+        </div>
+      </footer>
+      <div class="lab-shade" ${this.auto || this.settings || this.analysis ? '' : 'hidden'}></div>
+      <section class="lab-pop" ${this.auto || this.settings || this.analysis ? '' : 'hidden'}>
+        <header>${this.analysis ? 'Phân tích độ khó' : this.auto ? 'Tự sinh màn' : 'Cấu hình màn'}${tool('collapse', X, 'Đóng cấu hình')}</header>
+        ${this.analysis ? `<div class="lab-analysis">${analysisPanel(this.report, this.busy)}</div>` : ''}
+        ${this.auto ? this.generatorPanel() : ''}
+        <div class="lab-settings" ${this.settings ? '' : 'hidden'}>
+          <label>Mở bản sao để chỉnh sửa<select id="lab-campaign"><option value="">Chọn màn có sẵn…</option>${this.loader
+            .getManifestEntries()
+            .map((e, i) => `<option value="${i}">${i + 1} · ${escape(e.name)}</option>`)
+            .join('')}</select></label>
+          <label>Tên màn<input id="lab-name" value="${escape(level.name)}"></label>
+          <label>Bản đồ<select id="lab-theme">${options(themes, level.theme)}</select></label>
+          <div class="gen-fields">${size('w', 'Số cột', w, 3, 12)}${size('h', 'Số hàng', h, 3, 12)}${size('capacity', 'Ô chờ', level.dockCapacity, 3, 10)}</div>
+          <label class="lab-cover"><input id="lab-mystery" type="checkbox" ${this.selectedMystery ? 'checked' : ''}> Phủ bạt xe đang chọn</label>
+          <div class="lab-files"><button id="lab-import-btn">Nhập JSON</button><button id="lab-export-btn">Xuất JSON</button></div>
+          <input id="lab-file-input" type="file" accept=".json" hidden>
+          <button id="lab-clear-btn">Xóa bàn</button>
+        </div>
+        ${this.note && !this.analysis ? `<small>${escape(this.note)}</small>` : ''}
+      </section>`;
+    const grid = this.container.querySelector<HTMLElement>('.lab-grid')!;
+    const rect = this.scene.showEditor(
+      level,
+      state,
+      this.container.querySelector('.lab-header')!.getBoundingClientRect().bottom,
+      matchMedia('(max-height:550px) and (min-width:700px)').matches
+        ? innerHeight - 10
+        : this.container.querySelector('.lab-bottom')!.getBoundingClientRect().top,
+    );
+    for (const [k, v] of Object.entries(rect)) grid.style.setProperty(k, v + 'px');
     this.bindHandlers();
   }
-
   private bindHandlers() {
     const el = this.container;
     const level = this.draft;
@@ -442,10 +518,49 @@ export class PuzzleLabModal {
       };
     });
     const click = (selector: string, fn: () => void) => el.querySelector(selector)?.addEventListener('click', fn);
+    const collapse = () => {
+      this.analysis = false;
+      this.auto = this.settings = false;
+      this.note = '';
+      this.render();
+    };
+    click('#lab-collapse', collapse);
+    click('.lab-shade', collapse);
     click('#lab-auto', () => {
       this.auto = true;
-      this.choose();
+      this.settings = false;
+      this.note = '';
+      this.config.capacity = level.dockCapacity;
+      this.render();
     });
+    click('#lab-turn', () => {
+      this.selectedDir = directions[(directions.indexOf(this.selectedDir) + 1) % 4]!;
+      this.note = '';
+      this.changeBrush();
+    });
+    el.querySelectorAll<HTMLButtonElement>('[data-cycle]').forEach(
+      (b) =>
+        (b.onclick = () => {
+          const step = Number(b.dataset.step);
+          const next = <T>(items: T[], value: T) =>
+            items[(items.indexOf(value) + items.length + step) % items.length]!;
+          this.note = '';
+          if (b.dataset.cycle === 'map') {
+            this.switchMap(next(Object.keys(themes) as LightingTheme[], level.theme), step);
+            return;
+          }
+          if (b.dataset.cycle === 'color') {
+            if (this.activeTool !== 'vehicle') this.selectedId = null;
+            this.activeTool = 'vehicle';
+            this.selectedColor = next(colors, this.selectedColor);
+          } else {
+            if (this.activeTool !== 'obstacle') this.selectedId = null;
+            this.activeTool = 'obstacle';
+            this.selectedObstacleType = next(Object.keys(obstacles) as ObstacleType[], this.selectedObstacleType);
+          }
+          this.changeBrush();
+        }),
+    );
     el.querySelectorAll<HTMLButtonElement>('[data-difficulty]').forEach(
       (b) =>
         (b.onclick = () => {
@@ -470,7 +585,7 @@ export class PuzzleLabModal {
         this.render();
         return;
       }
-      this.settings = false;
+      this.settings = this.auto = false;
       this.commit(result.level, `Đã kiểm tra · ${result.level.subtitle}. Bấm tạo lần nữa để đổi bố cục.`);
     });
     click('#lab-close-btn', () => {
@@ -479,6 +594,8 @@ export class PuzzleLabModal {
     });
     click('#lab-settings', () => {
       this.settings = !this.settings;
+      this.auto = false;
+      this.note = '';
       this.render();
     });
     click('#lab-done', () => this.choose());
@@ -489,7 +606,10 @@ export class PuzzleLabModal {
         obstacles: level.obstacles.filter((v) => v.id !== this.selectedId),
       }),
     );
-    click('#lab-clear-btn', () => this.commit({ ...level, vehicles: [], obstacles: [], garages: [] }));
+    click('#lab-clear-btn', () => {
+      this.settings = false;
+      this.commit({ ...level, vehicles: [], obstacles: [], garages: [] });
+    });
     for (const [selector, from, to] of [
       ['#lab-undo', this.undo, this.redo],
       ['#lab-redo', this.redo, this.undo],
@@ -504,26 +624,63 @@ export class PuzzleLabModal {
         }
       });
     }
-    el.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach(
+    el.querySelectorAll<HTMLButtonElement>('[data-type],[data-obs]').forEach(
       (b) =>
         (b.onclick = () => {
-          this.auto = false;
-          this.activeTool = b.dataset.tool as LabTool;
-          this.choose();
-        }),
-    );
-    el.querySelectorAll<HTMLButtonElement>('[data-type],[data-dir],[data-color],[data-obs]').forEach(
-      (b) =>
-        (b.onclick = () => {
-          const d = b.dataset;
-          if (d.type) this.selectedVehicleType = d.type as VehicleType;
-          if (d.color) this.selectedColor = d.color as ColorGroup;
-          if (d.dir) this.selectedDir = d.dir as Direction;
-          if (d.obs) this.selectedObstacleType = d.obs as ObstacleType;
+          const tool = b.dataset.type ? 'vehicle' : 'obstacle';
+          if (this.activeTool !== tool) this.selectedId = null;
+          this.activeTool = tool;
+          if (b.dataset.type) this.selectedVehicleType = b.dataset.type as VehicleType;
           this.note = '';
           this.changeBrush();
         }),
     );
+    // Drag a fresh copy out of a parking space without changing any selected car.
+    el.querySelectorAll<HTMLButtonElement>('[data-type],[data-obs]').forEach((b) => {
+      b.onpointerdown = (e) => {
+        if (e.button !== 0) return;
+        b.setPointerCapture(e.pointerId);
+        const rect = grid.getBoundingClientRect();
+        const item = (event: PointerEvent): Piece => {
+          const x = Math.floor(((event.clientX - rect.left) * level.gridWidth) / rect.width);
+          const y = Math.floor(((event.clientY - rect.top) * level.gridHeight) / rect.height);
+          const id = 'lab-' + this.idSeq;
+          return b.dataset.type
+            ? {
+                id,
+                x,
+                y,
+                type: b.dataset.type as VehicleType,
+                color: this.selectedColor,
+                direction: this.selectedDir,
+                mystery: this.selectedMystery || undefined,
+              }
+            : { id, x, y, type: this.selectedObstacleType };
+        };
+        let dragging = false;
+        b.onpointermove = (event) => {
+          if (!b.hasPointerCapture(event.pointerId)) return;
+          if (Math.hypot(event.clientX - e.clientX, event.clientY - e.clientY) > 7) dragging = true;
+          if (dragging) preview(item(event));
+        };
+        b.onpointercancel = clearPreview;
+        b.onpointerup = (event) => {
+          if (!dragging) return;
+          clearPreview();
+          const p = item(event);
+          if (p.x < 0 || p.y < 0 || p.x >= level.gridWidth || p.y >= level.gridHeight) {
+            this.render();
+            return;
+          }
+          if ('color' in p) {
+            this.activeTool = 'vehicle';
+            this.selectedVehicleType = p.type;
+          } else this.activeTool = 'obstacle';
+          this.selectedId = null;
+          this.apply(p);
+        };
+      };
+    });
     el.querySelector('#lab-mystery')?.addEventListener('change', (e) => {
       this.selectedMystery = (e.target as HTMLInputElement).checked;
       this.changeBrush();
@@ -531,11 +688,9 @@ export class PuzzleLabModal {
     const name = el.querySelector<HTMLInputElement>('#lab-name')!;
     name.oninput = () => {
       this.draft.name = name.value;
-      el.querySelector('.lab-header small')!.textContent =
-        `${name.value} · ${level.gridWidth} × ${level.gridHeight} · Bãi ${level.dockCapacity} ô`;
     };
     el.querySelector('#lab-theme')!.addEventListener('change', (e) =>
-      this.commit({ ...level, theme: (e.target as HTMLSelectElement).value as LightingTheme }),
+      this.switchMap((e.target as HTMLSelectElement).value as LightingTheme, 1),
     );
     for (const [id, key] of [
       ['w', 'gridWidth'],
@@ -572,32 +727,56 @@ export class PuzzleLabModal {
       this.firstMove = result.moves[0] ?? '';
       this.render();
     });
-    click('#lab-solve-btn', async () => {
+    const analyze = async () => {
       const revision = this.revision;
-      this.note = 'Đang tìm lời giải…';
+      this.analysis = true;
+      this.note = 'Đang phân tích…';
       this.busy = true;
       this.firstMove = '';
       this.render();
       try {
-        const result = await this.solver.solveLevelAsync(level, { maxStates: 60000, timeoutMs: 2500 });
-        if (this.revision !== revision) return;
+        const result = await this.solver.analyze(this.draft);
+        if (revision !== this.revision) return;
+        this.report = result;
         if (result.status === 'solvable') {
-          this.firstMove = result.solutionMoves[0] ?? '';
-          this.note = `CÓ LỜI GIẢI · ${result.stepCount} bước · Tối đa ${result.minPeakDockUsed}/${level.dockCapacity} ô. Bắt đầu từ xe viền vàng.`;
-        } else
-          this.note =
-            result.status === 'unsolvable'
-              ? 'Không có lời giải. Thử “Xếp giúp” hoặc đổi hướng xe.'
-              : 'Chưa tìm được lời giải trong thời gian cho phép.';
+          this.firstMove = result.first ?? '';
+          this.note = `CÓ LỜI GIẢI · ${result.score}/100 · Đỉnh bãi ${result.peak}/${result.capacity} ô. Bắt đầu từ xe viền vàng.`;
+        } else this.note = result.status === 'unsolvable' ? 'Không có lời giải.' : 'Hết thời gian kiểm tra.';
       } catch {
-        if (this.revision === revision) this.note = 'Không thể kiểm tra lúc này. Hãy thử lại.';
+        if (revision === this.revision) this.note = 'Không thể phân tích.';
       } finally {
-        if (this.revision === revision) {
+        if (revision === this.revision) {
           this.busy = false;
           this.render();
         }
       }
-    });
+    };
+    click('#lab-solve-btn', () => void analyze());
+    el.querySelectorAll<HTMLButtonElement>('[data-bay]').forEach(
+      (button) =>
+        (button.onclick = () => {
+          const dockCapacity = level.dockCapacity + Number(button.dataset.bay);
+          if (dockCapacity < 3 || dockCapacity > 10) return;
+          this.commit({ ...level, dockCapacity });
+          void analyze();
+        }),
+    );
+    el.querySelector<HTMLSelectElement>('#lab-campaign')!.onchange = async (e) => {
+      const value = (e.target as HTMLSelectElement).value;
+      if (!value) return;
+      const revision = this.revision;
+      try {
+        const copy = await this.loader.loadLevelByIndex(Number(value));
+        if (revision !== this.revision || !this.settings) return;
+        this.settings = false;
+        this.commit(copy, 'Bản sao · ' + copy.name + ' · Có thể hoàn tác');
+      } catch {
+        if (revision === this.revision) {
+          this.note = 'Không mở được màn.';
+          this.render();
+        }
+      }
+    };
     click('#lab-play-btn', () => {
       if (validateLevelData(level).valid) {
         this.close();
@@ -649,6 +828,7 @@ export class PuzzleLabModal {
           )
         )
           throw Error();
+        this.settings = false;
         this.commit(data);
       } catch {
         this.note = 'Tệp không hợp lệ. Bàn hiện tại được giữ nguyên.';

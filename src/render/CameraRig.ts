@@ -97,6 +97,32 @@ export class CameraRig {
     }
   }
 
+  /** Keep the road between the map selector and the editor's parking strip. */
+  public fitEditor(w: number, h: number, top: number, bottom: number) {
+    this.activeTween?.kill();
+    this.activeTween = null;
+    this.impulseOffset.set(0, 0, 0);
+    this.zoomFactor = 1;
+    const pitch = 1.02,
+      sin = Math.sin(pitch);
+    const available = matchMedia('(max-height:550px) and (min-width:700px)').matches ? innerWidth - 440 : innerWidth;
+    const scale = Math.min(
+      available / (w * CELL_SIZE + 1.2),
+      Math.max(100, bottom - top) / (h * CELL_SIZE * sin + 1.25),
+    );
+    // Leave more of the landmark in frame when portrait width limits the grid.
+    const spare = Math.max(0, bottom - top - (h * CELL_SIZE * sin + 1.25) * scale);
+    top += spare * 0.55;
+    this.baseFrustumSize = innerHeight / scale;
+    this.baseTarget.set(0, 0.05, (innerHeight - top - bottom) / (2 * scale * sin));
+    this.basePosition.copy(this.baseTarget).add(new THREE.Vector3(0, 15 * Math.tan(pitch), 15));
+    this.applyProjection(innerWidth, innerHeight);
+    this.camera.updateMatrixWorld();
+    const width = w * CELL_SIZE * scale,
+      height = h * CELL_SIZE * scale * sin;
+    return { width, height, left: (innerWidth - width) / 2, top: (top + bottom - height) / 2 };
+  }
+
   public resize(viewportW: number, viewportH: number): void {
     this.applyProjection(viewportW, viewportH);
   }
