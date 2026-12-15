@@ -16,6 +16,9 @@ import './library.css';
 const escape = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const uid = () => Array.from(crypto.getRandomValues(new Uint32Array(3)), (n) => n.toString(36)).join('-');
+function fleetSize(l: LevelData) {
+  return l.vehicles.length + (l.garages ?? []).reduce((n,g)=>n+g.queue.length,0);
+}
 function preview(l: LevelData) {
   return `<div class="lib-map" style="grid-template:repeat(${l.gridHeight},1fr)/repeat(${l.gridWidth},1fr)">${[
     ...l.vehicles,
@@ -27,7 +30,7 @@ function preview(l: LevelData) {
         y = footprint.map((c) => c.y);
       return `<div style="grid-area:${Math.min(...y) + 1}/${Math.min(...x) + 1}/${Math.max(...y) + 2}/${Math.max(...x) + 2}">${art(p)}</div>`;
     })
-    .join('')}</div>`;
+    .join('')}${(l.garages??[]).map(g=>`<div style="grid-area:${g.y+1}/${g.x+1};background:#106965;color:white;font-size:8px;text-align:center">G</div>`).join('')}</div>`;
 }
 export class Library {
   private dialog = document.createElement('dialog');
@@ -152,7 +155,7 @@ export class Library {
         const fresh = lessonsFor(item.level).filter(id => !seen.has(id));
         for (const id of fresh) seen.add(id);
         if (fresh.length) labels.set(item.key, 'Hướng dẫn · ' + fresh.map(id => lessonTitles[id]).join(' · '));
-        if (seen.size === 3) break;
+        if (seen.size === Object.keys(lessonTitles).length) break;
       }
       [...this.live, ...items].forEach((item, i) => {
         const note = d.querySelector<HTMLElement>(`[data-lesson="${i}"]`)!;
@@ -330,7 +333,7 @@ export class Library {
       const edited = live && pending.some((p) => p.target === item.key);
       return `<article class="admin-row" data-index="${i}">
        ${live ? `<strong>${i + 1}</strong>` : `<input type="checkbox" aria-label="Chọn ${escape(l.name)}" ${this.active.has(item.key) ? 'checked' : ''}>`}
-       <button class="edit-row">${preview(l)}<span><b>${live ? '' : `<span data-position="${i - this.live.length}"></span>`}${escape(l.name)}</b><small>${edited ? 'Có bản sửa · ' : target >= 0 ? 'Sửa màn ' + (target + 1) + ' · ' : ''}${l.vehicles.length} xe · ${l.dockCapacity} ô${l.vehicles.some((v) => v.mystery) ? ' · ' + l.vehicles.filter((v) => v.mystery).length + ' bạt' : ''}</small><small data-lesson="${i}"></small></span>
+       <button class="edit-row">${preview(l)}<span><b>${live ? '' : `<span data-position="${i - this.live.length}"></span>`}${escape(l.name)}</b><small>${edited ? 'Có bản sửa · ' : target >= 0 ? 'Sửa màn ' + (target + 1) + ' · ' : ''}${fleetSize(l)} xe · ${l.dockCapacity} ô${l.garages?.length ? " · Gara "+l.garages.reduce((n,g)=>n+g.queue.length,0)+" xe" : ""}${l.vehicles.some((v) => v.mystery) ? ' · ' + l.vehicles.filter((v) => v.mystery).length + ' bạt' : ''}</small><small data-lesson="${i}"></small></span>
        <span data-grade="${i}">Đang đo…</span></button>
        ${live ? `<button class="discard" title="Xóa màn" aria-label="Xóa màn ${i + 1}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>` : `<button class="discard"  aria-label="Bỏ thay đổi">×</button>`}</article>`;
     };
@@ -444,6 +447,12 @@ export class Library {
         <p id="score-note"></p><p id="pace-note"></p>
       </fieldset>
       <label class="cover-option"><input type="checkbox" name="cover" ${this.recipe.cover ? 'checked' : ''}>Phủ bạt xe từ mức Vừa</label>
+      <label>Gara từ mức Vừa
+        <select name="garage">${['Không dùng', 'Tăng dần · 1–5 xe', '1 xe', '2 xe', '3 xe', '4 xe', '5 xe'].map((label,i) => {
+          const value = i === 1 ? 'auto' : Math.max(0,i-1);
+          return `<option value="${value}" ${(this.recipe.garage ?? 0) === value ? 'selected' : ''}>${label}</option>`;
+        }).join('')}</select>
+      </label>
       <p id="batch-error" role="alert"></p>
       <button class="lib-main" type="submit">Tạo để xem trước</button></form>`;
   }
@@ -564,6 +573,8 @@ export class Library {
       if (!validate()) return;
       this.recipe = rangedRecipe(count.valueAsNumber, crypto.getRandomValues(new Uint32Array(1))[0]!,
         field('cover').checked, start.valueAsNumber, end.valueAsNumber);
+      const garage = field('garage').value;
+      this.recipe.garage = garage === 'auto' ? 'auto' : Number(garage);
       this.run();
     };
   }
@@ -609,7 +620,7 @@ export class Library {
           level: {
             ...c.level,
             name: themes[c.level.theme],
-            subtitle: c.level.vehicles.length + ' xe · ' + c.level.dockCapacity + ' ô chờ',
+            subtitle: fleetSize(c.level) + ' xe · ' + c.level.dockCapacity + ' ô chờ',
           },
           key: uid(),
         }));

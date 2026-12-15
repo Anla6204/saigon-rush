@@ -95,7 +95,7 @@ export function analyzeDifficulty(level: LevelData, runs = LAB_RUNS) {
   const covered = initial.boardVehicles.filter((v) => v.isMysteryHidden).length;
   // The colour-only bots cannot measure the visual task of matching different silhouettes.
   const mixedIntro =
-    initial.boardVehicles.length === 6 && colors === 2 && level.dockCapacity === 4 && hasMixedTypes(level);
+    initial.garages.length === 0 && initial.boardVehicles.length === 6 && colors === 2 && level.dockCapacity === 4 && hasMixedTypes(level);
   const score = Math.min(
     100,
     (mixedIntro ? 2 : 0) +

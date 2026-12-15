@@ -1,3 +1,4 @@
+import { garageLimit, prepareGarage, garageDirections, garagePreview, unpackGarage, type GaragePlacement } from './garage';
 import type { DifficultyReport } from '../core/difficulty';
 import type { LevelLoader } from '../levels/levelLoader';
 import { analysisPanel } from './analysisPanel';
@@ -7,6 +8,8 @@ import {
   Dices,
   Gauge,
   FolderOpen,
+  Warehouse,
+  ArrowUp,
   Save,
   Lock,
   LockOpen,
@@ -23,6 +26,8 @@ import {
 import type { GameSceneController } from '../render/GameSceneController';
 import {
   ColorGroup,
+  DIRECTION_DELTA,
+  MAX_GARAGE_CARS,
   Direction,
   LevelData,
   LightingTheme,
@@ -83,6 +88,8 @@ export class PuzzleLabModal {
   private settings = false;
   private busy = false;
   private auto = false;
+  private garagePick?: { level: LevelData; ids: string[]; previous?: import('../core').GarageData };
+  private placement?: GaragePlacement;
 
   private config: GeneratorOptions = { difficulty: 'normal', cover: true, cars: 12, colors: 4, capacity: 6 };
 
@@ -115,6 +122,10 @@ export class PuzzleLabModal {
         ${select('capacity', 'Ô chờ', capacities, capacity)}
       </div>
       <small>${cars / 3} bộ ba · Tối đa ${maxColors(cars)} màu với ${cars} xe</small>
+      <label class="garage-amount">Xe trong gara
+        <select id="gen-garage">${Array.from({length: Math.min(MAX_GARAGE_CARS+1, cars)}, (_,i) =>
+          `<option value="${i}" ${this.config.garage === i ? 'selected' : ''}>${i ? i+' xe' : 'Không dùng'}</option>`).join('')}</select>
+      </label>
       <label class="lab-cover"><input id="gen-cover" type="checkbox" ${this.config.cover ? 'checked' : ''}>Phủ bạt xe đang bị chắn</label>
       ${this.pieces.some((p) => p.locked) ? '<small>Giữ vật đã khóa và kích thước lưới.</small>' : ''}
       <button id="lab-generate">Tạo màn mới</button>
@@ -197,6 +208,8 @@ export class PuzzleLabModal {
   }
 
   public close(): void {
+    this.placement = undefined;
+    this.garagePick = undefined;
     this.analysis = false;
     this.stopSlide?.();
     window.removeEventListener('resize', this.resize);
@@ -332,7 +345,9 @@ export class PuzzleLabModal {
   }
   private render() {
     if (this.container.classList.contains('hidden')) return;
-    const level = this.draft;
+    const pick = this.garagePick;
+    const placing = this.placement;
+    const level = placing ? (garagePreview(placing) ?? placing.base) : pick?.level ?? this.draft;
     const { gridWidth: w, gridHeight: h } = level;
 
     const val = validateLevelData(level);
@@ -357,14 +372,16 @@ export class PuzzleLabModal {
     const hint = selection
       ? blocked
         ? 'Xe bị chắn · Kéo để dời'
-        : 'Kéo hoặc chạm ô trống để dời'
+        : 'color' in selection && selection.mystery
+          ? 'Lối ra đang trống, bạt tự mở.'
+          : 'Kéo hoặc chạm ô trống để dời'
       : this.activeTool === 'vehicle'
         ? names[this.selectedVehicleType] +
           ' · ' +
           VEHICLE_DEFAULT_LENGTH[this.selectedVehicleType] +
           ' ô · Kéo vào ô trống'
         : 'Kéo vật cản vào ô trống';
-    const layer = this.pieces
+    const layer = [...level.vehicles, ...level.obstacles]
       .map((p) => {
         const footprint = cells(p),
           xs = footprint.map((c) => c.x),
@@ -381,8 +398,8 @@ export class PuzzleLabModal {
     const board = Array.from({ length: w * h }, (_, i) => {
       const x = i % w,
         y = Math.floor(i / w);
-      const garage = level.garages?.some((g) => g.x === x && g.y === y);
-      return `<button class="lab-cell" data-x="${x}" data-y="${y}" aria-label="Cột ${x + 1}, hàng ${y + 1}" style="grid-area:${y + 1}/${x + 1}" ${garage ? 'disabled' : ''}>${garage ? 'G' : ''}</button>`;
+      const garage = level.garages?.find((g) => g.x === x && g.y === y);
+      return `<button class="lab-cell" data-x="${x}" data-y="${y}" aria-label="Cột ${x + 1}, hàng ${y + 1}" style="grid-area:${y + 1}/${x + 1}" ${garage ? 'data-garage="true" title="Sửa gara"' : ''}></button>`;
     }).join('');
     const options = (labels: Record<string, string>, value: string) =>
       Object.entries(labels)
@@ -399,7 +416,7 @@ export class PuzzleLabModal {
     const tool = (id: string, i: typeof X, label: string, disabled = false) =>
       `<button id="lab-${id}" title="${label}" aria-label="${label}" ${disabled ? 'disabled' : ''}>${icon(i)}</button>`;
     this.container.innerHTML = `
-      <header class="lab-header">
+      <header class="lab-header" ${pick || placing ? "inert" : ""}>
         <div class="lab-map">${arrow('map', -1, 'Bản đồ trước')}
           <button id="lab-settings" aria-expanded="${this.settings}" title="Cấu hình màn"><strong>${themes[level.theme]}</strong><small>${icon(SlidersHorizontal)} ${w} × ${h} · ${level.dockCapacity} ô chờ</small></button>
           ${arrow('map', 1, 'Bản đồ sau')}</div>
@@ -408,6 +425,7 @@ export class PuzzleLabModal {
       </header>
       <div class="lab-grid" style="--w:${w};--h:${h}">${board}${layer}</div>
       <footer class="lab-bottom">
+        ${placing ? this.placementPanel(placing) : pick ? this.garagePicker(pick.level, pick.ids) : `
         <div class="lab-context">
           ${selection ? tool('pin', selection.locked ? LockOpen : Lock, selection.locked ? 'Mở khóa' : 'Khóa') + tool('delete', Trash2, 'Xóa', !!selection.locked) + tool('done', Check, 'Xong') : ''}
           <div class="lab-solver-msg" role="status">${escape(this.note || (selection ? hint : issue || hint))}</div>
@@ -426,6 +444,15 @@ export class PuzzleLabModal {
             ${arrow('obs', 1, 'Vật cản sau')}
           </div>
         </div>
+        <div class="lab-modifiers" role="group" aria-label="Vật cản và gara">
+          <label title="Phủ bạt xe đang chọn hoặc xe sắp đặt">
+            <input id="lab-mystery" type="checkbox" ${vehicles && this.selectedMystery ? 'checked' : ''} ${selection?.locked && vehicles ? 'disabled' : ''}>
+            Phủ bạt xe
+          </label>
+          <button id="lab-garage" title="${level.garages?.length ? 'Chỉnh gara' : 'Chọn xe vào gara'}">
+            ${icon(Warehouse)} ${level.garages?.length ? 'Chỉnh gara' : 'Chọn xe vào gara'}
+          </button>
+        </div>
         <div class="lab-tools">
           ${tool('undo', Undo2, 'Hoàn tác', !this.undo.length)}${tool('redo', Redo2, 'Làm lại', !this.redo.length)}
           <button id="lab-turn" title="Xoay xe" ${vehicles ? '' : 'disabled'}>${icon(RotateCw)} <b>${arrows[directions.indexOf(this.selectedDir)]}</b></button>
@@ -434,6 +461,7 @@ export class PuzzleLabModal {
           <button id="lab-solve-btn" ${!val.valid || this.busy ? 'disabled' : ''}>${icon(Gauge)}Phân tích</button>
           <button id="lab-play-btn" ${val.valid ? '' : 'disabled'}>${icon(Play)} Chơi thử</button>
         </div>
+        `}
       </footer>
       <div class="lab-shade" ${this.auto || this.settings || this.analysis ? '' : 'hidden'}></div>
       <section class="lab-pop" ${this.auto || this.settings || this.analysis ? '' : 'hidden'}>
@@ -444,7 +472,6 @@ export class PuzzleLabModal {
           <label>Tên màn<input id="lab-name" value="${escape(level.name)}"></label>
           <label>Bản đồ<select id="lab-theme">${options(themes, level.theme)}</select></label>
           <div class="gen-fields">${size('w', 'Số cột', w, 3, 12)}${size('h', 'Số hàng', h, 3, 12)}${size('capacity', 'Ô chờ', level.dockCapacity, 3, 10)}</div>
-          <label class="lab-cover"><input id="lab-mystery" type="checkbox" ${this.selectedMystery ? 'checked' : ''}> Phủ bạt xe đang chọn</label>
           <details><summary>Tệp và xóa bàn</summary><div class="lab-files"><button id="lab-import-btn">Nhập JSON</button><button id="lab-export-btn">Xuất JSON</button></div>
           <input id="lab-file-input" type="file" accept=".json" hidden>
           <button id="lab-clear-btn">Xóa bàn</button></details>
@@ -461,8 +488,224 @@ export class PuzzleLabModal {
         : this.container.querySelector('.lab-bottom')!.getBoundingClientRect().top,
     );
     for (const [k, v] of Object.entries(rect)) grid.style.setProperty(k, v + 'px');
-    this.bindHandlers();
+    if (placing) this.bindPlacement(placing);
+    else if (pick) this.bindGaragePicker(pick);
+    else this.bindHandlers();
   }
+  private startGaragePicker(level: LevelData, previous?: import('../core').GarageData) {
+    const v = this.selected;
+    const ids = previous ? previous.queue.map(q => q.id)
+      : v && 'color' in v && !v.locked && !v.mystery ? [v.id] : [];
+    this.placement = undefined;
+    this.selectedId = null;
+    this.firstMove = '';
+    this.note = '';
+    this.garagePick = { level, ids, previous };
+    this.render();
+  }
+
+  private garagePicker(level: LevelData, ids: string[]) {
+    const limit = garageLimit(level);
+    const hint = limit < MAX_GARAGE_CARS && ids.length === limit
+      ? 'Cần giữ ít nhất 1 xe trên đường. Xe khóa hoặc phủ bạt không thể vào gara.'
+      : 'Chạm xe theo thứ tự ra. Chạm lại để bỏ chọn.';
+    return `<section class="garage-picker">
+      <strong>Chọn xe vào gara · ${ids.length}/${limit}</strong>
+      <small role="status">${escape(this.note || hint)}</small>
+      <div class="garage-slots">${Array.from({length:limit},(_,i) => {
+        const v = level.vehicles.find(v => v.id === ids[i]);
+        const label = v ? 'Bỏ xe '+(i+1)+' · '+names[v.type]+' · '+COLOR_PALETTE[v.color].labelVi : 'Ô trống '+(i+1);
+        return `<button data-slot="${i}" aria-label="${label}" title="${label}" ${v ? '' : 'disabled'}>${v ? `<b>${i+1}</b>${art(v)}` : i+1}</button>`;
+      }).join('')}</div>
+      <div><button id="garage-cancel">Hủy</button><button id="garage-confirm" ${ids.length ? '' : 'disabled'}>Chọn vị trí</button></div>
+    </section>`;
+  }
+
+  private bindGaragePicker(pick: NonNullable<PuzzleLabModal['garagePick']>) {
+    const { level, ids, previous } = pick;
+    const el = this.container;
+    const toggle = (id: string) => {
+      this.note = '';
+      const i = ids.indexOf(id);
+      if (i >= 0) ids.splice(i, 1);
+      else if (ids.length < garageLimit(level)) ids.push(id);
+      else this.note = 'Gara đã đầy. Bỏ chọn một xe để thay xe khác.';
+      this.render();
+    };
+    el.querySelectorAll<HTMLButtonElement>('[data-piece]').forEach(b => {
+      const v = level.vehicles.find(v => v.id === b.dataset.piece);
+      if (!v) { b.disabled = true; return; }
+      const i = ids.indexOf(v.id);
+      b.setAttribute('aria-pressed', String(i >= 0));
+      b.classList.add('garage-choice');
+      if (i >= 0) b.dataset.order = String(i + 1);
+      if (v.locked || v.mystery) b.classList.add('unavailable');
+      b.onclick = () => {
+        if (!v.locked && !v.mystery) return toggle(v.id);
+        this.note = v.locked ? 'Mở khóa xe trước khi đưa vào gara.' : 'Bỏ bạt xe trước khi đưa vào gara.';
+        this.render();
+      };
+    });
+    el.querySelectorAll<HTMLButtonElement>('[data-slot]').forEach(b => {
+      b.onclick = () => toggle(ids[Number(b.dataset.slot)]!);
+    });
+    el.querySelector<HTMLButtonElement>('#garage-cancel')!.onclick = () => {
+      this.garagePick = undefined;
+      this.note = '';
+      this.render();
+    };
+    el.querySelector<HTMLButtonElement>('#garage-confirm')!.onclick = () => {
+      const placement = prepareGarage(level, ids, previous);
+      if (!placement) return;
+      this.placement = placement;
+      this.note = '';
+      this.render();
+    };
+  }
+
+  private placementPanel(p: GaragePlacement) {
+    const {cell, direction} = p;
+    const title = !cell ? 'Đặt gara' : !direction ? 'Chọn hướng xe ra' : 'Hướng xe ra · ' + headings[directions.indexOf(direction)];
+    const hint = !cell ? 'Chạm một ô sáng trên đường.' : !direction
+      ? 'Chạm mũi tên cạnh gara để chọn hướng.'
+      : 'Chạm mũi tên để đổi hướng hoặc chọn lại vị trí.';
+    return `<section class="garage-picker garage-placement">
+      <strong>${title}</strong>
+      <small role="status">${escape(this.note || hint)}</small>
+      <div>
+        <button id="garage-cancel">Hủy</button>
+        <button id="garage-back" ${!cell && !this.garagePick ? 'disabled' : ''}>${cell ? 'Đổi ô' : 'Chọn lại xe'}</button>
+        <button id="garage-place" ${direction ? '' : 'disabled'}>Đặt gara</button>
+      </div>
+    </section>`;
+  }
+
+  private bindPlacement(p: GaragePlacement) {
+    const el = this.container;
+    const grid = el.querySelector<HTMLElement>('.lab-grid')!;
+    const select = (next?: GaragePlacement) => {
+      this.note = '';
+      this.placement = next;
+      this.render();
+    };
+    grid.classList.add('placing-garage');
+    grid.querySelectorAll<HTMLButtonElement>('[data-piece]').forEach(b => b.disabled = true);
+    grid.querySelectorAll<HTMLButtonElement>('.lab-cell').forEach(b => {
+      const x = Number(b.dataset.x), y = Number(b.dataset.y);
+      if (!garageDirections(p,x,y).length) { b.disabled = true; return; }
+      if (p.cell?.x === x && p.cell.y === y) {
+        b.classList.add('garage-origin');
+        if (!p.direction) b.textContent = 'GARA';
+        b.setAttribute('aria-label','Chọn lại vị trí gara');
+        b.onclick = () => select({...p,cell:undefined,direction:undefined});
+      } else {
+        b.classList.add('garage-site');
+        b.onclick = () => select({...p,cell:{x,y},direction:undefined});
+      }
+    });
+    if (p.cell) {
+      const {x,y} = p.cell;
+      for (const dir of garageDirections(p,x,y)) {
+        const d = DIRECTION_DELTA[dir];
+        const b = document.createElement('button');
+        b.dataset.exit = dir;
+        b.className = 'garage-arrow';
+        b.style.gridArea = `${y+d.y+1}/${x+d.x+1}`;
+        b.setAttribute('aria-pressed',String(p.direction === dir));
+        b.setAttribute('aria-label','Xe ra hướng ' + headings[directions.indexOf(dir)]!.toLowerCase());
+        const arrow = createElement(ArrowUp, { 'stroke-width': 3 });
+        arrow.style.transform = `rotate(${directions.indexOf(dir) * 90}deg)`;
+        b.append(arrow);
+        b.onclick = () => select({...p,direction:dir});
+        grid.append(b);
+      }
+    }
+    el.querySelector<HTMLButtonElement>('#garage-cancel')!.onclick = () => {
+      this.garagePick = undefined;
+      select();
+    };
+    el.querySelector<HTMLButtonElement>('#garage-back')!.onclick = () =>
+      select(p.cell ? {...p,cell:undefined,direction:undefined} : undefined);
+    const save = el.querySelector<HTMLButtonElement>('#garage-place')!;
+    save.onclick = async () => {
+      const next = garagePreview(p);
+      if (!next || !validateLevelData(next).valid) return;
+      save.disabled = true;
+      el.querySelector('.garage-placement small')!.textContent = 'Đang kiểm tra lời giải…';
+      try {
+        const result = await this.solver.solveLevelAsync(next, {maxStates: 30000, timeoutMs: 1500});
+        if (this.placement !== p) return;
+        if (result.status === 'solvable') {
+          this.placement = this.garagePick = undefined;
+          this.commit({...next, parPeakDock: result.minPeakDockUsed}, 'Đã đặt gara. Chạm gara để chỉnh sửa.');
+          return;
+        }
+        this.note = result.status === 'unsolvable' ? 'Xe bị kẹt. Thử hướng khác hoặc đổi ô.' : 'Chưa tìm được lời giải. Thử lại hoặc đổi hướng.';
+      } catch {
+        if (this.placement !== p) return;
+        this.note = 'Chưa kiểm tra được lời giải. Hãy thử lại.';
+      }
+      this.render();
+    };
+  }
+
+  private editGarage(current: import('../core').GarageData) {
+    const level=this.draft;
+    const d=document.createElement('dialog');
+    d.className='lab-save-sheet garage-edit';
+    const draft=structuredClone(current);
+    const paint=()=>{
+      d.innerHTML=`<form method="dialog"><header>Gara · ${draft.queue.length} xe<button aria-label="Đóng">×</button></header>
+        <small>Xe ra theo thứ tự khi cửa đủ chỗ. Chạm ↑ để đưa xe lên trước.</small>
+        ${draft.queue.map((q,i)=>`<div class="garage-car"><b>${i+1}</b><i style="background:${COLOR_PALETTE[q.color].cssHex}"></i>
+        ${names[q.type]} · ${COLOR_PALETTE[q.color].labelVi}
+        <button type="button" data-up="${i}" aria-label="Đưa xe ${i+1} lên trước" ${i===0?'disabled':''}>↑</button></div>`).join('')}
+        ${level.garages?.length === 1 ? '<button type="button" id="garage-repick">Thêm, bớt hoặc đổi xe</button>' : ''}
+        <button type="button" id="garage-move">Vị trí và hướng xe ra ${arrows[directions.indexOf(draft.direction)]}</button>
+        <button type="button" id="garage-remove">Bỏ gara, đưa xe ra đường</button>
+        <p role="alert"></p><button type="button" id="garage-save" class="primary">Xong</button></form>`;
+      d.querySelectorAll<HTMLButtonElement>('[data-up]').forEach(b=>b.onclick=()=>{
+        const i=Number(b.dataset.up);
+        draft.queue.splice(i-1,0,draft.queue.splice(i,1)[0]!);
+        paint();
+      });
+      d.querySelector('#garage-repick')?.addEventListener('click', () => {
+        const preview = unpackGarage(level, current);
+        if (!preview) {
+          d.querySelector('p')!.textContent = 'Cần thêm chỗ trên đường để chọn lại xe.';
+          return;
+        }
+        d.close();
+        this.startGaragePicker(preview, draft);
+      });
+      d.querySelector<HTMLButtonElement>('#garage-move')!.onclick = () => {
+        d.close();
+        const base = {...level, garages:level.garages?.filter(g => g !== current)};
+        const { id, queue, x, y, direction } = draft;
+        this.placement = {base, garage:{id,queue}, cell:{x,y}, direction};
+        this.note = '';
+        this.selectedId = null;
+        this.render();
+      };
+      d.querySelector<HTMLButtonElement>('#garage-remove')!.onclick=()=>{
+        const next=unpackGarage(level,current);
+        if(!next){d.querySelector('p')!.textContent='Không đủ chỗ. Hãy mở rộng bàn.';return;}
+        d.close();
+        this.commit(next,'Đã đưa xe ra đường. Hãy kiểm tra lời giải.');
+      };
+      d.querySelector<HTMLButtonElement>('#garage-save')!.onclick=()=>{
+        const next={...level,garages:level.garages?.map(g=>g===current?draft:g)};
+        if(!validateLevelData(next).valid){ d.querySelector('p')!.textContent='Kiểm tra lại hướng cửa và chỗ trống.'; return; }
+        d.close();
+        this.commit(next,'Đã chỉnh gara. Hãy kiểm tra lời giải.');
+      };
+    };
+    document.body.append(d);
+    d.onclose=()=>d.remove();
+    paint();
+    d.showModal();
+  }
+
   private bindHandlers() {
     const el = this.container;
     const level = this.draft;
@@ -485,11 +728,15 @@ export class PuzzleLabModal {
     grid.querySelectorAll<HTMLButtonElement>('.lab-cell').forEach((b) => {
       const x = Number(b.dataset.x),
         y = Number(b.dataset.y);
+      const at = level.garages?.find(g=>g.x===x && g.y===y);
+      if (at) b.setAttribute('aria-label','Sửa gara '+at.queue.length+' xe');
       b.onpointerenter = (e) => {
+        if (at) return;
         if (!this.auto && !e.buttons && e.pointerType === 'mouse') preview(this.brush(x, y));
       };
       b.onclick = () => {
-        if (!this.auto) this.apply(this.brush(x, y));
+        if (at) this.editGarage(at);
+        else if (!this.auto) this.apply(this.brush(x, y));
       };
     });
     grid.querySelectorAll<HTMLButtonElement>('[data-piece]').forEach((b) => {
@@ -588,11 +835,12 @@ export class PuzzleLabModal {
           this.render();
         }),
     );
-    for (const key of ['cars', 'colors', 'capacity'] as const) {
+    for (const key of ['cars', 'colors', 'capacity', 'garage'] as const) {
       const input = el.querySelector<HTMLSelectElement>('#gen-' + key);
       if (input)
         input.onchange = () => {
           this.config[key] = Number(input.value);
+          this.config.garage = Math.min(this.config.garage ?? 0, this.config.cars - 1);
           this.config.colors = Math.min(this.config.colors, maxColors(this.config.cars));
           this.render();
           el.querySelector<HTMLSelectElement>('#gen-' + key)?.focus({ preventScroll: true });
@@ -671,6 +919,17 @@ export class PuzzleLabModal {
       'change',
       (e) => (this.config.cover = (e.target as HTMLInputElement).checked),
     );
+    click('#lab-garage',()=>{
+      const g=level.garages?.[0];
+      if (g) { this.editGarage(g); return; }
+      const valid = validateLevelData(level).valid;
+      if (!garageLimit(level) || !valid) {
+        this.note = !valid ? 'Hoàn thành các bộ ba và kiểm tra bàn trước khi thêm gara.' : 'Cần ít nhất 1 xe không khóa, không phủ bạt.';
+        this.render();
+        return;
+      }
+      this.startGaragePicker(level);
+    });
     click('#lab-generate', () => {
       const result = generateLevel(level, this.config);
       if (!result) {
@@ -681,7 +940,7 @@ export class PuzzleLabModal {
       this.settings = this.auto = false;
       this.commit(
         result.level,
-        `Đã tạo · ${result.level.vehicles.length} xe · ${result.level.vehicles.filter((v) => v.mystery).length} xe phủ bạt`,
+        `Đã tạo · ${this.config.cars} xe${result.level.garages?.length ? ` · ${result.level.garages[0]!.queue.length} trong gara` : ""} · ${result.level.vehicles.filter((v) => v.mystery).length} xe phủ bạt`,
         null,
         null,
       );
@@ -785,6 +1044,11 @@ export class PuzzleLabModal {
       };
     });
     el.querySelector('#lab-mystery')?.addEventListener('change', (e) => {
+      if (this.activeTool !== 'vehicle') {
+        this.selectedId = null;
+        this.activeTool = 'vehicle';
+      }
+      this.note = '';
       this.selectedMystery = (e.target as HTMLInputElement).checked;
       this.changeBrush();
     });

@@ -5,6 +5,8 @@
 
 import { cellKey, getObstacleCells, getVehicleCells, resolveVehicleLength } from './rules';
 import {
+  DIRECTION_DELTA,
+  MAX_GARAGE_CARS,
   ColorGroup,
   Direction,
   LevelData,
@@ -99,8 +101,17 @@ export function validateLevelData(level: LevelData): ValidationResult {
   }
 
   // Validate garages
-  if (level.garages) {
+  if (level.garages !== undefined && !Array.isArray(level.garages)) {
+    issues.push({severity:'error',code:'INVALID_GARAGE',message:'Danh sách gara không hợp lệ.'});
+  } else if (level.garages) {
     for (const g of level.garages) {
+      if (!g || !Array.isArray(g.queue) || !g.queue.length || !Number.isInteger(g.x) || !Number.isInteger(g.y)) {
+        issues.push({severity:'error',code:'INVALID_GARAGE',message:'Gara cần vị trí hợp lệ và có xe chờ.'});
+        continue;
+      }
+      if (g.queue.length > MAX_GARAGE_CARS) {
+        issues.push({severity: 'error', code: 'GARAGE_CAPACITY', message: `Gara chứa tối đa ${MAX_GARAGE_CARS} xe.`});
+      }
       if (!g.id || usedIds.has(g.id)) {
         issues.push({ severity: 'error', code: 'DUPLICATE_ID', message: `Garage id "${g.id}" is missing or duplicated.` });
       }
@@ -119,6 +130,21 @@ export function validateLevelData(level: LevelData): ValidationResult {
         }
       }
       for (const q of g.queue) {
+        if (!q || (q.length !== undefined && ![1,2,3].includes(q.length))) {
+          issues.push({severity:'error',code:'GARAGE_LENGTH',message:'Chiều dài xe trong gara không hợp lệ.'});
+          continue;
+        }
+        if (VALID_DIRECTIONS.has(g.direction) && VALID_VEHICLE_TYPES.has(q.type)) {
+          const d = DIRECTION_DELTA[g.direction];
+          for (let i=1;i<=resolveVehicleLength(q);i++) {
+            const x=g.x+d.x*i, y=g.y+d.y*i;
+            if (x<0 || x>=level.gridWidth || y<0 || y>=level.gridHeight || occupiedCells.has(cellKey(x,y)) ||
+                level.garages.some(other=>other && other.x===x && other.y===y)) {
+              issues.push({severity:'error',code:'GARAGE_EXIT',message:'Không đủ chỗ cho xe ra cửa gara.'});
+              break;
+            }
+          }
+        }
         if (!q.id || usedIds.has(q.id)) {
           issues.push({ severity: 'error', code: 'DUPLICATE_ID', message: `Queued vehicle "${q.id}" has missing or duplicate id.` });
         }

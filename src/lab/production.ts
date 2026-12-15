@@ -37,7 +37,14 @@ export function signature(l: LevelData) {
       .flatMap(cells)
       .map((c) => point(c.x, c.y))
       .sort();
-    forms.push(JSON.stringify([swap ? l.gridHeight : l.gridWidth, swap ? l.gridWidth : l.gridHeight, tokens, obs]));
+    const garages = (l.garages ?? []).map(g => {
+      const d = directions.indexOf(g.direction);
+      return [point(g.x, g.y),point(g.x+[0,1,0,-1][d]!,g.y+[-1,0,1,0][d]!),g.queue.map(q=>{
+        if (!palette.has(q.color)) palette.set(q.color,palette.size);
+        return [resolveVehicleLength(q),palette.get(q.color)];
+      })];
+    });
+    forms.push(JSON.stringify([swap ? l.gridHeight : l.gridWidth, swap ? l.gridWidth : l.gridHeight, tokens, obs, garages]));
   }
   return forms.sort()[0]!;
 }
@@ -110,7 +117,12 @@ export function rangedRecipe(count: number, seed: number, cover: boolean, start:
     intro: start === 15 ? 'start' : start <= 17 ? 'mixed' : undefined };
 }
 
+export function garageSizeForGoal(goal: number) {
+  return goal < 30 ? 0 : goal < 42 ? 1 : goal < 55 ? 2 : goal < 65 ? 3 : goal < 75 ? 4 : 5;
+}
+
 export interface Recipe {
+  garage?: number | 'auto';
   bounded?: boolean;
   // Only set when the admin asks for intermediate boards in the preview.
   bridges?: { goal: number; low: number; high: number }[];
@@ -175,6 +187,7 @@ export function batch(
     const at = (a: number, b: number) => Math.round(a + (b - a) * progressRatio);
     const bridge = r.bridges?.[i];
     const goal = bridge?.goal ?? (intro ? 15 + stage * 2 : at(r.intro ? 17 : r.start, r.end));
+    const garage = r.garage === 'auto' ? garageSizeForGoal(goal) : goal >= 30 ? r.garage : 0;
     const fleet = Math.max(3, Math.min(7, Math.round(3 + (goal - 30) / 12)));
     const cars = r.bounded && !intro ? fleet * 3 : intro ? 6 : Math.max(r.intro ? 9 : 0, at(r.minCars / 3, r.maxCars / 3) * 3);
     const colors = r.bounded && !intro ? Math.min(6, fleet) : intro ? 2 : Math.max(r.intro ? 3 : 0, at(r.minColors, r.maxColors));
@@ -218,7 +231,7 @@ export function batch(
       }
       const l =
         r.mode === 'new'
-          ? generateLevel(base, { difficulty, cars: size, colors: palette, capacity, cover: r.cover && goal >= 30 }, rng(seed))
+          ? generateLevel(base, { difficulty, cars: size, colors: palette, capacity, cover: r.cover && goal >= 30, garage }, rng(seed))
               ?.level
           : variant(base, r.mode, seed);
       if (!l) {
@@ -249,6 +262,11 @@ export function batch(
       if (easyFollowup && report.score >= 30) continue;
       // Feedback shifts only automatic capacity. Always revalidate after a change.
       autoCapacity = Math.min(10, Math.max(3, capacity + (report.score < goal ? -1 : 1)));
+      // Keep increasing queue sizes in order even after sorting by measured difficulty.
+      if (r.garage === 'auto' && list.some(c => {
+        const other = c.level.garages?.[0]?.queue.length ?? 0;
+        return (other - (garage ?? 0)) * (c.score - report.score) < 0;
+      })) continue;
       if (bridge && (report.score < bridge.low || report.score > bridge.high)) continue;
       if (r.bounded && (report.score < r.start || report.score > r.end)) continue;
       l.parPeakDock = report.peak;

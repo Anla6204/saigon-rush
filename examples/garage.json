@@ -1,0 +1,66 @@
+{
+  "id": "garage-demo",
+  "name": "Gara đầu hẻm",
+  "order": 1,
+  "subtitle": "6 xe · 2 xe trong gara · 4 ô chờ",
+  "theme": "cafe",
+  "gridWidth": 5,
+  "gridHeight": 5,
+  "dockCapacity": 4,
+  "maxUndos": 3,
+  "obstacles": [],
+  "vehicles": [
+    {
+      "id": "taxi",
+      "type": "taxi",
+      "color": "ruby",
+      "direction": "N",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "id": "bike1",
+      "type": "motorbike",
+      "color": "emerald",
+      "direction": "S",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "id": "bike2",
+      "type": "motorbike",
+      "color": "emerald",
+      "direction": "S",
+      "x": 2,
+      "y": 4
+    },
+    {
+      "id": "bike3",
+      "type": "motorbike",
+      "color": "emerald",
+      "direction": "S",
+      "x": 3,
+      "y": 4
+    }
+  ],
+  "garages": [
+    {
+      "id": "garage",
+      "x": 0,
+      "y": 2,
+      "direction": "E",
+      "queue": [
+        {
+          "id": "queued-1",
+          "type": "taxi",
+          "color": "ruby"
+        },
+        {
+          "id": "queued-2",
+          "type": "taxi",
+          "color": "ruby"
+        }
+      ]
+    }
+  ]
+}

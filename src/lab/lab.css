@@ -708,3 +708,164 @@
 }
 
 #modal-lab #lab-library{width:auto;white-space:nowrap;min-width:68px}
+
+.garage-edit { max-height: 92dvh; overflow:auto; }
+.garage-car { display:flex; gap:8px; align-items:center; }
+.garage-car i { width:18px; height:18px; border-radius:50%; border:1px solid #16394340; }
+.garage-car button { margin-left:auto; }
+.garage-car button:disabled {opacity:.3}
+#modal-lab .lab-cell[data-garage] { cursor:pointer; background:transparent; }
+
+.lab-modifiers {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  border-radius: 13px;
+  background: #173a45;
+  color: #fff9e8;
+  box-shadow: 0 3px #102835;
+  font-size: clamp(12px, 3.4vw, 14px);
+}
+.lab-modifiers label,
+#modal-lab #lab-garage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.lab-modifiers label {
+  border-radius: 13px 0 0 13px;
+  border-right: 1px solid #ffffff45;
+}
+.lab-modifiers label:has(:checked) {
+  background: #ffcf4b;
+  color: #103c45;
+}
+.lab-modifiers label:has(:disabled) {
+  opacity: .55;
+  cursor: default;
+}
+#lab-mystery {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #08766b;
+}
+#lab-garage svg { color: #ffcf4b; }
+@media (max-height: 550px) and (min-width: 700px) {
+  .lab-modifiers { font-size: 11px; }
+  .lab-modifiers label, #modal-lab #lab-garage { gap: 3px; min-height: 34px; }
+  #lab-garage svg { display: none; }
+}
+
+.garage-picker {
+  background: #173a45;
+  color: #fff9e8;
+  padding: 12px;
+  border-radius: 18px;
+  box-shadow: 0 4px #102835;
+  display: grid;
+  gap: 7px;
+  text-align: center;
+}
+.garage-picker small { font-size: 12px; font-weight: 500; }
+.garage-picker > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#modal-lab .garage-picker button {
+  min-height: 44px;
+  font-size: 13px;
+  border-radius: 10px;
+  background: #365963;
+}
+#modal-lab .garage-picker [data-slot] {
+  min-height: 54px;
+  text-align: left;
+  font-size: 12px;
+  justify-content: space-evenly;
+  border: 1px solid #78c8bd;
+}
+.garage-picker svg { width: 26px; height: 40px; }
+#modal-lab #garage-confirm { background: #ffcf4b; color: #103c45; }
+#modal-lab .garage-choice {
+  position: relative;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px #a4fff4;
+}
+#modal-lab .garage-choice.unavailable { box-shadow: none; background: #173a4580; }
+#modal-lab .garage-choice[data-order] { box-shadow: inset 0 0 0 3px #ffcf4b; }
+.garage-choice[data-order]::after, .garage-picker b {
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: #103c45;
+  background: #ffcf4b;
+  font-size: 13px;
+  font-weight: 900;
+}
+.garage-choice[data-order]::after {
+  content: attr(data-order);
+  position: absolute;
+  top: -3px;
+  left: -3px;
+}
+@media (max-height: 550px) and (min-width: 700px) {
+  .garage-picker > div.garage-slots { gap: 2px; }
+}
+
+#modal-lab .placing-garage .lab-piece { pointer-events: none; box-shadow: none; }
+#modal-lab .placing-garage .garage-site {
+  background: #49dfcb26;
+  box-shadow: inset 0 0 0 2px #82e9d5;
+}
+#modal-lab .placing-garage .garage-origin {
+  box-shadow: inset 0 0 0 3px #ffcf4b;
+  color: #ffdc75;
+  font-size: clamp(8px, 2.4vw, 13px);
+}
+#modal-lab .garage-origin:not([data-garage]) { background: #173a45; }
+#modal-lab .placing-garage .garage-arrow {
+  z-index: 3;
+  place-self: center;
+  width: min(92%, 44px);
+  height: min(92%, 44px);
+  margin: 0;
+  font: bold clamp(19px, 6vw, 30px)/1 Arial, sans-serif;
+  color: white;
+  background: #07685e;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px #12333e99;
+}
+#modal-lab .placing-garage .garage-arrow[aria-pressed=true],
+#modal-lab #garage-place { color: #173a45; background: #ffcf4b; }
+.garage-picker.garage-placement > div:first-of-type { grid-template-columns: 0.75fr 1fr 1.2fr; }
+@media (max-height: 550px) and (min-width: 700px) {
+  .garage-picker.garage-placement > div:first-of-type { grid-template-columns: 1fr; }
+}
+
+.garage-arrow svg { width: 65%; height: 65%; }
+
+.garage-picker .garage-slots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+#modal-lab .garage-slots [data-slot] {
+  position: relative;
+  flex: 1;
+  max-width: 76px;
+  justify-content: center;
+  font-size: 15px;
+}
+.garage-slots b {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 17px;
+  height: 17px;
+  font-size: 11px;
+}
+.garage-slots button:disabled { border-style: dashed; }
+.garage-amount { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; }

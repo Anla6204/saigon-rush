@@ -32,7 +32,7 @@ Tôi chọn **Car Match – Traffic Puzzle** làm cảm hứng về thể loại
 
 ### Chưa làm được / Hạn chế hiện tại
 - **Tối ưu Draw Call cho máy di động cấu hình thấp:** Ở Màn 5 (18 xe + nhà phố + diorama), tổng draw calls hiện ở mức ~555 (chủ yếu do mỗi xe dùng nhiều slot vật liệu riêng trên chassis và 4 bánh xe). Trên desktop và máy tầm trung chạy mượt, nhưng cần gộp texture atlas / instancing sâu hơn để đưa xuống dưới 120 draw calls cho máy yếu.
-- **Cơ chế `garage` (hầm xe nhả xe theo hàng đợi):** Đã cài đặt và unit-test đầy đủ trong `src/core/` và `Solver`, nhưng chưa đưa vào bộ 5 màn chính để giữ đường cong học luật tập trung vào kích thước xe (`1×1`, `1×2`, `1×3`) và xe phủ bạt (`mystery`).
+- **Gara** có trong Puzzle Lab, cảnh 3D và bài hướng dẫn tự động. Admin có thể chọn 1–5 xe hoặc tăng dần theo độ khó khi tạo hàng loạt. Xem [cách tạo và thử gara](LAB_GARAGE.md).
 - **Âm thanh môi trường thực tế:** Hiện dùng Web Audio API tổng hợp (procedural SFX + nhạc nền ngũ cung nhẹ), chưa có bộ âm thanh đường phố Sài Gòn thu mẫu thực tế (tiếng rao, tiếng quán cà phê).
 - **Chưa xuất video gameplay 1 phút:** Sẽ quay bổ sung nếu cần trước hạn nộp.
 
@@ -57,7 +57,7 @@ Bảng dưới là kết quả thử trước khi thêm màn 17 điểm. Danh s�
 ## 4. Nếu có thêm 1 tuần, bạn làm gì trước tiên?
 
 1. **Gộp Texture Atlas & Instancing (Ưu tiên #1):** Bake các vật liệu phụ của xe vào 1 atlas duy nhất + dùng `InstancedMesh` cho bánh xe và đạo cụ đường phố để kéo draw calls Màn 5 từ ~555 xuống `< 120`, đảm bảo 60 FPS ổn định trên điện thoại Android tầm thấp.
-2. **Mở rộng bộ màn 6–15 với cơ chế `garage` & kiểm thử người chơi thật:** Khai thác cơ chế `garage` đã có sẵn trong `src/core/`, kết hợp playtest trên điện thoại thực tế để tinh chỉnh nhịp camera, vùng chạm (touch hitbox) và độ cong khó.
+2. **Thử gara trên điện thoại thật** để đánh giá vùng chạm, khả năng đọc số xe và thời điểm giới thiệu cơ chế trong chiến dịch.
 3. **Nâng cấp sức sống thành phố & Audio Sài Gòn:** Bổ sung người đi bộ băng qua vạch kẻ đường, dòng xe nền chạy quanh viền khi giải tỏa tắc đường và âm thanh ambient Sài Gòn tinh tế (có nút bật/tắt riêng).
 
 ---

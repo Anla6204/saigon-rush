@@ -73,6 +73,8 @@ export interface ObstacleData {
   height?: number;
 }
 
+export const MAX_GARAGE_CARS = 5;
+
 /** Deterministic Garage: spawns queued vehicles one-by-one when the exit tile is vacated. */
 export interface GarageData {
   id: string;

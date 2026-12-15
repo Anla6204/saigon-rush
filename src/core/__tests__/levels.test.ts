@@ -35,7 +35,8 @@ describe('External JSON Levels — Validation, Solvability & Difficulty Escalati
       solverReports.push({ id: entry.id, capacity: data.dockCapacity, result: solved });
 
       expect(solved.status).toBe('solvable');
-      expect(solved.stepCount).toBe(data.vehicles.length);
+      const queued = (data.garages ?? []).reduce((total, garage) => total + garage.queue.length, 0);
+      expect(solved.stepCount).toBe(data.vehicles.length + queued);
       expect(solved.minPeakDockUsed).toBeLessThanOrEqual(data.dockCapacity);
 
       // Replay EVERY move returned by Solver through the actual GameEngine (zero Undo, zero Hint!)

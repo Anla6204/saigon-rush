@@ -15,15 +15,19 @@ Mở **Thống kê chơi thử** trong Lab để đối chiếu độ khó mô p
 5. Biểu tượng thùng rác xóa một màn đã áp dụng. **… → Xóa tất cả màn trong game** dọn chiến dịch. Cả hai đều cần xác nhận. Các thay đổi chưa duyệt vẫn còn trong trình duyệt, bản sửa của màn đã xóa trở thành ứng viên mới. Khi trống, nút chơi bị khóa và Lab vẫn mở được.
 6. Menu … có nhập và xuất JSON. Các nhóm cũ từ IndexedDB được đọc thành hàng chờ trên cùng trình duyệt và cổng. Dùng Phân tích trên trình sửa để xem kết quả từng bot.
 
+## Gara
+
+Trong **Tạo hàng loạt**, ở **Gara từ mức Vừa** chọn số xe cố định hoặc **Tăng dần · 1–5 xe**. Khi tạo hoặc sửa một màn, dùng **Phủ bạt xe** và **Chọn xe vào gara** ngay dưới khay xe và vật cản. Phủ bạt áp dụng cho xe đang chọn hoặc xe sắp đặt. Chạm 1–5 xe theo thứ tự ra, giữ ít nhất một xe trên đường → **Chọn vị trí** → chạm ô sáng trên bản đồ → chạm mũi tên hướng xe ra → **Đặt gara**. Để sửa, chạm gara rồi chọn **Vị trí và hướng xe ra**. Xem [luật, màn mẫu và nghiên cứu](LAB_GARAGE.md).
+
 ## Hướng dẫn trước màn chơi
 
 Trong Lab, dòng **Hướng dẫn** đánh dấu lần đầu xuất hiện của từng tình huống theo thứ tự dự kiến sau khi áp dụng các mục đang chọn. Khi thay đổi danh sách, Lab tính lại vị trí. Admin chơi thử trực tiếp trong Lab không đi qua bài tập và không làm thay đổi lịch sử học. Không cần tạo thêm bản ghi trong danh sách màn.
 
-Khi người chơi bấm Chơi, Chọn màn hoặc sang màn kế, game đọc dữ liệu màn đích. Bài cơ bản dùng 6 xe, 2 màu và 4 ô chờ. Bài cùng màu khác loại được kích hoạt khi có ít nhất hai kiểu xe cùng màu, kể cả hàng xe trong gara. Bài mở bạt yêu cầu có xe còn bị che sau khi engine xử lý lối ra ban đầu. Nếu nhiều bài cùng cần thiết, thứ tự là cơ bản, cùng màu khác loại, mở bạt.
+Khi người chơi bấm Chơi, Chọn màn hoặc sang màn kế, game đọc dữ liệu màn đích. Bài cơ bản dùng 6 xe, 2 màu và 4 ô chờ. Bài cùng màu khác loại được kích hoạt khi có ít nhất hai kiểu xe cùng màu, kể cả hàng xe trong gara. Bài mở bạt yêu cầu có xe còn bị che sau khi engine xử lý lối ra ban đầu. Nếu nhiều bài cùng cần thiết, thứ tự là cơ bản, cùng màu khác loại, mở bạt rồi xe trong gara. Bài gara xuất hiện khi có ít nhất một xe đang chờ trong gara.
 
-Mỗi bài là một bàn tập riêng dùng bối cảnh màn đích. Chạm xe có vòng sáng theo hướng dẫn để thắng. Nhấn nhầm không tốn lượt. Có thể tạm dừng, tập lại hoặc về menu. Chỉ khi thắng, trình duyệt mới lưu từng bài trong localStorage với khóa saigon_rush_tutorial_v1_ kèm basic, mixed hoặc covered. Mất dữ liệu trình duyệt sẽ phải học lại. Bài tập không có sao, không chiếm số màn. Khi đã học đủ, game tự mở màn đã chọn. Trong chiến dịch 50 màn kiểm tra ngày 16-12-2026, ba vị trí đầu tiên là 1, 2 và 13. Đây là kết quả của tập dữ liệu đó.
+Mỗi bài là một bàn tập riêng dùng bối cảnh màn đích. Chạm xe có vòng sáng theo hướng dẫn để thắng. Nhấn nhầm không tốn lượt. Có thể tạm dừng, tập lại hoặc về menu. Chỉ khi thắng, trình duyệt mới lưu từng bài trong localStorage với khóa saigon_rush_tutorial_v1_ kèm basic, mixed, covered hoặc garage. Mất dữ liệu trình duyệt sẽ phải học lại. Bài tập không có sao, không chiếm số màn. Khi đã học đủ, game tự mở màn đã chọn. Trong chiến dịch 50 màn kiểm tra ngày 16-12-2026, ba vị trí đầu tiên là 1, 2 và 13. Đây là kết quả của tập dữ liệu đó.
 
-Thiết kế dựa trên yêu cầu người chơi và luật trong src/core/rules.ts. Xem src/levels/tutorial.ts, src/core/__tests__/tutorial.test.ts và tools/qa_tutorial.mjs. Bài thử trình duyệt dùng chiến dịch 50 màn hiện tại.
+Thiết kế dựa trên yêu cầu người chơi và luật trong src/core/rules.ts. Xem src/levels/tutorial.ts, src/core/__tests__/tutorial.test.ts và tools/qa_tutorial.mjs. Bài thử gara dùng màn riêng qua tools/qa_garage.mjs.
 
 ## Tạo đợt tiếp theo
 

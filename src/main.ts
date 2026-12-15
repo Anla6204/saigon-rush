@@ -412,7 +412,7 @@ class SaigonRushApp {
     this.elHudRemaining.textContent = 'Bước ' + Math.min(index + 1, steps.length) + ' / ' + steps.length;
     this.prompt.textContent = steps[index] ?? 'Tuyệt lắm! Bạn đã dọn sạch đường.';
     if (state.status !== 'playing') return;
-    const id = this.engine.getLevel().vehicles[index]!.id;
+    const id = this.lesson === 'garage' ? state.boardVehicles[0]!.id : this.engine.getLevel().vehicles[index]!.id;
     this.target.dataset.vehicle = id;
     this.target.setAttribute('aria-label', steps[index]!);
     const follow = () => {
@@ -630,8 +630,8 @@ class SaigonRushApp {
   private syncHud(level: LevelData, state: GameState): void {
     this.elHudLevelNum.textContent = this.isCustomLabLevel ? 'CUSTOM' : `MÀN ${level.order}`;
     this.elHudLevelName.textContent = level.name;
-    const remBoard = state.boardVehicles.length + state.garages.reduce((a, g) => a + g.remainingQueue.length, 0);
-    this.elHudRemaining.textContent = `Còn ${remBoard} xe trên phố`;
+    const queued = state.garages.reduce((a, g) => a + g.remainingQueue.length, 0);
+    this.elHudRemaining.textContent = queued ? `${state.boardVehicles.length} trên phố · ${queued} trong gara` : `Còn ${state.boardVehicles.length} xe trên phố`;
 
     // Undo button counter
     const undosLeft = this.engine?.getUndosRemaining() ?? 0;

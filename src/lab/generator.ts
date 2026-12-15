@@ -1,3 +1,4 @@
+import { addGarage } from './garage';
 import {
   createInitialGameState,
   checkVehicleExitPath,
@@ -16,6 +17,7 @@ export interface GeneratorOptions {
   cars: number;
   colors: number;
   capacity: number;
+  garage?: number;
   cover?: boolean;
 }
 export const carCounts = [3, 6, 9, 12, 15, 18, 21, 24];
@@ -118,6 +120,12 @@ export function generateLevel(base: LevelData, options: GeneratorOptions, random
         }
       }
       result.level.parPeakDock = result.peak;
+      if (options.garage) {
+        const withGarage = addGarage(result.level, options.garage, random);
+        if (withGarage) return withGarage;
+        if (constrained) return null;
+        continue;
+      }
       return result;
     }
   }

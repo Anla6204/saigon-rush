@@ -33,6 +33,7 @@ import {
   directionToYaw,
   vehicleAnchorToWorldCenter,
 } from './palette';
+import { clearGarages, garageModel } from './Garage';
 import { VehicleAssets, VehicleRig } from './VehicleAssets';
 import { VfxManager } from './VfxManager';
 
@@ -43,6 +44,7 @@ interface ManagedVehicle {
   idlePhase: number;
   isDriving: boolean;
   isInDock: boolean;
+  entrance?: gsap.core.Timeline;
   activeTimelines: gsap.core.Timeline[];
 }
 
@@ -194,12 +196,18 @@ export class GameSceneController {
 
   /** Rebuilds the diorama and all vehicles cleanly from a fresh LevelData + GameState. */
   private editing=false;
+  private garageLayer = new THREE.Group();
+  private refreshGarages(state:GameState) {
+    clearGarages(this.garageLayer);
+    if (!this.currentLevel) return;
+    for (const garage of state.garages) this.garageLayer.add(garageModel(garage,this.currentLevel));
+  }
 
   public showEditor(level:LevelData,state:GameState,top:number,bottom:number){
     this.setInputLocked(true);
     const old=this.currentLevel;
     if(!this.editing || !old || old.theme!==level.theme || old.gridWidth!==level.gridWidth ||
-      old.gridHeight!==level.gridHeight || JSON.stringify(old.obstacles)!==JSON.stringify(level.obstacles)){
+      old.gridHeight!==level.gridHeight || JSON.stringify(old.garages)!==JSON.stringify(level.garages) || JSON.stringify(old.obstacles)!==JSON.stringify(level.obstacles)){
       this.loadLevelScene(level,state,false,true);
     }else if(old!==level){
       this.currentLevel=level;
@@ -244,6 +252,8 @@ export class GameSceneController {
     // Build Saigon miniature street diorama
     this.currentDiorama = this.dioramaBuilder.build(level,editing);
     this.scene.add(this.currentDiorama.group);
+    this.scene.add(this.garageLayer);
+    this.refreshGarages(state);
 
     // Fit orthographic camera cleanly to level grid + 7-slot dock
     this.cameraRig.fitLevel(
@@ -355,6 +365,7 @@ export class GameSceneController {
   /** Consumes ordered domain `GameEvent[]` emitted synchronously by `GameEngine`. */
   public handleGameEvents(events: GameEvent[], nextState: GameState): void {
     this.lastState = nextState;
+    if (events.some(e=>e.type==='GARAGE_SPAWNED'||e.type==='UNDO_APPLIED')) this.refreshGarages(nextState);
     this.clearHintBeacon();
 
     for (const ev of events) {
@@ -375,9 +386,20 @@ export class GameSceneController {
         case 'MYSTERY_REVEALED':
           ev.vehicleIds.forEach((id) => this.animateMysteryReveal(id));
           break;
-        case 'GARAGE_SPAWNED':
-          this.spawnBoardVehicle(ev.vehicle, 0, true);
+        case 'GARAGE_SPAWNED': {
+          const mv = this.spawnBoardVehicle(ev.vehicle, 0, false);
+          if (!this.reducedMotion) {
+            const pos=mv.rig.root.position;
+            const delta=directionToWorldVector(ev.vehicle.direction);
+            // Let the departing vehicle clear the opening first.
+            const tl=gsap.timeline();
+            tl.from(pos,{x:pos.x-delta.x*.78,z:pos.z-delta.z*.78,duration:.32,ease:'power2.out'},.16)
+              .from(mv.rig.root.scale,{x:.05,y:.05,z:.05,duration:.32,ease:'power2.out'},.16);
+            mv.entrance = tl;
+            mv.activeTimelines.push(tl);
+          }
           break;
+        }
         case 'UNDO_APPLIED':
           this.animateUndoRestoration(ev.restoredState, ev.revertedVehicleId, ev.restoredMatchedVehicles);
           break;
@@ -406,6 +428,8 @@ export class GameSceneController {
     const mv = this.vehicles.get(vehicle.id);
     if (!mv || !this.currentDiorama || !this.currentLevel) return;
 
+    mv.entrance?.progress(1);
+    mv.entrance = undefined;
     this.killVehicleTimelines(mv);
     mv.isDriving = true;
     mv.isInDock = true;
@@ -860,6 +884,7 @@ export class GameSceneController {
   }
 
   private clearLevelObjects(): void {
+    clearGarages(this.garageLayer);
     this.clearHintBeacon();
     for (const id of Array.from(this.vehicles.keys())) {
       this.removeVehicleInstance(id);
