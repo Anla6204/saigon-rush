@@ -1,0 +1,578 @@
+/**
+ * SAIGON RUSH — Main Application Orchestrator
+ * Connects pure-TS `GameEngine`, dynamic `LevelLoader`, Blender/Three.js `GameSceneController`,
+ * Web Worker `SolverClient`, Procedural `AudioManager`, Casual Mobile UI, and `[P2] PuzzleLabModal`.
+ */
+
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/be-vietnam-pro/800.css';
+import '@fontsource/bungee/latin-400.css';
+import './styles.css';
+import { createElement, Play, Map, Settings, Pause, Route, Undo2, Lightbulb, RotateCcw, PencilRuler } from 'lucide';
+
+for (const [id, icon] of Object.entries({
+  play: Play, levels: Map, lab: PencilRuler, 'menu-settings': Settings,
+  'solver-drawer': Route, pause: Pause, undo: Undo2, hint: Lightbulb, restart: RotateCcw,
+})) {
+  const button = document.getElementById('btn-' + id)!;
+  (button.querySelector('.act-icon') ?? button).prepend(createElement(icon, { width: 20, height: 20, 'stroke-width': 2.5 }));
+}
+import { GameEngine, GameState, LevelData } from './core';
+import { AudioManager } from './audio/AudioManager';
+import { PuzzleLabModal } from './lab/PuzzleLabModal';
+import { LevelLoader } from './levels/levelLoader';
+import { GameSceneController } from './render/GameSceneController';
+import { SolverClient } from './solver/SolverClient';
+
+declare global {
+  interface Window {
+    __SAIGON_RUSH__?: {
+      ready: boolean;
+      getState: () => GameState | null;
+      getRenderStats: () => ReturnType<GameSceneController['getRenderStats']>;
+      getVehicleScreenPos: (id: string) => { x: number; y: number } | null;
+      getLevelCount: () => number;
+      startLevel: (index: number) => Promise<void>;
+      selectVehicle: (id: string) => void;
+    };
+  }
+}
+
+class SaigonRushApp {
+  private audio = new AudioManager();
+  private loader = new LevelLoader();
+  private solver = new SolverClient();
+  private sceneCtrl: GameSceneController;
+  private engine: GameEngine | null = null;
+  private labModal: PuzzleLabModal;
+
+  private currentLevelIndex = 0;
+  private isCustomLabLevel = false;
+  private autoSolveTimer: number | null = null;
+  private toastTimer: number | null = null;
+  private comboTimer: number | null = null;
+  private settingsOpenedFromMenu = false;
+
+  // DOM References
+  private elLoading = document.getElementById('screen-loading')!;
+  private elLoadingFill = document.getElementById('loading-fill')!;
+  private elLoadingStatus = document.getElementById('loading-status')!;
+  private elMenu = document.getElementById('screen-menu')!;
+  private elLevels = document.getElementById('screen-levels')!;
+  private elLevelsGrid = document.getElementById('levels-grid')!;
+  private elHud = document.getElementById('hud-gameplay')!;
+  private elHudLevelNum = document.getElementById('hud-level-num')!;
+  private elHudLevelName = document.getElementById('hud-level-name')!;
+  private elHudRemaining = document.getElementById('hud-remaining')!;
+  private elHudUndoLeft = document.getElementById('hud-undo-left')!;
+  private elToast = document.getElementById('hud-toast')!;
+  private elCombo = document.getElementById('hud-combo')!;
+
+  private elSolverDrawer = document.getElementById('solver-drawer')!;
+  private elSolverStats = document.getElementById('solver-stats')!;
+  private elPauseModal = document.getElementById('modal-pause')!;
+  private elPauseTitle = document.getElementById('pause-title')!;
+  private elVictoryModal = document.getElementById('modal-victory')!;
+  private elDefeatModal = document.getElementById('modal-defeat')!;
+
+  private btnUndo = document.getElementById('btn-undo') as HTMLButtonElement;
+  private btnHint = document.getElementById('btn-hint') as HTMLButtonElement;
+  private btnDefeatUndo = document.getElementById('btn-defeat-undo') as HTMLButtonElement;
+
+  constructor() {
+    const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
+    this.sceneCtrl = new GameSceneController(canvas, this.audio);
+
+    this.labModal = new PuzzleLabModal(
+      document.getElementById('modal-lab')!,
+      this.solver,
+      (customLevel) => {
+        this.isCustomLabLevel = true;
+        this.startCustomLevel(customLevel);
+      },
+      () => this.returnToMenu()
+    );
+
+    this.bindUiEvents();
+  }
+
+  public async boot(): Promise<void> {
+    try {
+      this.elLoadingFill.style.width = '30%';
+      this.elLoadingStatus.textContent = 'Đang tải danh sách màn chơi JSON...';
+      await this.loader.loadManifest();
+
+      this.elLoadingFill.style.width = '68%';
+      this.elLoadingStatus.textContent = 'Đang tải đội xe 3D Sài Gòn (Blender GLB)...';
+      await this.sceneCtrl.initAssets();
+
+      this.elLoadingFill.style.width = '92%';
+      this.elLoadingStatus.textContent = 'Đang dựng mô hình phố Sài Gòn thu nhỏ...';
+
+      // Load Level 1 behind Main Menu so the live animated 3D Saigon diorama welcomes the player immediately!
+      await document.fonts.load('800 72px "Be Vietnam Pro"', 'PHỞ CƠM TẤM BÁNH MÌ');
+      const previewLevel = await this.loader.loadLevelByIndex(0);
+      this.engine = new GameEngine(previewLevel);
+      this.sceneCtrl.loadLevelScene(previewLevel, this.engine.getState(), false);
+      this.sceneCtrl.setInputLocked(true);
+
+      this.elLoadingFill.style.width = '100%';
+      this.elLoading.classList.add('hidden');
+      this.showScreen('menu');
+
+      this.exposeDebugHooks();
+    } catch (err) {
+      this.elLoadingStatus.textContent = `Lỗi khởi động: ${String(err)}`;
+      console.error(err);
+    }
+  }
+
+  private exposeDebugHooks(): void {
+    window.__SAIGON_RUSH__ = {
+      ready: true,
+      getState: () => this.engine?.getState() ?? null,
+      getRenderStats: () => this.sceneCtrl.getRenderStats(),
+      getVehicleScreenPos: (id: string) => this.sceneCtrl.getVehicleScreenPosition(id),
+      getLevelCount: () => this.loader.getManifestEntries().length,
+      startLevel: (index: number) => this.startManifestLevel(index),
+      selectVehicle: (id: string) => this.handleVehicleTap(id),
+    };
+  }
+
+  private bindUiEvents(): void {
+    this.sceneCtrl.setOnVehicleTap((vid) => this.handleVehicleTap(vid));
+
+    // Main Menu
+    document.getElementById('btn-play')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.playUiClick();
+      void this.startManifestLevel(this.currentLevelIndex);
+    });
+    document.getElementById('btn-levels')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.playUiClick();
+      this.renderLevelSelect();
+      this.showScreen('levels');
+    });
+    document.getElementById('btn-lab')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.playUiClick();
+      this.elMenu.classList.add('hidden');
+      this.labModal.open();
+    });
+    document.getElementById('btn-menu-settings')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.playUiClick();
+      this.settingsOpenedFromMenu = true;
+      this.elPauseTitle.textContent = 'Cài đặt';
+      document.getElementById('btn-pause-restart')?.classList.add('hidden');
+      document.getElementById('btn-pause-menu')?.classList.add('hidden');
+      this.elPauseModal.classList.remove('hidden');
+    });
+
+    // Level Select
+    document.getElementById('btn-levels-back')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.showScreen('menu');
+    });
+
+    // Gameplay HUD actions
+    this.btnUndo.addEventListener('click', () => this.handleUndo());
+    this.btnHint.addEventListener('click', () => void this.handleHint());
+    document.getElementById('btn-restart')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.restartCurrentLevel();
+    });
+    document.getElementById('btn-pause')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.stopAutoSolve();
+      this.settingsOpenedFromMenu = false;
+      this.elPauseTitle.textContent = 'Tạm dừng';
+      document.getElementById('btn-pause-restart')?.classList.remove('hidden');
+      document.getElementById('btn-pause-menu')?.classList.remove('hidden');
+      this.sceneCtrl.setInputLocked(true);
+      this.elPauseModal.classList.remove('hidden');
+    });
+
+    // Solver Drawer
+    document.getElementById('btn-solver-drawer')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elSolverDrawer.classList.toggle('hidden');
+      if (!this.elSolverDrawer.classList.contains('hidden')) {
+        void this.analyzeCurrentStateInDrawer();
+      }
+    });
+    document.getElementById('btn-solver-close')?.addEventListener('click', () => {
+      this.stopAutoSolve();
+      this.elSolverDrawer.classList.add('hidden');
+    });
+    document.getElementById('btn-solver-analyze')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      void this.analyzeCurrentStateInDrawer();
+    });
+    document.getElementById('btn-solver-playback')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      void this.toggleAutoSolvePlayback();
+    });
+
+    // Pause / Settings Modal
+    const chkSfx = document.getElementById('toggle-sfx') as HTMLInputElement;
+    const chkMusic = document.getElementById('toggle-music') as HTMLInputElement;
+    const chkCb = document.getElementById('toggle-colorblind') as HTMLInputElement;
+    const chkRm = document.getElementById('toggle-reduced-motion') as HTMLInputElement;
+
+    chkSfx.checked = this.audio.isSfxEnabled();
+    chkMusic.checked = this.audio.isMusicEnabled();
+
+    chkSfx.addEventListener('change', () => this.audio.setSfxEnabled(chkSfx.checked));
+    chkMusic.addEventListener('change', () => this.audio.setMusicEnabled(chkMusic.checked));
+    chkCb.addEventListener('change', () => this.sceneCtrl.setColorblindBadges(chkCb.checked));
+    chkRm.addEventListener('change', () => this.sceneCtrl.setReducedMotion(chkRm.checked));
+
+    document.getElementById('btn-resume')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elPauseModal.classList.add('hidden');
+      if (!this.settingsOpenedFromMenu) {
+        this.sceneCtrl.setInputLocked(false);
+      }
+    });
+    document.getElementById('btn-pause-restart')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elPauseModal.classList.add('hidden');
+      this.restartCurrentLevel();
+    });
+    document.getElementById('btn-pause-menu')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elPauseModal.classList.add('hidden');
+      this.returnToMenu();
+    });
+
+    // Victory Modal
+    document.getElementById('btn-next-level')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elVictoryModal.classList.add('hidden');
+      const total = this.loader.getManifestEntries().length;
+      if (this.isCustomLabLevel) {
+        this.elHud.classList.add('hidden');
+        this.labModal.open();
+      } else if (this.currentLevelIndex + 1 < total) {
+        void this.startManifestLevel(this.currentLevelIndex + 1);
+      } else {
+        this.renderLevelSelect();
+        this.showScreen('levels');
+      }
+    });
+    document.getElementById('btn-victory-replay')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elVictoryModal.classList.add('hidden');
+      this.restartCurrentLevel();
+    });
+    document.getElementById('btn-victory-menu')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elVictoryModal.classList.add('hidden');
+      this.returnToMenu();
+    });
+
+    // Defeat Modal
+    this.btnDefeatUndo.addEventListener('click', () => {
+      this.elDefeatModal.classList.add('hidden');
+      this.handleUndo();
+      this.sceneCtrl.setInputLocked(false);
+    });
+    document.getElementById('btn-defeat-restart')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elDefeatModal.classList.add('hidden');
+      this.restartCurrentLevel();
+    });
+    document.getElementById('btn-defeat-menu')?.addEventListener('click', () => {
+      this.audio.playUiClick();
+      this.elDefeatModal.classList.add('hidden');
+      this.returnToMenu();
+    });
+
+    // Handle tab visibility changes gracefully
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.stopAutoSolve();
+      }
+    });
+  }
+
+  private showScreen(screen: 'menu' | 'levels' | 'gameplay'): void {
+    this.elMenu.classList.toggle('hidden', screen !== 'menu');
+    this.elLevels.classList.toggle('hidden', screen !== 'levels');
+    this.elHud.classList.toggle('hidden', screen !== 'gameplay');
+    this.elSolverDrawer.classList.add('hidden');
+    this.sceneCtrl.setInputLocked(screen !== 'gameplay');
+  }
+
+  private renderLevelSelect(): void {
+    const entries = this.loader.getManifestEntries();
+    const progress = this.loader.getProgress();
+    this.elLevelsGrid.innerHTML = entries
+      .map((entry, idx) => {
+        const rec = progress[entry.id];
+        const stars = rec?.completed ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : '☆☆☆';
+        return `
+          <button class="level-tile" data-level-idx="${idx}">
+            <div class="level-tile-left">
+              <div class="level-num-badge">${idx + 1}</div>
+              <div>
+                <h3>${entry.name}</h3>
+                <p>${entry.subtitle}</p>
+              </div>
+            </div>
+            <div class="level-stars">${stars}</div>
+          </button>
+        `;
+      })
+      .join('');
+
+    this.elLevelsGrid.querySelectorAll<HTMLButtonElement>('.level-tile').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.audio.playUiClick();
+        const idx = Number(btn.dataset.levelIdx);
+        void this.startManifestLevel(idx);
+      });
+    });
+  }
+
+  public async startManifestLevel(index: number): Promise<void> {
+    this.stopAutoSolve();
+    this.currentLevelIndex = index;
+    this.isCustomLabLevel = false;
+    const level = await this.loader.loadLevelByIndex(index);
+    this.launchLevel(level);
+  }
+
+  private startCustomLevel(level: LevelData): void {
+    this.stopAutoSolve();
+    this.launchLevel(level);
+  }
+
+  private launchLevel(level: LevelData): void {
+    this.elVictoryModal.classList.add('hidden');
+    this.elDefeatModal.classList.add('hidden');
+    this.elPauseModal.classList.add('hidden');
+
+    this.engine = new GameEngine(level);
+    const initialState = this.engine.getState();
+    this.sceneCtrl.loadLevelScene(level, initialState, true);
+    this.showScreen('gameplay');
+    this.syncHud(level, initialState);
+
+    if (level.tutorialHint) {
+      this.showToast(level.tutorialHint, 4200);
+    }
+  }
+
+  private restartCurrentLevel(): void {
+    if (!this.engine) return;
+    this.stopAutoSolve();
+    const level = this.engine.getLevel();
+    const fresh = this.engine.reset();
+    this.sceneCtrl.loadLevelScene(level, fresh, true);
+    this.sceneCtrl.setInputLocked(false);
+    this.syncHud(level, fresh);
+  }
+
+  private returnToMenu(): void {
+    this.stopAutoSolve();
+    this.showScreen('menu');
+  }
+
+  private handleVehicleTap(vehicleId: string): void {
+    if (!this.engine) return;
+    const stateBefore = this.engine.getState();
+    if (stateBefore.status !== 'playing') return;
+
+    const { events } = this.engine.selectVehicle(vehicleId);
+    const stateAfter = this.engine.getState();
+
+    this.sceneCtrl.handleGameEvents(events, stateAfter);
+    this.syncHud(this.engine.getLevel(), stateAfter);
+
+    for (const ev of events) {
+      if (ev.type === 'MATCH_CLEARED' && ev.comboCount >= 2) {
+        this.showComboBadge(ev.comboCount);
+      } else if (ev.type === 'LEVEL_WON') {
+        this.stopAutoSolve();
+        this.sceneCtrl.setInputLocked(true);
+        window.setTimeout(() => this.openVictoryModal(stateAfter), 780);
+      } else if (ev.type === 'LEVEL_LOST') {
+        this.stopAutoSolve();
+        this.sceneCtrl.setInputLocked(true);
+        window.setTimeout(() => this.openDefeatModal(ev.reason), 560);
+      }
+    }
+  }
+
+  private handleUndo(): void {
+    if (!this.engine) return;
+    this.stopAutoSolve();
+    if (!this.engine.canUndo()) {
+      this.showToast('Hết lượt Hoàn tác (Undo) hoặc chưa có bước để lùi!', 2000);
+      return;
+    }
+    const { undone, events } = this.engine.undo();
+    if (undone) {
+      const state = this.engine.getState();
+      this.sceneCtrl.handleGameEvents(events, state);
+      this.syncHud(this.engine.getLevel(), state);
+      this.showToast(`Đã hoàn tác! Còn ${this.engine.getUndosRemaining()} lượt Undo.`, 1800);
+    }
+  }
+
+  private async handleHint(): Promise<void> {
+    if (!this.engine) return;
+    const state = this.engine.getState();
+    if (state.status !== 'playing') return;
+
+    this.audio.playUiClick();
+    this.btnHint.disabled = true;
+    try {
+      const hint = await this.solver.findHintAsync(state);
+      if (hint.kind === 'move' && hint.vehicleId) {
+        this.sceneCtrl.showHintBeacon(hint.vehicleId);
+        this.showToast(`${hint.reason}`, 3200);
+      } else {
+        this.showToast(`${hint.reason}`, 3600);
+      }
+    } finally {
+      this.btnHint.disabled = false;
+    }
+  }
+
+  private async analyzeCurrentStateInDrawer(): Promise<void> {
+    if (!this.engine) return;
+    const state = this.engine.getState();
+    this.elSolverStats.textContent = 'Đang chạy BFS/Best-First Solver trên Web Worker...';
+    const res = await this.solver.solveStateAsync(state, { maxStates: 60_000, timeoutMs: 2_500 });
+    const statusLabel =
+      res.status === 'solvable'
+        ? '<span style="color:#34d399">✅ CÓ LỜI GIẢI</span>'
+        : res.status === 'unsolvable'
+          ? '<span style="color:#fb7185">❌ VÔ NGHIỆM (Hãy Undo/Restart)</span>'
+          : '<span style="color:#fbbf24">⏱️ CHƯA XÁC ĐỊNH</span>';
+
+    this.elSolverStats.innerHTML = [
+      `Trạng thái: <strong>${statusLabel}</strong>`,
+      `Số bước còn lại: <strong>${res.stepCount}</strong> | Đỉnh khay tối ưu: <strong>${res.minPeakDockUsed}/${state.dockCapacity}</strong>`,
+      `Đã duyệt: <strong>${res.statesExplored.toLocaleString()}</strong> trạng thái (${res.elapsedMs}ms)`,
+      `Nhánh bị cắt tỉa: <strong>${res.deadEndsPruned}</strong> | Rẽ nhánh TB: <strong>${res.metrics.avgBranchingFactor}</strong>`,
+    ].join('<br>');
+  }
+
+  private async toggleAutoSolvePlayback(): Promise<void> {
+    const btn = document.getElementById('btn-solver-playback')!;
+    if (this.autoSolveTimer !== null) {
+      this.stopAutoSolve();
+      btn.textContent = '▶ Auto-Solve';
+      return;
+    }
+    if (!this.engine) return;
+    const res = await this.solver.solveStateAsync(this.engine.getState(), { maxStates: 60_000, timeoutMs: 2_500 });
+    if (res.status !== 'solvable' || res.solutionMoves.length === 0) {
+      this.showToast('Không có chuỗi lời giải từ trạng thái hiện tại — hãy Undo hoặc Chơi lại!', 2600);
+      return;
+    }
+
+    btn.textContent = '⏹ Dừng';
+    const queue = [...res.solutionMoves];
+    const stepNext = () => {
+      if (queue.length === 0 || !this.engine || this.engine.getState().status !== 'playing') {
+        this.stopAutoSolve();
+        btn.textContent = '▶ Auto-Solve';
+        return;
+      }
+      const nextId = queue.shift()!;
+      this.handleVehicleTap(nextId);
+      this.autoSolveTimer = window.setTimeout(stepNext, 620);
+    };
+    stepNext();
+  }
+
+  private stopAutoSolve(): void {
+    if (this.autoSolveTimer !== null) {
+      window.clearTimeout(this.autoSolveTimer);
+      this.autoSolveTimer = null;
+      const btn = document.getElementById('btn-solver-playback');
+      if (btn) btn.textContent = '▶ Auto-Solve';
+    }
+  }
+
+  private syncHud(level: LevelData, state: GameState): void {
+    this.elHudLevelNum.textContent = this.isCustomLabLevel ? 'CUSTOM' : `MÀN ${level.order}`;
+    this.elHudLevelName.textContent = level.name;
+    const remBoard = state.boardVehicles.length + state.garages.reduce((a, g) => a + g.remainingQueue.length, 0);
+    this.elHudRemaining.textContent = `Còn ${remBoard} xe trên phố`;
+
+    // Undo button counter
+    const undosLeft = this.engine?.getUndosRemaining() ?? 0;
+    this.elHudUndoLeft.textContent = String(undosLeft);
+    this.btnUndo.disabled = !(this.engine?.canUndo() ?? false);
+  }
+
+  private openVictoryModal(state: GameState): void {
+    if (!this.engine) return;
+    const level = this.engine.getLevel();
+    const stars = this.loader.recordWin(level.id, state.peakDockUsed, level.parPeakDock ?? 5, state.undosUsed);
+
+    document.getElementById('victory-title')!.textContent = `${level.name}`;
+    document.getElementById('victory-stars')!.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    document.getElementById('victory-stats')!.innerHTML = `
+      <div class="stat-chip">Số bước<strong>${state.movesCount}</strong></div>
+      <div class="stat-chip">Đỉnh khay<strong>${state.peakDockUsed}/${state.dockCapacity}</strong></div>
+      <div class="stat-chip">Đã dùng Undo<strong>${state.undosUsed}</strong></div>
+    `;
+
+    const nextBtn = document.getElementById('btn-next-level')!;
+    const total = this.loader.getManifestEntries().length;
+    if (this.isCustomLabLevel) {
+      nextBtn.textContent = 'Quay lại Puzzle Lab';
+    } else if (this.currentLevelIndex + 1 < total) {
+      nextBtn.textContent = `Chơi Màn ${this.currentLevelIndex + 2} ➡`;
+    } else {
+      nextBtn.textContent = '🏆 Hoàn tất cả 5 màn! Chọn màn';
+    }
+
+    this.elVictoryModal.classList.remove('hidden');
+  }
+
+  private openDefeatModal(reason: 'lost_dock_full' | 'lost_gridlock'): void {
+    document.getElementById('defeat-title')!.textContent =
+      reason === 'lost_gridlock' ? 'Giao thông kẹt cứng!' : `Bãi xe đã đầy (${this.engine!.getLevel().dockCapacity} ô)!`;
+    document.getElementById('defeat-reason')!.textContent =
+      reason === 'lost_gridlock'
+        ? 'Không còn phương tiện nào có lối thoát hợp lệ trên bàn chơi.'
+        : 'Khay tập kết đã đầy mà chưa tạo được bộ 3 xe cùng màu.';
+    this.btnDefeatUndo.classList.toggle('hidden', !(this.engine?.canUndo() ?? false));
+    this.elDefeatModal.classList.remove('hidden');
+  }
+
+  private showToast(msg: string, durationMs = 2500): void {
+    if (this.toastTimer !== null) window.clearTimeout(this.toastTimer);
+    this.elToast.textContent = msg;
+    this.elToast.classList.remove('hidden');
+    this.toastTimer = window.setTimeout(() => {
+      this.elToast.classList.add('hidden');
+      this.toastTimer = null;
+    }, durationMs);
+  }
+
+  private showComboBadge(combo: number): void {
+    if (this.comboTimer !== null) window.clearTimeout(this.comboTimer);
+    this.elCombo.textContent = `🔥 COMBO ×${combo}!`;
+    this.elCombo.classList.remove('hidden');
+    this.comboTimer = window.setTimeout(() => {
+      this.elCombo.classList.add('hidden');
+      this.comboTimer = null;
+    }, 1100);
+  }
+}
+
+const app = new SaigonRushApp();
+void app.boot();
+
+

@@ -1,0 +1,22 @@
+{
+  "id": "level-01",
+  "order": 1,
+  "name": "Hẻm Nhỏ Buổi Sáng",
+  "subtitle": "Chạm vào xe có đường phía trước thông thoáng để gom đủ 3 xe cùng màu",
+  "theme": "morning",
+  "gridWidth": 4,
+  "gridHeight": 4,
+  "dockCapacity": 4,
+  "maxUndos": 3,
+  "parPeakDock": 3,
+  "tutorialHint": "Bãi có 4 ô. Chạm 3 xe máy vàng để ghép bộ đầu tiên, rồi đưa 3 taxi xanh ra bãi.",
+  "obstacles": [],
+  "vehicles": [
+    { "id": "l1-c1", "type": "taxi", "color": "cyan", "x": 0, "y": 2, "direction": "N" },
+    { "id": "l1-e1", "type": "motorbike", "color": "amber", "x": 1, "y": 0, "direction": "N" },
+    { "id": "l1-c2", "type": "taxi", "color": "cyan", "x": 2, "y": 0, "direction": "E" },
+    { "id": "l1-c3", "type": "taxi", "color": "cyan", "x": 1, "y": 2, "direction": "N" },
+    { "id": "l1-e2", "type": "motorbike", "color": "amber", "x": 3, "y": 3, "direction": "E" },
+    { "id": "l1-e3", "type": "motorbike", "color": "amber", "x": 0, "y": 3, "direction": "W" }
+  ]
+}

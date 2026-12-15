@@ -1,0 +1,38 @@
+{
+  "id": "level-05",
+  "order": 5,
+  "name": "Sài Gòn Giờ Cao Điểm",
+  "subtitle": "6 màu xe, 2 tuyến buýt chéo nhau và những nút thắt buộc phải tính trước nhiều nước",
+  "theme": "sunset",
+  "gridWidth": 6,
+  "gridHeight": 7,
+  "dockCapacity": 7,
+  "maxUndos": 3,
+  "parPeakDock": 6,
+  "obstacles": [
+    { "id": "l5-obs1", "type": "roadwork", "x": 0, "y": 0 },
+    { "id": "l5-obs2", "type": "planter", "x": 5, "y": 0 },
+    { "id": "l5-obs3", "type": "barrier", "x": 0, "y": 6 },
+    { "id": "l5-obs4", "type": "banhmi_cart", "x": 5, "y": 6 }
+  ],
+  "vehicles": [
+    { "id": "l5-i1", "type": "taxi", "color": "ivory", "x": 1, "y": 1, "direction": "N" },
+    { "id": "l5-c2", "type": "motorbike", "color": "cyan", "x": 2, "y": 0, "direction": "N" },
+    { "id": "l5-r1", "type": "taxi", "color": "ruby", "x": 3, "y": 1, "direction": "N" },
+    { "id": "l5-o1", "type": "motorbike", "color": "orange", "x": 4, "y": 0, "direction": "N" },
+    { "id": "l5-o2", "type": "motorbike", "color": "orange", "x": 0, "y": 1, "direction": "W" },
+    { "id": "l5-e1", "type": "delivery_bike", "color": "emerald", "x": 2, "y": 1, "direction": "N" },
+    { "id": "l5-a1", "type": "city_bus", "color": "amber", "x": 4, "y": 3, "direction": "N" },
+    { "id": "l5-r2", "type": "motorbike", "color": "ruby", "x": 5, "y": 1, "direction": "E" },
+    { "id": "l5-c1", "type": "city_bus", "color": "cyan", "x": 1, "y": 2, "direction": "E" },
+    { "id": "l5-i2", "type": "motorbike", "color": "ivory", "x": 5, "y": 2, "direction": "E" },
+    { "id": "l5-e2", "type": "taxi", "color": "emerald", "x": 1, "y": 3, "direction": "W" },
+    { "id": "l5-r3", "type": "delivery_bike", "color": "ruby", "x": 2, "y": 3, "direction": "N", "mystery": true },
+    { "id": "l5-o3", "type": "pickup_truck", "color": "orange", "x": 3, "y": 4, "direction": "N" },
+    { "id": "l5-c3", "type": "delivery_bike", "color": "cyan", "x": 2, "y": 4, "direction": "N", "mystery": true },
+    { "id": "l5-a2", "type": "taxi", "color": "amber", "x": 1, "y": 4, "direction": "W" },
+    { "id": "l5-i3", "type": "pickup_truck", "color": "ivory", "x": 4, "y": 5, "direction": "N" },
+    { "id": "l5-e3", "type": "taxi", "color": "emerald", "x": 2, "y": 5, "direction": "S" },
+    { "id": "l5-a3", "type": "motorbike", "color": "amber", "x": 3, "y": 5, "direction": "N", "mystery": true }
+  ]
+}

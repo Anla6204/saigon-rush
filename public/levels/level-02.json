@@ -1,0 +1,28 @@
+{
+  "id": "level-02",
+  "order": 2,
+  "name": "Chợ Sáng",
+  "subtitle": "Quan sát xe chắn phía trước và xe bánh mì đỗ bên đường",
+  "theme": "market",
+  "gridWidth": 5,
+  "gridHeight": 5,
+  "dockCapacity": 7,
+  "maxUndos": 3,
+  "parPeakDock": 4,
+  "tutorialHint": "Từ màn này, xe khác loại vẫn ghép được nếu cùng màu. Chạm xe có đường ra trước.",
+  "obstacles": [
+    { "id": "l2-obs1", "type": "banhmi_cart", "x": 2, "y": 0 },
+    { "id": "l2-obs2", "type": "barrier", "x": 0, "y": 4 }
+  ],
+  "vehicles": [
+    { "id": "l2-c1", "type": "taxi", "color": "cyan", "x": 0, "y": 1, "direction": "N" },
+    { "id": "l2-e1", "type": "pickup_truck", "color": "emerald", "x": 3, "y": 0, "direction": "E" },
+    { "id": "l2-a1", "type": "motorbike", "color": "amber", "x": 1, "y": 1, "direction": "W" },
+    { "id": "l2-c2", "type": "delivery_bike", "color": "cyan", "x": 2, "y": 1, "direction": "E" },
+    { "id": "l2-a2", "type": "taxi", "color": "amber", "x": 3, "y": 2, "direction": "N" },
+    { "id": "l2-e2", "type": "motorbike", "color": "emerald", "x": 4, "y": 2, "direction": "E" },
+    { "id": "l2-c3", "type": "pickup_truck", "color": "cyan", "x": 2, "y": 3, "direction": "W" },
+    { "id": "l2-e3", "type": "taxi", "color": "emerald", "x": 3, "y": 3, "direction": "S" },
+    { "id": "l2-a3", "type": "motorbike", "color": "amber", "x": 2, "y": 4, "direction": "E" }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": "level-01",
+      "file": "level-01.json",
+      "name": "Hẻm Nhỏ Buổi Sáng",
+      "subtitle": "3 xe máy vàng, 3 taxi xanh và bãi 4 ô",
+      "theme": "morning"
+    },
+    {
+      "id": "level-02",
+      "file": "level-02.json",
+      "name": "Chợ Sáng",
+      "subtitle": "Ghép 3 xe cùng màu, kể cả khi khác loại",
+      "theme": "market"
+    },
+    {
+      "id": "level-03",
+      "file": "level-03.json",
+      "name": "Phố Cà Phê",
+      "subtitle": "Tính toán thứ tự để khay chờ không bị tràn",
+      "theme": "cafe"
+    },
+    {
+      "id": "level-04",
+      "file": "level-04.json",
+      "name": "Trung Tâm Thành Phố",
+      "subtitle": "Xe buýt dài và xe phủ bạt giữa Quận 1",
+      "theme": "downtown"
+    },
+    {
+      "id": "level-05",
+      "file": "level-05.json",
+      "name": "Sài Gòn Giờ Cao Điểm",
+      "subtitle": "Thử thách chiến thuật đỉnh cao lúc tan tầm",
+      "theme": "sunset"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#74cdc6"/><stop offset=".62" stop-color="#ffe8aa"/><stop offset="1" stop-color="#ffac69"/></linearGradient>
+ <pattern id="tiles" width="14" height="8" patternUnits="userSpaceOnUse"><path stroke="#9b422e" stroke-width="3" d="M0 0H14M4 0v8"/></pattern>
+ <pattern id="glass" width="11" height="16" patternUnits="userSpaceOnUse"><path fill="#549e99" d="M0 0h7v12H0z"/></pattern>
+ <g id="arch"><path fill="#fbe5ac" d="M0 0h110v143H0z"/><path fill="#ba643b" d="M9 143V68a46 46 0 0 1 92 0v75"/><path fill="#24565a" d="M16 143V75a39 39 0 0 1 78 0v68"/><path fill="#153846" d="M26 143V94h68v49"/><path stroke="#eeb362" stroke-width="5" d="M11 85h88M55 85V34M55 85 25 50M55 85l30-35"/></g>
+ <g id="tree"><path stroke="#20464a" stroke-width="14" d="M0 0v-120m0 65 38-47M0-70l-33-37"/><g fill="#17645c"><circle cy="-140" r="64"/><circle cx="46" cy="-106" r="39"/><circle cx="-42" cy="-117" r="38"/></g><path fill="#338778" d="M-76-115Q-92-150-58-159Q-38-230 27-199Q69-180 55-146Q29-174 3-140Q-50-164-76-115"/></g>
+ <g id="bike">
+ <g fill="#ffd67b" stroke="#133745" stroke-width="13"><circle r="29"/><circle cx="146" r="29"/></g>
+ <path fill="none" stroke="#193641" stroke-width="9" d="M0 0h98l18-76h-14m44 76-30-76"/>
+ <path fill="#f04f32" stroke="#8d3232" stroke-width="3" d="M-37-41H55L67-7H92Q113-26 111-81H137L124-30Q159-52 186-15Q142-26 118-8L100 5H52L27-11H-31Z"/>
+ <rect x="-36" y="-52" width="85" height="14" rx="7" fill="#193641"/><path fill="#ffe6ac" d="M121-80h19v16h-16z"/>
+ <path stroke="#173b48" stroke-width="23" stroke-linecap="round" fill="none" d="M24-65 79-53 67-14"/>
+ <path fill="#ffd04c" d="M3-63Q2-110 31-131L56-119 59-64Z"/><path stroke="#f39a31" stroke-width="15" fill="none" d="M39-111 62-84 101-79"/>
+ <circle cx="44" cy="-140" r="21" fill="#bf633a"/><path fill="#173b48" d="M22-134Q9-172 50-168Q66-167 68-147H76V-142H42L39-130Z"/>
+ <path fill="#f4472b" d="M-29-113 35-127 36-117-9-101Z"/>
+ </g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1440v900H0z"/>
+<circle cx="1010" cy="391" r="292" fill="#ffe397"/>
+<path fill="#fff3cf" d="M580 293q35-31 82-23 48-87 128-27 56-15 94 28l77 22ZM1086 205q52-19 84-14 37-65 111-23 33-8 73 17l86 20ZM0 415l110-25q41-55 97-9l146 34Z"/>
+<path fill="#6baea0" d="M0 620V478h80v-88h58v59h119V320h78v164h126V365h62v97h70v-95h90v99h112V330h69v136h230V345h79v74h77v-96h153v72h87v225Z"/>
+<g fill="#388680"><path d="M643 541Q620 404 634 263L694 225Q722 349 682 541Z"/><ellipse cx="688" cy="298" rx="66" ry="9"/><path d="M1210 495V245h21v-74h21v-58h12V45h6v116h19v62h17v74h21v207Z"/></g>
+<path fill="url(#glass)" d="M645 457V273l44-31v215ZM1237 421V188h36v233Z"/>
+<g fill="none" stroke="#214b4c" stroke-width="4"><path d="M723 162q20-8 27 8 6-16 25-17m-94 37q14-4 20 6 3-13 19-14M1093 100q13-7 21 6 6-13 19-12"/></g>
+<path fill="#c95331" d="M365 534 506 412h856l127 122Z"/><path fill="url(#tiles)" d="M365 534 506 412h856l127 122Z"/>
+<path stroke="#72392c" stroke-width="14" d="M370 530H1440"/>
+<g transform="translate(440 536)"><use xlink:href="#arch"/><use x="110" xlink:href="#arch"/><use x="220" xlink:href="#arch"/><use x="330" xlink:href="#arch"/><use x="660" xlink:href="#arch"/><use x="770" xlink:href="#arch"/><use x="880" xlink:href="#arch"/></g>
+<path fill="#f1af60" stroke="#974833" stroke-width="5" d="M865 680V351h240v329Z"/>
+<path fill="#ffe7aa" d="M888 675V321h194v354Z"/>
+<path fill="#21515a" d="M915 675v-89a70 70 0 1 1 140 0v89Z"/>
+<path fill="#143643" d="M929 675v-83q14-61 75-47 41 12 51 53v77Z"/>
+<path fill="#bb482c" d="M837 334 908 260h154l71 74Z"/><path fill="url(#tiles)" d="M837 334 908 260h154l71 74Z"/>
+<path stroke="#82392c" stroke-width="10" d="M834 334h302M890 260h190M865 466h240M866 509h237"/>
+<circle cx="985" cy="398" r="53" fill="#fff3ca" stroke="#21444b" stroke-width="7"/><circle cx="985" cy="398" r="44" fill="none" stroke="#21444b" stroke-width="6" stroke-dasharray="3 20.04"/><path stroke="#21444b" stroke-width="6" fill="none" d="m959 382 26 16 19-29"/>
+<text x="985" y="497" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle" font-size="23" fill="#ad3425">CHỢ BẾN THÀNH</text>
+<path stroke="#52352c" stroke-width="5" d="M985 260v-94"/><path fill="#df3727" d="M985 166q31-12 75 0v49q-41-14-75 0Z"/><path fill="#ffdb37" d="m1021 171 4 12h13l-11 8 4 12-10-8-11 8 4-12-10-8h13Z"/>
+<use x="1191" y="687" xlink:href="#tree"/><use x="808" y="680" xlink:href="#tree"/><use transform="translate(1382 693) scale(1.6)" xlink:href="#tree"/><use transform="translate(572 697) scale(1.43)" xlink:href="#tree"/><use transform="translate(55 699) scale(1.8)" xlink:href="#tree"/>
+<path fill="#194554" d="M0 679h1440v221H0z"/><path fill="#34636a" d="M0 706h1440v139H0z"/><path stroke="#ffcc70" stroke-width="10" stroke-dasharray="133 89" d="M0 762h1440"/>
+<ellipse cx="1004" cy="827" rx="216" ry="16" fill="#102f3e"/><use transform="translate(909 778) scale(1.48)" xlink:href="#bike"/>
+<use transform="translate(1370 712) scale(-.61 .61)" xlink:href="#bike"/>
+</svg>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2300b8b0'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='36'>S</text></svg>" />
+    <title>SAIGON RUSH — Untangle the Streets</title>
+  </head>
+  <body>
+    <canvas id="game-canvas" aria-label="Saigon Rush 3D Gameplay Canvas"></canvas>
+
+    <!-- LOADING OVERLAY -->
+    <div id="screen-loading" class="overlay-screen solid">
+      <div class="loading-card">
+        <div class="brand-badge">SÀI GÒN THU NHỎ</div>
+        <h1 class="game-logo">SAIGON <span>RUSH</span></h1>
+        <p class="tagline">Gỡ kẹt xe giữa lòng Sài Gòn</p>
+        <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+        <p class="loading-status" id="loading-status">Đang tải mô hình 3D Sài Gòn...</p>
+      </div>
+    </div>
+
+    <!-- MAIN MENU OVERLAY (floats cleanly over live 3D Saigon Diorama!) -->
+    <div id="screen-menu" class="overlay-screen menu-glass hidden">
+      <div class="menu-card">
+        <div class="brand-badge">SÀI GÒN • VIỆT NAM</div>
+        <h1 class="game-logo">SAIGON <span>RUSH</span></h1>
+        <p class="tagline">Gỡ kẹt xe giữa lòng Sài Gòn</p>
+        <div class="menu-actions">
+          <button class="game-btn primary xl" id="btn-play">Chơi ngay</button>
+          <div class="menu-row">
+            <button class="game-btn secondary" id="btn-levels">Chọn màn</button>
+            <button class="game-btn accent" id="btn-lab">Puzzle Lab</button>
+          </div>
+          <button class="game-btn ghost" id="btn-menu-settings">Cài đặt</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <div id="screen-levels" class="overlay-screen hidden">
+      <div class="modal-card levels-card">
+        <div class="modal-header">
+          <h2>Chọn khu phố</h2>
+          <button class="icon-btn" id="btn-levels-back" aria-label="Quay lại">✕</button>
+        </div>
+        <p class="modal-sub">Chọn một khu phố để bắt đầu.</p>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </div>
+
+    <!-- GAMEPLAY HUD (Non-intrusive Top & Bottom Safe-Area Bars) -->
+    <div id="hud-gameplay" class="hud-layer hidden">
+      <header class="hud-top">
+        <div class="hud-level-pill">
+          <span class="hud-level-num" id="hud-level-num">MÀN 1</span>
+          <div class="hud-level-meta">
+            <strong id="hud-level-name">Hẻm Nhỏ Buổi Sáng</strong>
+            <span id="hud-remaining">Còn 6 xe</span>
+          </div>
+        </div>
+        <div class="hud-top-actions">
+          <button class="icon-btn" id="btn-solver-drawer" title="Mở Puzzle Solver & Auto-Solve" aria-label="Puzzle Solver"></button>
+          <button class="icon-btn" id="btn-pause" title="Tạm dừng" aria-label="Tạm dừng"></button>
+        </div>
+      </header>
+
+      <!-- Floating tutorial / status toast -->
+      <div id="hud-toast" class="hud-toast hidden"></div>
+
+      <!-- Combo floating badge -->
+      <div id="hud-combo" class="hud-combo hidden">COMBO ×2!</div>
+
+      <footer class="hud-bottom">
+        <!-- Primary Mobile Tactile Controls -->
+        <div class="hud-controls">
+          <button class="action-pill" id="btn-undo" title="Hoàn tác nước đi (tối đa 3 lần)">
+            <span class="act-icon"></span>
+            <span class="act-label">Lùi <b id="hud-undo-left">3</b></span>
+          </button>
+          <button class="action-pill hint" id="btn-hint" title="Gợi ý nước đi tối ưu từ Puzzle Solver">
+            <span class="act-icon"></span>
+            <span class="act-label">Gợi ý</span>
+          </button>
+          <button class="action-pill" id="btn-restart" title="Chơi lại màn này">
+            <span class="act-icon"></span>
+            <span class="act-label">Chơi lại</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- SOLVER INSPECTOR DRAWER (P1 Showcase: Live Solver Analysis + Auto-Solve Playback) -->
+    <div id="solver-drawer" class="solver-drawer hidden">
+      <div class="solver-drawer-head">
+        <strong>Tìm đường đi</strong>
+        <button class="icon-btn sm" id="btn-solver-close" aria-label="Đóng">✕</button>
+      </div>
+      <div id="solver-stats" class="solver-stats">Nhấn phân tích để kiểm tra trạng thái hiện tại bằng thuật toán tìm kiếm đồ thị.</div>
+      <div class="solver-actions">
+        <button class="game-btn secondary sm" id="btn-solver-analyze">Phân tích ngay</button>
+        <button class="game-btn accent sm" id="btn-solver-playback">▶ Auto-Solve</button>
+      </div>
+    </div>
+
+    <!-- PAUSE & SETTINGS MODAL -->
+    <div id="modal-pause" class="overlay-screen hidden">
+      <div class="modal-card compact-card">
+        <h2 id="pause-title">Tạm Dừng</h2>
+        <div class="settings-list">
+          <label class="toggle-row">
+            <span>Hiệu ứng âm thanh (SFX)</span>
+            <input type="checkbox" id="toggle-sfx" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Nhạc nền Sài Gòn</span>
+            <input type="checkbox" id="toggle-music" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Biểu tượng phân biệt màu</span>
+            <input type="checkbox" id="toggle-colorblind" />
+          </label>
+          <label class="toggle-row">
+            <span>Giảm chuyển động</span>
+            <input type="checkbox" id="toggle-reduced-motion" />
+          </label>
+        </div>
+        <div class="modal-actions-col">
+          <button class="game-btn primary" id="btn-resume">▶ Tiếp tục</button>
+          <button class="game-btn secondary" id="btn-pause-restart">Chơi lại màn</button>
+          <button class="game-btn ghost" id="btn-pause-menu">Về Menu chính</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY MODAL -->
+    <div id="modal-victory" class="overlay-screen hidden">
+      <div class="modal-card result-card victory">
+        <div class="result-badge">ĐƯỜNG PHỐ THÔNG THOÁNG!</div>
+        <h2 id="victory-title">Hoàn Thành Màn 1</h2>
+        <div class="stars-row" id="victory-stars">★★★</div>
+        <div class="result-stats" id="victory-stats"></div>
+        <div class="modal-actions-col">
+          <button class="game-btn primary xl" id="btn-next-level">Màn Tiếp Theo ➡</button>
+          <div class="menu-row">
+            <button class="game-btn secondary" id="btn-victory-replay">Chơi lại</button>
+            <button class="game-btn ghost" id="btn-victory-menu">Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEFEAT MODAL -->
+    <div id="modal-defeat" class="overlay-screen hidden">
+      <div class="modal-card result-card defeat">
+        <div class="result-badge defeat-badge">KẸT XE NGHIÊM TRỌNG!</div>
+        <h2 id="defeat-title">Bãi xe đã đầy!</h2>
+        <p id="defeat-reason" class="modal-sub">Không thể ghép đủ 3 xe cùng màu khi khay chờ đã kín chỗ.</p>
+        <div class="modal-actions-col">
+          <button class="game-btn accent" id="btn-defeat-undo">Hoàn tác nước vừa đi</button>
+          <button class="game-btn primary xl" id="btn-defeat-restart">Chơi Lại Ngay</button>
+          <button class="game-btn ghost" id="btn-defeat-menu">Về Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- [P2] PUZZLE LAB MODAL -->
+    <div id="modal-lab" class="overlay-screen hidden"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

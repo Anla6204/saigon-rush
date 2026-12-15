@@ -1,0 +1,34 @@
+{
+  "id": "level-04",
+  "order": 4,
+  "name": "Trung Tâm Thành Phố",
+  "subtitle": "Xe buýt Sài Gòn 3 ô chắn nhiều làn & xe phủ bạt bí ẩn giữa Quận 1",
+  "theme": "downtown",
+  "gridWidth": 6,
+  "gridHeight": 6,
+  "dockCapacity": 7,
+  "maxUndos": 3,
+  "parPeakDock": 5,
+  "obstacles": [
+    { "id": "l4-obs1", "type": "roadwork", "x": 0, "y": 0 },
+    { "id": "l4-obs2", "type": "divider", "x": 2, "y": 3 },
+    { "id": "l4-obs3", "type": "banhmi_cart", "x": 5, "y": 5 }
+  ],
+  "vehicles": [
+    { "id": "l4-c1", "type": "taxi", "color": "cyan", "x": 5, "y": 1, "direction": "N" },
+    { "id": "l4-r1", "type": "city_bus", "color": "ruby", "x": 2, "y": 0, "direction": "E" },
+    { "id": "l4-e2", "type": "city_bus", "color": "emerald", "x": 4, "y": 3, "direction": "N" },
+    { "id": "l4-o2", "type": "pickup_truck", "color": "orange", "x": 1, "y": 1, "direction": "E" },
+    { "id": "l4-a2", "type": "motorbike", "color": "amber", "x": 3, "y": 1, "direction": "N" },
+    { "id": "l4-c2", "type": "delivery_bike", "color": "cyan", "x": 3, "y": 2, "direction": "E", "mystery": true },
+    { "id": "l4-r2", "type": "taxi", "color": "ruby", "x": 2, "y": 2, "direction": "W" },
+    { "id": "l4-e1", "type": "taxi", "color": "emerald", "x": 0, "y": 2, "direction": "S" },
+    { "id": "l4-o1", "type": "motorbike", "color": "orange", "x": 0, "y": 4, "direction": "W" },
+    { "id": "l4-a1", "type": "motorbike", "color": "amber", "x": 0, "y": 5, "direction": "W" },
+    { "id": "l4-c3", "type": "pickup_truck", "color": "cyan", "x": 1, "y": 4, "direction": "S" },
+    { "id": "l4-r3", "type": "motorbike", "color": "ruby", "x": 3, "y": 3, "direction": "E", "mystery": true },
+    { "id": "l4-a3", "type": "taxi", "color": "amber", "x": 2, "y": 4, "direction": "S" },
+    { "id": "l4-o3", "type": "taxi", "color": "orange", "x": 3, "y": 4, "direction": "S" },
+    { "id": "l4-e3", "type": "motorbike", "color": "emerald", "x": 5, "y": 3, "direction": "E" }
+  ]
+}
