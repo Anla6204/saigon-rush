@@ -1,5 +1,8 @@
 # SAIGON RUSH — *Untangle the streets. Feel the city.*
 
+[Thống kê chơi thử P2](LAB_PLAYTEST.md) · [Quản trị màn và biểu đồ độ khó](LAB_ADMIN.md)
+
+
 **Bài nộp:** `LA-316447_Builder_LaNguyenPhucAn`  
 **Ứng viên:** La Nguyễn Phúc An (`LA-316447`) — VNGGames Launchpad Apprentice 2026 (Vị trí: Builder)  
 **Công nghệ:** Three.js + TypeScript (Strict) + Vite + GSAP + Web Audio API + Web Worker + Blender 5.3.0 + Vitest + Playwright + Docker/Nginx  

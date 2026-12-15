@@ -24,6 +24,7 @@ import { AudioManager } from './audio/AudioManager';
 import { PuzzleLabModal } from './lab/PuzzleLabModal';
 import { LevelLoader,blankLevel } from './levels/levelLoader';
 import { GameSceneController } from './render/GameSceneController';
+import { Playtest, exportAttempts } from './playtest';
 import { Lessons, practice, prompts, type Lesson } from './levels/tutorial';
 import { SolverClient } from './solver/SolverClient';
 
@@ -49,6 +50,8 @@ class SaigonRushApp {
   private engine: GameEngine | null = null;
   private labModal: PuzzleLabModal;
 
+  private testing = new URLSearchParams(location.search).get('playtest') === '1';
+  private playtest = new Playtest();
   private lessons = new Lessons();
   private lesson?: Lesson;
   private destination?: LevelData;
@@ -152,6 +155,18 @@ class SaigonRushApp {
   private bindUiEvents(): void {
     this.sceneCtrl.setOnVehicleTap((vid) => this.handleVehicleTap(vid));
 
+    if (this.testing) {
+      const download = document.createElement('button');
+      download.className = 'game-btn ghost';
+      download.textContent = 'Xuất lượt chơi thử';
+      download.onclick = () => {
+        try { exportAttempts(); } catch { download.textContent = 'Không đọc được dữ liệu'; }
+      };
+      document.getElementById('btn-resume')!.after(download);
+    }
+    window.addEventListener('pagehide', event => {
+      if (!event.persisted) this.playtest.end('quit');
+    });
     // Main Menu
     document.getElementById('btn-play')?.addEventListener('click', () => {
       this.audio.unlock();
@@ -201,6 +216,7 @@ class SaigonRushApp {
     document.getElementById('btn-pause')?.addEventListener('click', () => {
       this.audio.playUiClick();
       this.stopAutoSolve();
+      this.playtest.pause(true);
       this.settingsOpenedFromMenu = false;
       this.elPauseTitle.textContent = 'Tạm dừng';
       document.getElementById('btn-pause-restart')?.classList.remove('hidden');
@@ -248,6 +264,7 @@ class SaigonRushApp {
       this.audio.playUiClick();
       this.elPauseModal.classList.add('hidden');
       if (!this.settingsOpenedFromMenu) {
+        this.playtest.pause(false);
         this.sceneCtrl.setInputLocked(false);
       }
     });
@@ -307,6 +324,7 @@ class SaigonRushApp {
 
     // Handle tab visibility changes gracefully
     document.addEventListener('visibilitychange', () => {
+      this.playtest.hide(document.hidden);
       if (document.hidden) {
         this.stopAutoSolve();
       }
@@ -413,6 +431,16 @@ class SaigonRushApp {
     this.launchLevel(level);
   }
 
+  private track(level: LevelData, retry = false) {
+    if (this.lesson || (!import.meta.env.DEV && !this.testing)) {
+      this.playtest.end('quit');
+      this.playtest.exclude();
+      return;
+    }
+    this.playtest.hide(document.hidden);
+    this.playtest.start(level, this.isCustomLabLevel ? 'lab' : 'game', retry);
+  }
+
   private launchLevel(level: LevelData): void {
     this.elVictoryModal.classList.add('hidden');
     this.elDefeatModal.classList.add('hidden');
@@ -421,6 +449,7 @@ class SaigonRushApp {
     this.elToast.classList.add('hidden');
     this.elCombo.classList.add('hidden');
     this.engine = new GameEngine(level);
+    this.track(level);
     const initialState = this.engine.getState();
     this.sceneCtrl.loadLevelScene(level, initialState, true);
     this.showScreen('gameplay');
@@ -435,6 +464,7 @@ class SaigonRushApp {
     if (!this.engine) return;
     this.stopAutoSolve();
     const level = this.engine.getLevel();
+    this.track(level, true);
     const fresh = this.engine.reset();
     this.sceneCtrl.loadLevelScene(level, fresh, true);
     this.sceneCtrl.setInputLocked(false);
@@ -442,6 +472,7 @@ class SaigonRushApp {
   }
 
   private returnToMenu(): void {
+    this.playtest.end('quit');
     this.lesson = undefined;
     this.destination = undefined;
     cancelAnimationFrame(this.lessonFrame);
@@ -460,6 +491,8 @@ class SaigonRushApp {
     }
     const { events } = this.engine.selectVehicle(vehicleId);
     const stateAfter = this.engine.getState();
+    if (stateAfter.movesCount > stateBefore.movesCount) this.playtest.count('moves');
+    if (stateAfter.status !== 'playing') this.playtest.end(stateAfter.status);
 
     this.sceneCtrl.handleGameEvents(events, stateAfter);
     this.syncHud(this.engine.getLevel(), stateAfter);
@@ -481,11 +514,15 @@ class SaigonRushApp {
             this.elHud.classList.remove('lesson-won');
             if (this.engine === engine && this.lesson && this.destination) this.startNextLesson();
           }, 1600);
-        } else window.setTimeout(() => this.openVictoryModal(stateAfter), 780);
+        } else window.setTimeout(() => {
+          if (this.engine?.getState() === stateAfter && !this.elHud.classList.contains('hidden')) this.openVictoryModal(stateAfter);
+        }, 780);
       } else if (ev.type === 'LEVEL_LOST') {
         this.stopAutoSolve();
         this.sceneCtrl.setInputLocked(true);
-        window.setTimeout(() => this.openDefeatModal(ev.reason), 560);
+        window.setTimeout(() => {
+          if (this.engine?.getState() === stateAfter && !this.elHud.classList.contains('hidden')) this.openDefeatModal(ev.reason);
+        }, 560);
       }
     }
   }
@@ -499,6 +536,7 @@ class SaigonRushApp {
     }
     const { undone, events } = this.engine.undo();
     if (undone) {
+      this.playtest.undo();
       const state = this.engine.getState();
       this.sceneCtrl.handleGameEvents(events, state);
       this.syncHud(this.engine.getLevel(), state);
@@ -515,7 +553,9 @@ class SaigonRushApp {
     this.btnHint.disabled = true;
     try {
       const hint = await this.solver.findHintAsync(state);
+      if (this.engine?.getState() !== state) return;
       if (hint.kind === 'move' && hint.vehicleId) {
+        this.playtest.count('hints');
         this.sceneCtrl.showHintBeacon(hint.vehicleId);
         this.showToast(`${hint.reason}`, 3200);
       } else {
@@ -554,12 +594,15 @@ class SaigonRushApp {
       return;
     }
     if (!this.engine) return;
-    const res = await this.solver.solveStateAsync(this.engine.getState(), { maxStates: 60_000, timeoutMs: 2_500 });
+    const snapshot = this.engine.getState();
+    const res = await this.solver.solveStateAsync(snapshot, { maxStates: 60_000, timeoutMs: 2_500 });
     if (res.status !== 'solvable' || res.solutionMoves.length === 0) {
       this.showToast('Không có chuỗi lời giải từ trạng thái hiện tại — hãy Undo hoặc Chơi lại!', 2600);
       return;
     }
 
+    if (this.engine?.getState() !== snapshot || this.elSolverDrawer.classList.contains('hidden')) return;
+    this.playtest.exclude();
     btn.textContent = '⏹ Dừng';
     const queue = [...res.solutionMoves];
     const stepNext = () => {

@@ -2,6 +2,10 @@
 
 Ngày 16-12-2026. Tài liệu này thay thế luồng Thư viện, Trong game và Của tôi. Lab nằm trên máy phát triển tại localhost, dùng cùng danh sách chiến dịch với Chọn màn. Khi build cho người chơi, nút Lab bị gỡ và máy chủ tĩnh không có API ghi.
 
+## P2 · Thống kê chơi thử
+
+Mở **Thống kê chơi thử** trong Lab để đối chiếu độ khó mô phỏng với lượt chơi chiến dịch hoặc bản thử. [Cách ghi, nhập dữ liệu từ điện thoại và nguồn nghiên cứu](LAB_PLAYTEST.md).
+
 ## Từ ý tưởng đến bản chơi được
 
 1. Trong Puzzle Lab, chạm một dòng để chỉnh sửa trên phố 3D hoặc chọn **Tạo màn** để xếp tay. Bấm **Lưu** để chuyển sang hàng chờ.

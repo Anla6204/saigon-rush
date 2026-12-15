@@ -1,3 +1,4 @@
+import { openPlaytest } from './playtestPanel';
 import { drawCurve } from './curvePanel';
 import { gaps, recommendedCount } from './curve';
 import { type DifficultyReport } from '../core/difficulty';
@@ -338,6 +339,7 @@ export class Library {
       <nav><button id="new-level">＋ Tạo màn</button><button class="lib-main" id="batch">Tạo hàng loạt</button></nav>
       <div class="lib-status" role="status"></div>
       <div class="admin-list">
+      <button id="playtest-stats">Thống kê chơi thử <span aria-hidden="true">›</span></button>
       <details id="curve" ${this.curveOpen ? 'open' : ''}></details>
       <h3>Trong game · ${this.live.length} màn</h3>
       ${this.live.map(row).join('') || '<p>Chưa có màn nào được áp dụng.</p>'}
@@ -352,6 +354,10 @@ export class Library {
       d.querySelector<HTMLButtonElement>('#' + id)?.addEventListener('click', fn);
     const curve = d.querySelector<HTMLDetailsElement>('#curve')!;
     curve.ontoggle = () => { this.curveOpen = curve.open; };
+    click('playtest-stats', () => openPlaytest(d, this.live, item => {
+      const report = this.results.get(item.key);
+      return report?.status === 'solvable' ? report.score : this.loader.getManifestEntries().find(e=>e.id===item.key)?.score;
+    }));
     click('lib-close', () => d.close());
     click('delete-all', () => void this.publish(this.live.map((x) => x.key)));
     click('files', () => d.querySelector('dialog')!.showModal());
