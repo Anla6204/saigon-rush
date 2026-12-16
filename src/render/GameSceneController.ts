@@ -13,6 +13,7 @@
  */
 
 import * as THREE from 'three';
+import { VehicleBatches, PICK_ONLY } from './VehicleBatches';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import {
@@ -63,6 +64,7 @@ export class GameSceneController {
   private vfx: VfxManager;
   private audio: AudioManager;
 
+  private vehicleBatches: VehicleBatches;
   private vehicleLayer = new THREE.Group();
   private vehicles = new Map<string, ManagedVehicle>();
   private currentLevel: LevelData | null = null;
@@ -103,6 +105,10 @@ export class GameSceneController {
     this.renderer.toneMappingExposure = 1.04;
 
     this.scene = new THREE.Scene();
+    this.vehicleBatches = new VehicleBatches(this.scene);
+    this.raycaster.layers.enable(PICK_ONLY);
+    // The renderer has updated world matrices here, before visibility and shadow passes.
+    this.scene.onBeforeRender = () => this.vehicleBatches.sync(this.vehicleLayer);
     this.scene.background = new THREE.Color(0xdbeeff);
 
     // Subtle studio reflection environment so glass, chrome, and toy clearcoat gleam cleanly
@@ -196,6 +202,8 @@ export class GameSceneController {
 
   /** Rebuilds the diorama and all vehicles cleanly from a fresh LevelData + GameState. */
   private editing=false;
+  private liveShadowsUntil = 0;
+  private lastShadowTime = -Infinity;
   private garageLayer = new THREE.Group();
   private refreshGarages(state:GameState) {
     clearGarages(this.garageLayer);
@@ -234,6 +242,7 @@ export class GameSceneController {
 
   public loadLevelScene(level: LevelData, state: GameState, animateIntro = true,editing=false): void {
     this.editing=editing;
+    this.liveShadowsUntil = this.clock.elapsedTime + 2;
     this.clearLevelObjects();
     this.currentLevel = level;
     this.lastState = state;
@@ -364,6 +373,7 @@ export class GameSceneController {
 
   /** Consumes ordered domain `GameEvent[]` emitted synchronously by `GameEngine`. */
   public handleGameEvents(events: GameEvent[], nextState: GameState): void {
+    this.liveShadowsUntil = this.clock.elapsedTime + 2;
     this.lastState = nextState;
     if (events.some(e=>e.type==='GARAGE_SPAWNED'||e.type==='UNDO_APPLIED')) this.refreshGarages(nextState);
     this.clearHintBeacon();
@@ -878,6 +888,10 @@ export class GameSceneController {
     gsap.killTweensOf(mv.rig.model.scale);
     if (mv.rig.mysteryTarp) this.disposeTarp(mv.rig.mysteryTarp);
     mv.rig.highlightMeshes.forEach((m) => m.dispose());
+    // The door decal material is cloned per taxi, its texture is asset-cache owned.
+    mv.rig.model.traverse(node => {
+      if (node instanceof THREE.Mesh && node.material.name === 'SaigonDoorLivery') node.material.dispose();
+    });
     (mv.rig.directionArrow.material as THREE.Material).dispose();
     (mv.rig.colorblindBadge.material as THREE.Material).dispose();
     this.vehicles.delete(vehicleId);
@@ -977,6 +991,7 @@ export class GameSceneController {
           gsap.to(prev.rig.root.scale, { x: 1, y: 1, z: 1, duration: 0.14 });
         }
       }
+      this.liveShadowsUntil = Math.max(this.liveShadowsUntil, this.clock.elapsedTime + 0.2);
       this.hoveredVehicleId = vid;
       if (vid) {
         const next = this.vehicles.get(vid);
@@ -1050,6 +1065,19 @@ export class GameSceneController {
 
       this.vfx.update(dt);
       this.cameraRig.update(dt);
+      // Only the foliage and sub-pixel suspension move while waiting for input.
+      // Keep live shadows while editing, entering the level or animating a move.
+      let live = this.editing || t < this.liveShadowsUntil;
+      if (!live) {
+        for (const vehicle of this.vehicles.values()) {
+          if (vehicle.isDriving || vehicle.activeTimelines.some(timeline => timeline.isActive())) {
+            live = true;
+            break;
+          }
+        }
+      }
+      this.renderer.shadowMap.autoUpdate = live || t - this.lastShadowTime >= 1 / 12;
+      if (this.renderer.shadowMap.autoUpdate) this.lastShadowTime = t;
       this.renderer.render(this.scene, this.cameraRig.camera);
     };
     tick();
@@ -1075,6 +1103,7 @@ export class GameSceneController {
     this.canvas.removeEventListener('pointerup', this.handlePointerUp);
     this.canvas.removeEventListener('pointermove', this.handlePointerMove);
     this.clearLevelObjects();
+    this.vehicleBatches.dispose();
     this.vehicleAssets.dispose();
     this.vfx.dispose();
     this.cameraRig.dispose();

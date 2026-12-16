@@ -2,6 +2,8 @@ node_modules
 dist
 .git
 .harness-game
-tools
+artifacts
+tools/*
+!tools/campaignPlugin.ts
 *.log
 .DS_Store

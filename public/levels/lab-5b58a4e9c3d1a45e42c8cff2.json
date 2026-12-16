@@ -1,0 +1,123 @@
+{
+  "id": "lab-1n1h1hj-1kccarp-1tr5g5u",
+  "order": 4,
+  "name": "Bưu điện",
+  "subtitle": "12 xe · 5 ô chờ",
+  "theme": "downtown",
+  "gridWidth": 6,
+  "gridHeight": 6,
+  "dockCapacity": 5,
+  "maxUndos": 3,
+  "vehicles": [
+    {
+      "id": "gen-11",
+      "type": "motorbike",
+      "color": "ruby",
+      "direction": "N",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "id": "gen-9",
+      "type": "taxi",
+      "color": "emerald",
+      "direction": "E",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "id": "gen-8",
+      "type": "taxi",
+      "color": "emerald",
+      "direction": "N",
+      "x": 5,
+      "y": 4,
+      "mystery": true
+    },
+    {
+      "id": "gen-10",
+      "type": "taxi",
+      "color": "ruby",
+      "direction": "W",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "id": "gen-7",
+      "type": "pickup_truck",
+      "color": "emerald",
+      "direction": "N",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "id": "gen-6",
+      "type": "delivery_bike",
+      "color": "amber",
+      "direction": "N",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": "gen-5",
+      "type": "pickup_truck",
+      "color": "amber",
+      "direction": "S",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "id": "gen-3",
+      "type": "delivery_bike",
+      "color": "cyan",
+      "direction": "S",
+      "x": 1,
+      "y": 5
+    },
+    {
+      "id": "gen-2",
+      "type": "motorbike",
+      "color": "cyan",
+      "direction": "N",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "gen-4",
+      "type": "motorbike",
+      "color": "amber",
+      "direction": "W",
+      "x": 0,
+      "y": 1
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "gen-cart",
+      "type": "banhmi_cart",
+      "x": 3,
+      "y": 3
+    }
+  ],
+  "garages": [
+    {
+      "id": "garage",
+      "x": 0,
+      "y": 0,
+      "direction": "S",
+      "queue": [
+        {
+          "id": "gen-1",
+          "type": "taxi",
+          "color": "cyan"
+        },
+        {
+          "id": "gen-12",
+          "type": "pickup_truck",
+          "color": "ruby"
+        }
+      ]
+    }
+  ],
+  "parPeakDock": 5
+}

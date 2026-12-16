@@ -1,10 +1,11 @@
 /**
  * SAIGON RUSH — Procedural Web Audio Synthesizer
- * Zero external MP3 dependencies, instant unlock on first user interaction,
+ * Local street calls and synthesized effects, unlocked on first user interaction,
  * crisp tactile casual puzzle SFX + gentle Saigon pentatonic chill background groove.
  */
 
-import { VehicleType } from '../core';
+import { StreetAudio } from './StreetAudio';
+import { VehicleType, LightingTheme } from '../core';
 
 export class AudioManager {
   private ctx: AudioContext | null = null;
@@ -12,9 +13,27 @@ export class AudioManager {
   private musicEnabled = true;
   private musicTimer: number | null = null;
   private musicStep = 0;
+  private streetEnabled = true;
+  private street = new StreetAudio();
+
+  public isStreetEnabled() { return this.streetEnabled; }
+
+  public setStreetEnabled(enabled: boolean) {
+    this.streetEnabled = enabled;
+    try {
+      localStorage.setItem('saigon_rush_street', enabled ? '1' : '0');
+    } catch { /* Preferences are optional. */ }
+    if (!enabled) this.street.stop();
+  }
+
+  public setStreetTheme(theme?: LightingTheme) {
+    if (theme && this.ctx && this.streetEnabled && !document.hidden) this.street.start(this.ctx, theme);
+    else this.street.stop();
+  }
 
   constructor() {
     try {
+      this.streetEnabled = localStorage.getItem('saigon_rush_street') !== '0';
       const savedSfx = localStorage.getItem('saigon_rush_sfx');
       const savedMusic = localStorage.getItem('saigon_rush_music');
       if (savedSfx !== null) this.sfxEnabled = savedSfx === '1';
@@ -305,6 +324,7 @@ export class AudioManager {
   }
 
   public dispose(): void {
+    this.street.stop();
     this.stopMusicLoop();
     if (this.ctx) {
       void this.ctx.close();

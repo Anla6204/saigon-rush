@@ -256,7 +256,11 @@ export class VehicleAssets {
         if (Array.isArray(node.material)) {
           node.material = node.material.map(adaptMat);
         } else if (node.material) {
-          node.material = adaptMat(node.material);
+          const original = node.material;
+          node.material = adaptMat(original);
+          if (!node.material.transparent) {
+            node.userData.batchPart = node.material === original ? 'shared' : 'tint';
+          }
         }
       }
     });
@@ -273,6 +277,7 @@ export class VehicleAssets {
       side: THREE.DoubleSide,
       depthWrite: false,
     });
+    arrowMat.forceSinglePass = true;
     const directionArrow = new THREE.Mesh(this.arrowGeom, arrowMat);
     const noseOffsetZ = length === 3 ? 1.48 : length === 2 ? 0.92 : 0.48;
     directionArrow.position.set(0, 0.045, noseOffsetZ + 0.055);
@@ -289,6 +294,7 @@ export class VehicleAssets {
     hitBox.position.set(0, hitH / 2, 0);
     hitBox.userData.vehicleId = vehicleId;
     hitBox.userData.isTapCollider = true;
+    hitBox.visible = false; // raycasting still works without drawing transparent boxes
     root.add(hitBox);
 
     // Optional Colorblind Accessibility Roof Symbol Sprite
@@ -361,6 +367,14 @@ export class VehicleAssets {
   }
 
   public dispose(): void {
+    for (const template of this.templates.values()) {
+      template.traverse((node) => {
+        if (!(node instanceof THREE.Mesh)) return;
+        node.geometry.dispose();
+        for (const mat of Array.isArray(node.material) ? node.material : [node.material]) mat.dispose();
+      });
+    }
+    this.templates.clear();
     this.arrowGeom.dispose();
     this.tarpStripeTex.dispose();
     for (const tex of this.liveryTextures.values()) tex.dispose();

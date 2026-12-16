@@ -1,5 +1,5 @@
 {
-  "id": "lab-g101rm-1xyx5nu-e2pdrr",
+  "id": "lab-o5jlo9-138q3ne-1fakgxw",
   "order": 1,
   "name": "Hẻm buổi sáng",
   "subtitle": "6 xe · 4 ô chờ",
@@ -13,49 +13,49 @@
       "id": "gen-6",
       "type": "motorbike",
       "color": "amber",
-      "direction": "W",
-      "x": 3,
-      "y": 1
+      "direction": "N",
+      "x": 1,
+      "y": 3
     },
     {
       "id": "gen-5",
       "type": "motorbike",
       "color": "amber",
-      "direction": "W",
-      "x": 2,
-      "y": 1
+      "direction": "N",
+      "x": 1,
+      "y": 2
     },
     {
       "id": "gen-4",
       "type": "motorbike",
       "color": "amber",
-      "direction": "S",
-      "x": 0,
+      "direction": "E",
+      "x": 3,
       "y": 3
     },
     {
       "id": "gen-3",
       "type": "taxi",
       "color": "cyan",
-      "direction": "E",
-      "x": 2,
-      "y": 0
+      "direction": "N",
+      "x": 3,
+      "y": 1
     },
     {
       "id": "gen-2",
       "type": "taxi",
       "color": "cyan",
-      "direction": "E",
-      "x": 2,
-      "y": 2
+      "direction": "N",
+      "x": 0,
+      "y": 3
     },
     {
       "id": "gen-1",
       "type": "taxi",
       "color": "cyan",
-      "direction": "W",
-      "x": 1,
-      "y": 0
+      "direction": "N",
+      "x": 2,
+      "y": 3
     }
   ],
   "obstacles": [],

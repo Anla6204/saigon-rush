@@ -254,6 +254,8 @@ export class DioramaBuilder {
       trafficLights,
       steamOrigins,
       dispose: () => {
+        tileInst.dispose();
+        crosswalkInst.dispose();
         streets.dispose();
         disposableGeoms.forEach((g) => g.dispose());
         disposableMats.forEach((m) => m.dispose());

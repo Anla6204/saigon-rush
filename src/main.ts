@@ -217,6 +217,7 @@ class SaigonRushApp {
       this.audio.playUiClick();
       this.stopAutoSolve();
       this.playtest.pause(true);
+      this.audio.setStreetTheme();
       this.settingsOpenedFromMenu = false;
       this.elPauseTitle.textContent = 'Tạm dừng';
       document.getElementById('btn-pause-restart')?.classList.remove('hidden');
@@ -252,6 +253,9 @@ class SaigonRushApp {
     const chkCb = document.getElementById('toggle-colorblind') as HTMLInputElement;
     const chkRm = document.getElementById('toggle-reduced-motion') as HTMLInputElement;
 
+    const chkStreet = document.getElementById('toggle-street') as HTMLInputElement;
+    chkStreet.checked = this.audio.isStreetEnabled();
+    chkStreet.addEventListener('change', () => this.audio.setStreetEnabled(chkStreet.checked));
     chkSfx.checked = this.audio.isSfxEnabled();
     chkMusic.checked = this.audio.isMusicEnabled();
 
@@ -265,6 +269,7 @@ class SaigonRushApp {
       this.elPauseModal.classList.add('hidden');
       if (!this.settingsOpenedFromMenu) {
         this.playtest.pause(false);
+        this.syncStreet();
         this.sceneCtrl.setInputLocked(false);
       }
     });
@@ -325,6 +330,7 @@ class SaigonRushApp {
     // Handle tab visibility changes gracefully
     document.addEventListener('visibilitychange', () => {
       this.playtest.hide(document.hidden);
+      this.syncStreet();
       if (document.hidden) {
         this.stopAutoSolve();
       }
@@ -346,6 +352,7 @@ class SaigonRushApp {
     this.elMenu.classList.toggle('hidden', screen !== 'menu');
     this.elLevels.classList.toggle('hidden', screen !== 'levels');
     this.elHud.classList.toggle('hidden', screen !== 'gameplay');
+    if (screen !== 'gameplay') this.audio.setStreetTheme();
     this.elSolverDrawer.classList.add('hidden');
     this.sceneCtrl.setInputLocked(screen !== 'gameplay');
   }
@@ -627,7 +634,14 @@ class SaigonRushApp {
     }
   }
 
+  private syncStreet(): void {
+    const playing = this.elPauseModal.classList.contains('hidden') && !this.elHud.classList.contains('hidden')
+      && (this.engine?.getState().status === 'playing' || !!this.lesson);
+    this.audio.setStreetTheme(playing ? this.engine?.getLevel().theme : undefined);
+  }
+
   private syncHud(level: LevelData, state: GameState): void {
+    this.syncStreet();
     this.elHudLevelNum.textContent = this.isCustomLabLevel ? 'CUSTOM' : `MÀN ${level.order}`;
     this.elHudLevelName.textContent = level.name;
     const queued = state.garages.reduce((a, g) => a + g.remainingQueue.length, 0);

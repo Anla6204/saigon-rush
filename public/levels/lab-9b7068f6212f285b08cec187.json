@@ -1,5 +1,5 @@
 {
-  "id": "lab-lgf97x-7ee69b-19ca7zd",
+  "id": "lab-7c3f1h-1cspskq-876f2o",
   "order": 2,
   "name": "Chợ Bến Thành",
   "subtitle": "6 xe · 4 ô chờ",
@@ -22,39 +22,39 @@
       "type": "motorbike",
       "color": "amber",
       "direction": "S",
-      "x": 1,
+      "x": 3,
       "y": 0
     },
     {
       "id": "gen-4",
       "type": "motorbike",
       "color": "amber",
-      "direction": "E",
-      "x": 3,
-      "y": 3
+      "direction": "W",
+      "x": 1,
+      "y": 1
     },
     {
       "id": "gen-3",
       "type": "taxi",
       "color": "cyan",
-      "direction": "E",
-      "x": 2,
-      "y": 1
+      "direction": "S",
+      "x": 1,
+      "y": 2
     },
     {
       "id": "gen-2",
       "type": "taxi",
       "color": "cyan",
       "direction": "S",
-      "x": 0,
-      "y": 1
+      "x": 2,
+      "y": 2
     },
     {
       "id": "gen-1",
       "type": "taxi",
       "color": "cyan",
-      "direction": "E",
-      "x": 2,
+      "direction": "S",
+      "x": 0,
       "y": 2
     }
   ],
