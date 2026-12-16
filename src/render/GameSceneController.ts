@@ -49,7 +49,34 @@ interface ManagedVehicle {
   activeTimelines: gsap.core.Timeline[];
 }
 
+interface DockArrival {
+  ready: boolean;
+  park: () => void;
+}
+
+const parkedScale = (length: number) => length === 3 ? 0.40 : length === 2 ? 0.56 : 0.80;
+
 export class GameSceneController {
+  // Drives run concurrently. Only the head may rearrange or enter the parking row.
+  private arrivals: DockArrival[] = [];
+  private dockComplete?: () => void;
+
+  public afterDock(callback: () => void) {
+    if (this.arrivals.length) this.dockComplete = callback;
+    else callback();
+  }
+
+  private finishArrival() {
+    this.arrivals.shift();
+    const next = this.arrivals[0];
+    if (next?.ready) next.park();
+    if (!next) {
+      const done = this.dockComplete;
+      this.dockComplete = undefined;
+      done?.();
+    }
+  }
+
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
@@ -353,7 +380,7 @@ export class GameSceneController {
       this.showColorblindBadges
     );
     rig.directionArrow.visible = false;
-    const dockScale = d.length === 3 ? 0.40 : d.length === 2 ? 0.56 : 0.80;
+    const dockScale = parkedScale(d.length);
     rig.root.scale.setScalar(dockScale);
     const slotPos = this.currentDiorama.dockLayout.positions[slotIdx]!;
     rig.root.position.set(slotPos.x, 0.055, slotPos.z);
@@ -383,16 +410,23 @@ export class GameSceneController {
         case 'VEHICLE_BLOCKED':
           this.animateBlockedVehicle(ev.vehicleId, ev.blockerId, ev.blockerKind);
           break;
-        case 'VEHICLE_EXITED':
-          this.animateVehicleExitToDock(ev.vehicle, ev.dockIndex);
+        case 'VEHICLE_EXITED': {
+          // The first snapshot includes the trio. The final one has already closed its gap.
+          const inserted = events.find(e => e.type === 'DOCK_UPDATED');
+          const match = events.find(e => e.type === 'MATCH_CLEARED');
+          this.animateVehicleExitToDock(ev.vehicle, ev.dockIndex, inserted?.dock ?? nextState.dock, () => {
+            const finish = () => {
+              this.updateDockWarningState(nextState.dock.length, nextState.dockCapacity);
+              this.finishArrival();
+            };
+            if (match) {
+              this.animateMatchClear(match.color, match.vehicles, match.comboCount, () => {
+                this.rearrangeDockVisuals(nextState.dock, finish);
+              });
+            } else finish();
+          });
           break;
-        case 'DOCK_UPDATED':
-          this.rearrangeDockVisuals(ev.dock);
-          this.updateDockWarningState(ev.dock.length, nextState.dockCapacity);
-          break;
-        case 'MATCH_CLEARED':
-          this.animateMatchClear(ev.color, ev.vehicles, ev.comboCount);
-          break;
+        }
         case 'MYSTERY_REVEALED':
           ev.vehicleIds.forEach((id) => this.animateMysteryReveal(id));
           break;
@@ -434,7 +468,9 @@ export class GameSceneController {
    *   3. Every frame: wheel rolling (`Δdist / wheelRadius`), front wheel steering (`SteerPivot_*`),
    *      corner chassis roll, smooth scale adaptation into 1 dock slot, and braking suspension settle!
    */
-  private animateVehicleExitToDock(vehicle: RuntimeVehicle, dockIndex: number): void {
+  private animateVehicleExitToDock(
+    vehicle: RuntimeVehicle, dockIndex: number, inserted: DockedVehicle[], parked: () => void
+  ): void {
     const mv = this.vehicles.get(vehicle.id);
     if (!mv || !this.currentDiorama || !this.currentLevel) return;
 
@@ -491,7 +527,7 @@ export class GameSceneController {
     const curve = new THREE.CatmullRomCurve3(cleanPts, false, 'catmullrom', 0.35);
     const totalLen = Math.max(1.0, curve.getLength());
     const driveDuration = this.reducedMotion ? 0.25 : THREE.MathUtils.clamp(0.42 + totalLen * 0.048, 0.48, 0.88);
-    const dockScale = vehicle.length === 3 ? 0.40 : vehicle.length === 2 ? 0.56 : 0.80;
+    const dockScale = parkedScale(vehicle.length);
 
     this.audio.playVehicleLaunch(vehicle.type);
     this.vfx.spawnLaunchPuff(startPos, fwd.clone().negate());
@@ -500,96 +536,107 @@ export class GameSceneController {
     let prevYaw = mv.rig.root.rotation.y;
     const progress = { t: 0 };
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        mv.isDriving = false;
-        mv.rig.steerPivots.forEach((sp) => (sp.rotation.y = 0));
-        // Final parking alignment facing forward cleanly in dock slot + braking suspension dip!
-        gsap.to(mv.rig.root.rotation, { y: 0, duration: 0.16, ease: 'power2.out' });
-        gsap.to(mv.rig.chassis.rotation, { x: 0, z: 0, duration: 0.22, ease: 'elastic.out(1, 0.55)' });
-        if (!this.reducedMotion) {
-          gsap.fromTo(
-            mv.rig.chassis.position,
-            { y: -0.025 },
-            { y: 0, duration: 0.26, ease: 'elastic.out(1.1, 0.45)' }
-          );
-        }
-        this.audio.playDockSettle();
+    const road = gsap.timeline();
+    const parking = gsap.timeline({ paused: true, onComplete: () => {
+      mv.isDriving = false;
+      mv.rig.steerPivots.forEach(sp => sp.rotation.y = 0);
+      mv.rig.root.rotation.y = 0;
+      gsap.to(mv.rig.chassis.rotation, { x: 0, z: 0, duration: 0.16, ease: 'power2.out' });
+      if (!this.reducedMotion) {
+        gsap.fromTo(mv.rig.chassis.position, { y: -0.025 },
+          { y: 0, duration: 0.26, ease: 'elastic.out(1.1, 0.45)' });
+      }
+      this.audio.playDockSettle();
+      parked();
+    } });
+    const arrival: DockArrival = {
+      ready: false,
+      park: () => {
+        this.rearrangeDockVisuals(inserted);
+        parking.play();
       },
-    });
+    };
+    this.arrivals.push(arrival);
 
     // Beat 1: Anticipation compression squash (`55ms`)
     if (!this.reducedMotion) {
-      tl.to(mv.rig.chassis.scale, { y: 0.89, x: 1.05, z: 1.04, duration: 0.055, ease: 'power2.in' });
-      tl.to(mv.rig.chassis.scale, { y: 1.0, x: 1.0, z: 1.0, duration: 0.08, ease: 'power2.out' });
+      road.to(mv.rig.chassis.scale, { y: 0.89, x: 1.05, z: 1.04, duration: 0.055, ease: 'power2.in' });
+      road.to(mv.rig.chassis.scale, { y: 1.0, x: 1.0, z: 1.0, duration: 0.08, ease: 'power2.out' });
     }
 
     // Beat 2: Road-following drive with wheel rotation, front steering, and corner chassis roll!
-    tl.to(progress, {
-      t: 1,
-      duration: driveDuration,
-      ease: 'power2.inOut',
-      onUpdate: () => {
-        const pt = curve.getPointAt(progress.t);
-        const tangent = curve.getTangentAt(progress.t);
-        const stepDist = pt.distanceTo(prevPos);
-        mv.rig.root.position.copy(pt);
+    const updateDrive = () => {
+      const pt = curve.getPointAt(progress.t);
+      const tangent = curve.getTangentAt(progress.t);
+      const stepDist = pt.distanceTo(prevPos);
+      mv.rig.root.position.copy(pt);
 
-        // Smooth heading alignment (+Z forward)
-        const targetYaw = Math.atan2(tangent.x, tangent.z);
-        let dYaw = targetYaw - prevYaw;
-        while (dYaw > Math.PI) dYaw -= Math.PI * 2;
-        while (dYaw < -Math.PI) dYaw += Math.PI * 2;
-        mv.rig.root.rotation.y = targetYaw;
+      // Smooth heading alignment (+Z forward)
+      const targetYaw = Math.atan2(tangent.x, tangent.z);
+      let dYaw = targetYaw - prevYaw;
+      while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+      while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+      mv.rig.root.rotation.y = targetYaw;
 
-        // Physically accurate wheel rolling without slip: angle += deltaDist / wheelRadius
-        const wheelDelta = stepDist / mv.rig.wheelRadius;
-        for (const w of mv.rig.wheels) {
-          w.rotation.x += wheelDelta;
-        }
+      // Physically accurate wheel rolling without slip: angle += deltaDist / wheelRadius
+      const wheelDelta = stepDist / mv.rig.wheelRadius;
+      for (const w of mv.rig.wheels) {
+        w.rotation.x += wheelDelta;
+      }
 
-        // Front wheel steering & subtle outward chassis roll proportional to corner curvature
-        const steerAngle = THREE.MathUtils.clamp(dYaw * 6.5, -0.45, 0.45);
-        for (const sp of mv.rig.steerPivots) {
-          sp.rotation.y = steerAngle;
-        }
-        if (!this.reducedMotion) {
-          mv.rig.chassis.rotation.z = THREE.MathUtils.clamp(-dYaw * 2.2, -0.14, 0.14);
-          // Slight acceleration squat early, braking nose-dive late
-          mv.rig.chassis.rotation.x = progress.t < 0.25 ? -0.05 : progress.t > 0.82 ? 0.07 : 0;
-        }
+      // Front wheel steering & subtle outward chassis roll proportional to corner curvature
+      const steerAngle = THREE.MathUtils.clamp(dYaw * 6.5, -0.45, 0.45);
+      for (const sp of mv.rig.steerPivots) {
+        sp.rotation.y = steerAngle;
+      }
+      if (!this.reducedMotion) {
+        mv.rig.chassis.rotation.z = THREE.MathUtils.clamp(-dYaw * 2.2, -0.14, 0.14);
+        // Slight acceleration squat early, braking nose-dive late
+        mv.rig.chassis.rotation.x = progress.t < 0.25 ? -0.05 : progress.t > 0.82 ? 0.07 : 0;
+      }
 
-        // Smoothly scale into compact dock slot size during final approach (last 28%)
-        if (progress.t > 0.72) {
-          const st = (progress.t - 0.72) / 0.28;
-          const sc = THREE.MathUtils.lerp(1.0, dockScale, st);
-          mv.rig.root.scale.setScalar(sc);
-        }
+      // Smoothly scale into compact dock slot size during final approach (last 28%)
+      if (progress.t > 0.72) {
+        const st = (progress.t - 0.72) / 0.28;
+        const sc = THREE.MathUtils.lerp(1.0, dockScale, st);
+        mv.rig.root.scale.setScalar(sc);
+      }
 
-        prevPos.copy(pt);
-        prevYaw = targetYaw;
+      prevPos.copy(pt);
+      prevYaw = targetYaw;
+    };
+
+    // Stop on the approach, never inside a slot still occupied by a clearing trio.
+    const approach = 1 - targetSlot.distanceTo(cleanPts[cleanPts.length - 2]!) / totalLen;
+    const entryTime = this.reducedMotion ? 0.09 : 0.21;
+    road.to(progress, {
+      t: Math.max(0, approach), duration: driveDuration - entryTime, ease: 'power1.inOut',
+      onUpdate: updateDrive,
+      onComplete: () => {
+        arrival.ready = true;
+        if (this.arrivals[0] === arrival) arrival.park();
       },
     });
-
-    mv.activeTimelines.push(tl);
+    parking.to(progress, { t: 1, duration: entryTime, ease: 'power1.inOut', onUpdate: updateDrive });
+    mv.activeTimelines.push(road, parking);
   }
 
-  /** Smoothly slides already-docked vehicles into their updated Auto-Grouped slot indices. */
-  private rearrangeDockVisuals(dock: DockedVehicle[]): void {
+  private rearrangeDockVisuals(dock: DockedVehicle[], done?: () => void): void {
     if (!this.currentDiorama) return;
     const positions = this.currentDiorama.dockLayout.positions;
+    let moving = 0;
     dock.forEach((item, slotIdx) => {
       const mv = this.vehicles.get(item.id);
-      if (!mv || mv.isDriving) return;
       const target = positions[slotIdx];
-      if (!target) return;
-      gsap.to(mv.rig.root.position, {
-        x: target.x,
-        z: target.z,
-        duration: 0.26,
-        ease: 'power2.out',
+      if (!mv || mv.isDriving || !target || Math.abs(mv.rig.root.position.x - target.x) < 0.001) return;
+      moving++;
+      const slide = gsap.timeline({ onComplete: () => { if (--moving === 0) done?.(); } });
+      slide.to(mv.rig.root.position, {
+        x: target.x, z: target.z, duration: this.reducedMotion ? 0.05 : 0.15, ease: 'power2.out',
       });
+      mv.activeTimelines.push(slide);
     });
+    if (!moving) done?.();
   }
 
   /**
@@ -637,35 +684,26 @@ export class GameSceneController {
   /**
    * Rule A1.5 — Rhythmic Match-3 Departure Wave + Sparkle Burst + Pentatonic Combo Chime!
    */
-  private animateMatchClear(color: ColorGroup, cleared: DockedVehicle[], comboCount: number): void {
-    const colorHex = COLOR_PALETTE[color].hex;
-    const delayBase = this.reducedMotion ? 0.22 : 0.52;
-
-    gsap.delayedCall(delayBase, () => {
-      this.audio.playMatchClear(comboCount);
-      this.cameraRig.triggerComboImpulse(0.06 + Math.min(comboCount, 4) * 0.015);
-    });
-
-    cleared.forEach((item, i) => {
-      const mv = this.vehicles.get(item.id);
-      if (!mv) return;
-      const stagger = delayBase + i * 0.06;
-      const tl = gsap.timeline({
-        delay: stagger,
-        onStart: () => {
-          const p = new THREE.Vector3();
-          mv.rig.root.getWorldPosition(p);
-          this.vfx.spawnMatchBurst(p, colorHex);
-        },
-        onComplete: () => {
-          this.removeVehicleInstance(item.id);
-        },
-      });
-      tl.to(mv.rig.root.position, { y: 0.42, duration: 0.14, ease: 'power2.out' })
-        .to(mv.rig.root.scale, { x: 1.15, y: 1.15, z: 1.15, duration: 0.12, ease: 'power2.out' }, '<')
-        .to(mv.rig.root.position, { z: mv.rig.root.position.z + 1.8, y: 0.12, duration: 0.24, ease: 'power2.in' })
-        .to(mv.rig.root.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.20, ease: 'power2.in' }, '<0.04');
-      mv.activeTimelines.push(tl);
+  private animateMatchClear(color: ColorGroup, cleared: DockedVehicle[], comboCount: number, done: () => void): void {
+    const trio = cleared.flatMap(item => this.vehicles.get(item.id) ?? []);
+    if (!trio.length) return done();
+    this.audio.playMatchClear(comboCount);
+    if (!this.reducedMotion) this.cameraRig.triggerComboImpulse(0.06 + Math.min(comboCount, 4) * 0.015);
+    const wave = gsap.timeline({ onComplete: () => {
+      for (const mv of trio) this.removeVehicleInstance(mv.id);
+      done();
+    } });
+    trio.forEach((mv, i) => {
+      mv.activeTimelines.push(wave);
+      const root = mv.rig.root;
+      const at = this.reducedMotion ? 0 : 0.06 + i * 0.04;
+      if (!this.reducedMotion) {
+        wave.call(() => this.vfx.spawnMatchBurst(root.getWorldPosition(new THREE.Vector3()), COLOR_PALETTE[color].hex), [], at);
+        wave.to(root.position, { y: 0.36, duration: 0.11, ease: 'power2.out' }, at)
+          .to(root.position, { z: '+=1.1', y: 0.12, duration: 0.18, ease: 'power2.in' }, at + 0.11);
+      }
+      wave.to(root.scale, { x: 0, y: 0, z: 0, duration: this.reducedMotion ? 0.1 : 0.18, ease: 'power1.in' },
+        this.reducedMotion ? 0 : at + 0.11);
     });
   }
 
@@ -704,6 +742,8 @@ export class GameSceneController {
     if (!this.currentLevel || !this.currentDiorama) return;
     this.audio.playUndo();
 
+    this.arrivals = [];
+    this.dockComplete = undefined;
     // Kill any in-flight match/exit animations so Undo is 100% deterministic
     for (const mv of this.vehicles.values()) {
       this.killVehicleTimelines(mv);
@@ -736,6 +776,8 @@ export class GameSceneController {
       } else {
         existing.isDriving = false;
         existing.isInDock = true;
+        existing.rig.root.scale.setScalar(parkedScale(d.length));
+        existing.rig.root.rotation.y = 0;
         gsap.to(existing.rig.root.position, { x: slotPos.x, y: 0.055, z: slotPos.z, duration: 0.25, ease: 'power2.out' });
       }
     }
@@ -869,6 +911,7 @@ export class GameSceneController {
   }
 
   private killVehicleTimelines(mv: ManagedVehicle): void {
+    gsap.killTweensOf([mv.rig.root.position, mv.rig.root.scale, mv.rig.root.rotation]);
     mv.activeTimelines.forEach((tl) => tl.kill());
     mv.activeTimelines = [];
   }
@@ -898,6 +941,8 @@ export class GameSceneController {
   }
 
   private clearLevelObjects(): void {
+    this.arrivals = [];
+    this.dockComplete = undefined;
     clearGarages(this.garageLayer);
     this.clearHintBeacon();
     for (const id of Array.from(this.vehicles.keys())) {

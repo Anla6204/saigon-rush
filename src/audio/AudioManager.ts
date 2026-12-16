@@ -1,97 +1,146 @@
-/**
- * SAIGON RUSH — Procedural Web Audio Synthesizer
- * Local street calls and synthesized effects, unlocked on first user interaction,
- * crisp tactile casual puzzle SFX + gentle Saigon pentatonic chill background groove.
- */
-
 import { StreetAudio } from './StreetAudio';
-import { VehicleType, LightingTheme } from '../core';
+import type { VehicleType, LightingTheme } from '../core';
+
+const defaults = { music: 55, sfx: 85, street: 65 };
+type Channel = keyof typeof defaults;
+// FFmpeg EBU R128 measurements. Match the quieter recording without boosting peaks.
+const playlist = [
+  { file: 'Sunlit_Street_Stall.mp3', trim: 10 ** (-2 / 20) },
+  { file: 'Bustling Market Street.mp3', trim: 1 },
+];
+const levels = { music: 0.38, sfx: 1.45, street: 2.3 };
 
 export class AudioManager {
   private ctx: AudioContext | null = null;
-  private sfxEnabled = true;
-  private musicEnabled = true;
-  private musicTimer: number | null = null;
-  private musicStep = 0;
-  private streetEnabled = true;
+  private enabled = { music: true, sfx: true, street: true };
+  private volume = { ...defaults };
+  private buses!: Record<Channel, GainNode>;
   private street = new StreetAudio();
-
-  public isStreetEnabled() { return this.streetEnabled; }
-
-  public setStreetEnabled(enabled: boolean) {
-    this.streetEnabled = enabled;
-    try {
-      localStorage.setItem('saigon_rush_street', enabled ? '1' : '0');
-    } catch { /* Preferences are optional. */ }
-    if (!enabled) this.street.stop();
-  }
-
-  public setStreetTheme(theme?: LightingTheme) {
-    if (theme && this.ctx && this.streetEnabled && !document.hidden) this.street.start(this.ctx, theme);
-    else this.street.stop();
-  }
+  private theme?: LightingTheme;
+  private player?: HTMLAudioElement;
+  private track = 0;
+  private failures = 0;
+  private duckGain!: GainNode;
+  private duckUntil = 0;
 
   constructor() {
     try {
-      this.streetEnabled = localStorage.getItem('saigon_rush_street') !== '0';
-      const savedSfx = localStorage.getItem('saigon_rush_sfx');
-      const savedMusic = localStorage.getItem('saigon_rush_music');
-      if (savedSfx !== null) this.sfxEnabled = savedSfx === '1';
-      if (savedMusic !== null) this.musicEnabled = savedMusic === '1';
-    } catch {
-      // Ignore storage access errors in private contexts
-    }
+      for (const channel of Object.keys(defaults) as Channel[]) {
+        const key = 'saigon_rush_' + channel;
+        this.enabled[channel] = localStorage.getItem(key) !== '0';
+        const saved = localStorage.getItem(key + '_volume');
+        if (saved && /^\d{1,3}$/.test(saved) && Number(saved) <= 100) this.volume[channel] = Number(saved);
+      }
+    } catch { /* Storage can be unavailable in private mode. */ }
   }
 
-  public isSfxEnabled(): boolean {
-    return this.sfxEnabled;
+  public settings(channel: Channel) {
+    return { enabled: this.enabled[channel], volume: this.volume[channel] };
   }
 
-  public isMusicEnabled(): boolean {
-    return this.musicEnabled;
-  }
-
-  public setSfxEnabled(enabled: boolean): void {
-    this.sfxEnabled = enabled;
+  public configure(channel: Channel, enabled: boolean, volume: number) {
+    this.volume[channel] = Math.min(100, Math.max(0, Math.round(volume)));
+    this.enabled[channel] = enabled;
     try {
-      localStorage.setItem('saigon_rush_sfx', enabled ? '1' : '0');
-    } catch {
-      // ignore
+      const key = 'saigon_rush_' + channel;
+      localStorage.setItem(key, enabled ? '1' : '0');
+      localStorage.setItem(key + '_volume', String(this.volume[channel]));
+    } catch { /* The current session still uses the new mix. */ }
+    if (!this.ctx) return;
+    this.buses[channel].gain.setTargetAtTime(this.level(channel), this.ctx.currentTime, 0.018);
+    if (channel === 'music') this.syncMusic();
+    if (channel === 'street') this.setStreetTheme(this.theme);
+  }
+
+  private level(channel: Channel) {
+    if (!this.enabled[channel]) return 0;
+    const trim = channel === 'music' ? playlist[this.track]!.trim : 1;
+    return levels[channel] * (this.volume[channel] / 100) ** 2 * trim;
+  }
+
+  public setStreetTheme(theme?: LightingTheme) {
+    this.theme = theme;
+    if (theme && this.ctx && this.level('street') && !document.hidden) {
+      this.street.start(this.ctx, theme, this.buses.street, duration => this.duck(duration));
+    } else this.street.stop();
+  }
+
+  // Keep long music files streaming. Reuse the same element across song and screen changes.
+  private syncMusic() {
+    if (!this.ctx) return;
+    if (!this.level('music') || document.hidden) {
+      this.player?.pause();
+      return;
+    }
+    if (!this.player) {
+      const player = this.player = new Audio();
+      this.ctx.createMediaElementSource(player).connect(this.buses.music);
+      player.onplaying = () => { this.failures = 0; };
+      player.onended = () => this.advance();
+      player.onerror = () => {
+        if (++this.failures < playlist.length) this.advance();
+      };
+    }
+    const player = this.player;
+    if (!player.src) player.src = import.meta.env.BASE_URL + 'audio/' + playlist[this.track]!.file;
+    if (player.paused && !player.error) {
+      // A browser may require another gesture after backgrounding.
+      void player.play().catch(() => {});
     }
   }
 
-  public setMusicEnabled(enabled: boolean): void {
-    this.musicEnabled = enabled;
-    try {
-      localStorage.setItem('saigon_rush_music', enabled ? '1' : '0');
-    } catch {
-      // ignore
-    }
-    if (enabled) {
-      this.startMusicLoop();
-    } else {
-      this.stopMusicLoop();
-    }
+  private advance() {
+    if (!this.player || !this.ctx) return;
+    this.track = (this.track + 1) % playlist.length;
+    this.buses.music.gain.setValueAtTime(this.level('music'), this.ctx.currentTime);
+    this.player.src = import.meta.env.BASE_URL + 'audio/' + playlist[this.track]!.file;
+    this.syncMusic();
   }
 
-  /** Must be called from a pointer/key gesture to unlock AudioContext cleanly. */
+  private duck(seconds: number) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.duckUntil = Math.max(this.duckUntil, now + seconds);
+    const gain = this.duckGain.gain;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(0.6, now, 0.045);
+    gain.setTargetAtTime(1, this.duckUntil, 0.22);
+  }
+
+  public visibilityChanged() {
+    if (!this.ctx) return;
+    if (document.hidden) {
+      this.player?.pause();
+      void this.ctx.suspend();
+    } else this.unlock();
+  }
+
   public unlock(): void {
+    if (document.hidden) return;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        this.ctx = new AudioCtx();
+      if (!AudioCtx) return;
+      const ctx = this.ctx = new AudioCtx();
+      const master = ctx.createDynamicsCompressor();
+      master.threshold.value = -6;
+      master.knee.value = 4;
+      master.ratio.value = 12;
+      master.connect(ctx.destination);
+      this.duckGain = ctx.createGain();
+      this.duckGain.connect(master);
+      this.buses = { music: ctx.createGain(), sfx: ctx.createGain(), street: ctx.createGain() };
+      for (const channel of Object.keys(defaults) as Channel[]) {
+        const bus = this.buses[channel];
+        bus.gain.value = this.level(channel);
+        bus.connect(channel === 'music' ? this.duckGain : master);
       }
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      void this.ctx.resume();
-    }
-    if (this.musicEnabled) {
-      this.startMusicLoop();
-    }
+    if (this.ctx.state !== 'running') void this.ctx.resume();
+    this.syncMusic();
   }
 
   private getContext(): AudioContext | null {
-    if (!this.sfxEnabled) return null;
+    if (!this.level('sfx')) return null;
     if (!this.ctx) this.unlock();
     if (!this.ctx || this.ctx.state !== 'running') return null;
     return this.ctx;
@@ -108,7 +157,7 @@ export class AudioManager {
     osc.frequency.exponentialRampToValueAtTime(880, now + 0.055);
     gain.gain.setValueAtTime(0.09, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain).connect(this.buses.sfx);
     osc.start(now);
     osc.stop(now + 0.07);
   }
@@ -135,7 +184,7 @@ export class AudioManager {
     gain.gain.linearRampToValueAtTime(0.075, now + 0.03);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
 
-    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.connect(filter).connect(gain).connect(this.buses.sfx);
     osc.start(now);
     osc.stop(now + 0.26);
   }
@@ -171,7 +220,7 @@ export class AudioManager {
 
       osc1.connect(filter);
       osc2.connect(filter);
-      filter.connect(gain).connect(ctx.destination);
+      filter.connect(gain).connect(this.buses.sfx);
       osc1.start(now + offset);
       osc2.start(now + offset);
       osc1.stop(now + offset + dur + 0.02);
@@ -190,7 +239,7 @@ export class AudioManager {
     osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
     gain.gain.setValueAtTime(0.075, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain).connect(this.buses.sfx);
     osc.start(now);
     osc.stop(now + 0.09);
   }
@@ -214,7 +263,7 @@ export class AudioManager {
       gain.gain.setValueAtTime(0.001, t);
       gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(this.buses.sfx);
       osc.start(t);
       osc.stop(t + 0.30);
     });
@@ -223,6 +272,7 @@ export class AudioManager {
   public playDockWarning(): void {
     const ctx = this.getContext();
     if (!ctx) return;
+    this.duck(0.3);
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -231,7 +281,7 @@ export class AudioManager {
     osc.frequency.setValueAtTime(370, now + 0.08);
     gain.gain.setValueAtTime(0.055, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain).connect(this.buses.sfx);
     osc.start(now);
     osc.stop(now + 0.17);
   }
@@ -247,7 +297,7 @@ export class AudioManager {
     osc.frequency.exponentialRampToValueAtTime(310, now + 0.14);
     gain.gain.setValueAtTime(0.08, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain).connect(this.buses.sfx);
     osc.start(now);
     osc.stop(now + 0.17);
   }
@@ -255,6 +305,7 @@ export class AudioManager {
   public playVictory(): void {
     const ctx = this.getContext();
     if (!ctx) return;
+    this.duck(0.85);
     const now = ctx.currentTime;
     const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.5];
     fanfare.forEach((f, idx) => {
@@ -266,7 +317,7 @@ export class AudioManager {
       gain.gain.setValueAtTime(0.001, t);
       gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(this.buses.sfx);
       osc.start(t);
       osc.stop(t + 0.48);
     });
@@ -275,6 +326,7 @@ export class AudioManager {
   public playDefeat(): void {
     const ctx = this.getContext();
     if (!ctx) return;
+    this.duck(0.85);
     const now = ctx.currentTime;
     const notes = [392.0, 349.23, 311.13, 261.63];
     notes.forEach((f, idx) => {
@@ -288,44 +340,21 @@ export class AudioManager {
       osc.frequency.setValueAtTime(f, t);
       gain.gain.setValueAtTime(0.06, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-      osc.connect(filter).connect(gain).connect(ctx.destination);
+      osc.connect(filter).connect(gain).connect(this.buses.sfx);
       osc.start(t);
       osc.stop(t + 0.27);
     });
   }
 
-  private startMusicLoop(): void {
-    if (this.musicTimer !== null) return;
-    // Gentle warm Saigon lo-fi pentatonic pluck every 420ms (never loud or distracting)
-    const melody = [261.63, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63, 293.66, 392.0, 440.0, 329.63];
-    this.musicTimer = window.setInterval(() => {
-      if (!this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
-      const freq = melody[this.musicStep % melody.length]!;
-      this.musicStep++;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.018, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
-      osc.connect(gain).connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.38);
-    }, 420);
-  }
-
-  private stopMusicLoop(): void {
-    if (this.musicTimer !== null) {
-      window.clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
-  }
-
   public dispose(): void {
     this.street.stop();
-    this.stopMusicLoop();
+    if (this.player) {
+      this.player.onended = this.player.onerror = this.player.onplaying = null;
+      this.player.pause();
+      this.player.removeAttribute('src');
+      this.player.load();
+      this.player = undefined;
+    }
     if (this.ctx) {
       void this.ctx.close();
       this.ctx = null;

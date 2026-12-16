@@ -1,0 +1,281 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#74cdc6"/><stop offset=".62" stop-color="#ffe8aa"/><stop offset="1" stop-color="#ffac69"/></linearGradient>
+ <pattern id="tiles" width="14" height="8" patternUnits="userSpaceOnUse"><path stroke="#9b422e" stroke-width="3" d="M0 0H14M4 0v8"/></pattern>
+ <pattern id="glass" width="11" height="16" patternUnits="userSpaceOnUse"><path fill="#549e99" d="M0 0h7v12H0z"/></pattern>
+ <g id="arch"><path fill="#fbe5ac" d="M0 0h110v143H0z"/><path fill="#ba643b" d="M9 143V68a46 46 0 0 1 92 0v75"/><path fill="#24565a" d="M16 143V75a39 39 0 0 1 78 0v68"/><path fill="#153846" d="M26 143V94h68v49"/><path stroke="#eeb362" stroke-width="5" d="M11 85h88M55 85V34M55 85 25 50M55 85l30-35"/></g>
+ <g id="tree"><path stroke="#20464a" stroke-width="14" d="M0 0v-120m0 65 38-47M0-70l-33-37"/><g fill="#17645c"><circle cy="-140" r="64"/><circle cx="46" cy="-106" r="39"/><circle cx="-42" cy="-117" r="38"/></g><path fill="#338778" d="M-76-115Q-92-150-58-159Q-38-230 27-199Q69-180 55-146Q29-174 3-140Q-50-164-76-115"/></g>
+<!-- The wheel hubs share the road plane. Only the suspended body moves vertically. -->
+<g id="sr-wheel">
+  <circle r="31" fill="#112d39"/><circle r="25" fill="#fff1c6"/><circle r="21" fill="#638080"/>
+  <g class="sr-spin">
+    <path stroke="#183c46" stroke-width="6" d="M0-18V18M-16-9 16 9M-16 9 16-9"/>
+    <path d="M-21-17A27 27 0 0 1-10-25" stroke="#fff" stroke-width="2" fill="none"/>
+  </g>
+  <circle r="10" fill="#b7c9b9"/><circle r="5" fill="#244a53"/>
+</g>
+<g id="sr-bike">
+  <use href="#sr-wheel"/><use href="#sr-wheel" x="148"/>
+  <g class="sr-bounce">
+    <path fill="#183847" d="M-11-23H56L65-11H106L124-92L136-96L155 2L143 4L128-49L113-1H47L7 9H-15Z"/>
+    <path fill="#aec4ba" d="M131-63L151 0Q149 6 144 3L124-57Z"/>
+    <path fill="#983733" d="M-42-19Q-42-56-20-60H51L63-18H97Q118-35 111-98H137Q138-53 121-13L108-3H49L37-16Z"/>
+    <path fill="var(--paint,#ea4931)" d="M-42-22Q-40-53-16-59H47Q59-53 64-21L100-19Q121-32 116-95H134Q134-47 116-13L58-10Q37-26-42-22Z"/>
+    <path d="M-37-23Q-38-50-5-51H23Q39-51 43-27Q43-21 35-21Z" fill="var(--light,#ff7950)"/>
+    <path d="M-30-30Q-26-44-8-44H19" fill="none" stroke="#ffe9ae" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-19-7L39-11L33 2L-17 6Q-25 3-19-7" fill="#789494"/><path d="M-17-4L21-7" stroke="#e7e8c5" stroke-width="3"/>
+    <path fill="#ffbc45" d="M-42-46H-33L-37-35H-46Z"/>
+    <path fill="#123441" d="M-28-55Q-39-68-16-69L47-66Q57-64 52-55Z"/>
+    <path d="M-24-60H48" stroke="#7d5045" stroke-width="3"/>
+    <path fill="var(--paint,#ea4931)" d="M107-18Q123-48 156-38Q175-33 182-13Q152-30 112-12Z"/>
+    <path d="M121-27Q144-45 169-26" fill="none" stroke="#ffdb98" stroke-width="3"/>
+    <path d="M112-101L120-120H128" fill="none" stroke="#1e4249" stroke-width="3"/>
+    <ellipse cx="128" cy="-121" rx="8" ry="6" fill="#e5ebcc" stroke="#26464d" stroke-width="2"/>
+    <path d="M99-101H136" stroke="#1b3d46" stroke-width="6" stroke-linecap="round"/>
+    <path d="M112-106L138-112V-91L114-94Z" fill="var(--paint,#ea4931)"/>
+    <ellipse cx="138" cy="-102" rx="5" ry="11" fill="#fff4c4" stroke="#bc6e45" stroke-width="2"/>
+    <path d="M125-82Q125-46 110-25" stroke="#ffdaa2" stroke-width="3" fill="none"/>
+    <g id="sr-rider">
+      <!-- Far arm, trouser leg, shoe and tunic -->
+      <path d="M49-137L80-110L108-107L106-100L74-101L44-119Z" fill="#ce672c"/>
+      <path d="M72-31L81-30L82-21L95-17Q99-12 91-12H69Z" fill="#bd643c"/>
+      <path d="M69-22Q78-15 84-21L98-16Q101-10 91-10H67Z" fill="#193e48"/>
+      <path fill="var(--pants,#fff3cf)" d="M10-87Q41-91 88-74Q97-71 94-61L84-23L64-24L70-57L24-65Q4-67 10-87"/>
+      <path fill="#b6c8b7" d="M27-72L81-63L67-25L62-24L69-56L18-65Z"/>
+      <path d="M36-157L54-156L51-145L58-137L35-133Z" fill="#c76b42"/>
+      <path fill="var(--shirt,#ffbd29)" d="M34-151Q17-144 16-121L13-100Q6-88-5-76Q19-69 77-66L80-76L53-88Q47-100 58-115Q65-127 51-143Z"/>
+      <path fill="#d76c29" d="M31-128Q26-103 21-89L45-83L64-74L42-92L45-109Z"/>
+      <path style="display:var(--flow,inline)" fill="var(--shirt,#ffbd29)" d="M14-100Q-7-88-40-99Q-61-99-75-86Q-51-90-37-80Q-14-69 16-81Z"/>
+      <path d="M35-132Q40-140 48-133L69-107L99-105L98-96L63-95Q59-95 56-99L33-120Z" fill="var(--sleeve,#ffe082)"/>
+      <path d="M97-105L104-106Q110-106 112-100L108-97L98-97Z" fill="#f8a16a"/>
+      <!-- Face in profile, ear, fringe, helmet and chin strap -->
+      <path d="M35-182Q23-170 31-151L43-148L59-168Z" fill="#192e3b"/>
+      <path fill="#ffb177" d="M38-179L63-182L65-169L69-163L65-161L64-155Q63-149 56-150L44-155L37-163Z"/>
+      <path fill="#233846" d="M39-181L63-181L63-176Q57-177 54-174L49-177L44-164L40-161Z"/>
+      <path stroke="#243747" stroke-width="2.2" d="M43-171Q45-153 60-149" fill="none"/>
+      <circle cx="42" cy="-164" r="4.5" fill="#f69b68"/><circle cx="42" cy="-160" r="1.7" fill="#fff1bd"/>
+      <path d="M55-171Q59-173 62-171" stroke="#6e392e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="60" cy="-167" rx="1.65" ry="2.25" fill="#163644"/><ellipse cx="55" cy="-162" rx="3.8" ry="2.1" fill="#ee7958"/>
+      <path d="M59-157Q62-156 64-158" stroke="#ad463b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path style="display:var(--flow,inline)" class="sr-hair" fill="#223747" d="M32-164Q20-180 5-162Q-4-150-24-156Q-11-143 5-147Q19-150 24-160Z"/>
+      <path fill="var(--helmet,#fff2cf)" stroke="#243d47" stroke-width="2" d="M22-164Q14-191 37-198Q62-203 67-179L46-175L36-159Q25-158 22-164"/>
+      <path fill="var(--paint,#ea4931)" d="M21-174L39-177L43-198H49L46-174L22-168Z"/>
+      <path fill="#193b46" d="M42-178L66-182L74-177L44-174Z"/>
+      <circle cx="33" cy="-169" r="5" fill="#364958"/><circle cx="33" cy="-169" r="2" fill="#b3c9bc"/>
+      <g style="display:var(--flow,inline)" class="sr-scarf"><path fill="#db392b" d="M35-147Q10-141-8-146T-55-140Q-40-142-25-132Q1-122 35-144Z"/><path fill="#ff6541" d="M34-145Q13-134-6-137Q-28-142-41-128Q-24-134-9-126Q11-120 34-142Z"/></g>
+      <path style="display:var(--flow,inline)" fill="#ec442d" d="M32-152L54-145L52-139L29-144Z"/>
+    </g>
+  </g>
+</g>
+<!-- A continuous street, with landmarks 1100 units apart. -->
+<pattern id="sr-awning" width="44" height="44" patternUnits="userSpaceOnUse">
+  <path fill="#fff0bf" d="M0 0h44v44H0z"/><path fill="#dc5035" d="M0 0h22v44H0z"/>
+</pattern>
+<g id="sr-balcony">
+  <path fill="#204955" d="M0 0h115v105H0z"/>
+  <path stroke="#83b5a2" stroke-width="5" d="M57 0v96M0 24h115"/>
+  <path fill="#358577" d="M-24 0h24v100h-24zM115 0h24v100h-24z"/>
+  <path stroke="#204955" stroke-width="5" d="M-25 65h165M-16 65v40M-4 65v40M120 65v40M132 65v40"/>
+  <path fill="#248066" d="M67 83q-40-43-4-30 2-45 19 2 42-33 3 28"/>
+  <path fill="#cf5831" d="M54 78h46l-6 24H60Z"/>
+  <path stroke="#fff0bd" stroke-width="12" d="M-34 105h184"/>
+</g>
+<g id="sr-shop">
+  <path fill="currentColor" d="M-110 0h220v410h-220z"/>
+  <path stroke="#fff1c9" stroke-width="12" d="M-115 0h230"/>
+  <use href="#sr-balcony" x="-58" y="32"/>
+  <path fill="#173e47" d="M-91 220H91v190H-91Z"/>
+  <path fill="#346466" d="M-80 254H-7v136H-80ZM7 254h73v136H7Z"/>
+  <path fill="#133f43" d="M-110 160h220v52h-220z"/>
+  <path fill="url(#sr-awning)" d="M-110 212h220v42h-220z"/>
+  <path fill="#122f38" opacity=".3" d="M-91 254H91v25H-91Z"/>
+</g>
+<g id="sr-post-window">
+  <path fill="#ffefbc" d="M-61 0H61v-149a61 61 0 0 0-122 0Z"/>
+  <path fill="#154946" d="M-50 0H50v-149a50 50 0 0 0-100 0Z"/>
+  <path stroke="#79ad94" stroke-width="6" d="M0 0v-198M-50-144H50M-40-176 0-144 40-176M-47-106H47"/>
+  <path stroke="#fff0c1" stroke-width="9" d="M-63-145H63"/>
+</g>
+<g id="sr-post">
+  <path fill="#31746a" d="M-466 375l54-76h824l54 76Z"/>
+  <path fill="#f3b54e" d="M-462 370h924v310h-924z"/>
+  <path stroke="#fff1c2" stroke-width="18" d="M-474 374h948M-470 426h940"/>
+  <path stroke="#b36b36" stroke-width="7" d="M-462 389h924"/>
+  <use href="#sr-post-window" x="-380" y="680"/><use href="#sr-post-window" x="-239" y="680"/>
+  <use href="#sr-post-window" x="239" y="680"/><use href="#sr-post-window" x="380" y="680"/>
+  <path fill="#ffc351" stroke="#fff1c2" stroke-width="14" d="M-165 680V347Q0 104 165 347V680"/>
+  <path fill="#15514e" stroke="#fff1c2" stroke-width="12" d="M-120 680V542a120 120 0 1 1 240 0V680"/>
+  <path stroke="#73a78e" stroke-width="7" d="M0 542v-115M-82 464 0 542 82 464M-110 501 0 542 110 501M-119 542h238M-69 542v138M69 542v138M0 542v138"/>
+  <path fill="#163e43" d="M-62 680V561H62v119Z"/>
+  <path stroke="#ffedbc" stroke-width="13" d="M-176 544h352M-176 396h352"/>
+  <circle cy="301" r="46" fill="#fff4cc" stroke="#19554e" stroke-width="8"/>
+  <circle cy="301" r="37" fill="none" stroke="#bf7134" stroke-width="5" stroke-dasharray="3 16.37"/>
+  <path fill="none" stroke="#164749" stroke-width="5" d="M-23 287 0 301 15 273"/>
+  <text y="379" font-size="28" fill="#184945">BƯU ĐIỆN SÀI GÒN</text>
+  <path fill="#c53523" d="M218 677V574q28-19 56 0v103z"/><path stroke="#ffdc85" stroke-width="6" d="M224 590h44"/>
+</g>
+<g id="sr-coffee-row">
+  <path fill="currentColor" d="M-435 0h870v152h-870z"/>
+  <use href="#sr-balcony" x="-388" y="18"/><use href="#sr-balcony" x="-168" y="18"/>
+  <use href="#sr-balcony" x="52" y="18"/><use href="#sr-balcony" x="272" y="18"/>
+  <path stroke="#fff2cf" stroke-width="10" d="M-446 0h892M-446 148h892"/>
+  <path stroke="#f6cc8a" stroke-width="15" d="M-220 4v144M0 4v144M220 4v144"/>
+</g>
+<g id="sr-coffee">
+  <use href="#sr-shop" x="-330" y="270" color="#ef9e61"/><use href="#sr-shop" x="-110" y="270" color="#eab84c"/>
+  <use href="#sr-shop" x="110" y="270" color="#7aaea2"/><use href="#sr-shop" x="330" y="270" color="#e58257"/>
+  <use href="#sr-coffee-row" y="136" color="#db845c"/><use href="#sr-coffee-row" y="284" color="#edb572"/>
+  <path fill="#235d53" d="M-213 218h205v52h-205z"/><text x="-110" y="253">GÁC NHỎ</text>
+  <path fill="#b43e2b" d="M224 357h210v51H224z"/><text x="330" y="392">MÂY</text>
+  <text x="-330" y="466">BÁNH NGỌT</text><text x="-110" y="466">CÀ PHÊ</text><text x="110" y="466">MỘC</text><text x="330" y="466">TRÀ SỮA</text>
+  <circle cy="329" r="52" fill="#ffde88" stroke="#a64229" stroke-width="6"/>
+  <text y="346" font-size="50" fill="#983922">42</text>
+</g>
+<g id="sr-lamp">
+  <path stroke="#feac31" stroke-width="6" d="M0 20v31"/>
+  <ellipse cy="4" rx="32" ry="27" fill="currentColor"/>
+  <ellipse cy="4" rx="16" ry="27" fill="none" stroke="#ffcd55" stroke-width="3"/>
+  <path stroke="#9f3220" stroke-width="7" d="M-13-22h26M-13 30h26"/>
+</g>
+<g id="sr-festival">
+  <use href="#sr-shop" x="-330" y="270" color="#b74737"/><use href="#sr-shop" x="-110" y="270" color="#be5036"/>
+  <use href="#sr-shop" x="110" y="270" color="#b74737"/><use href="#sr-shop" x="330" y="270" color="#c95432"/>
+  <path fill="#193f49" d="M-482 277Q-392 264-362 208H362Q392 264 482 277Z"/>
+  <path stroke="#f6b840" stroke-width="9" fill="none" d="M-482 271Q-392 258-362 202H362Q392 258 482 271"/>
+  <text x="-330" y="465">ĐÈN SAO</text><text x="-110" y="465">LỒNG ĐÈN</text><text x="110" y="465" font-size="21">BÁNH TRUNG THU</text><text x="330" y="465">TIỆM TRÀ</text>
+  <path stroke="#543b32" stroke-width="8" d="M-540 680V137M540 680V137"/>
+  <path stroke="#243940" stroke-width="5" fill="none" d="M-540 148Q0 448 540 148"/>
+  <use href="#sr-lamp" x="-486" y="200" color="#e32a16"/>
+  <use href="#sr-lamp" x="-405" y="237" color="#ff8e12"/>
+  <use href="#sr-lamp" x="-324" y="267" color="#e32a16"/>
+  <use href="#sr-lamp" x="-243" y="291" color="#ff8e12"/>
+  <use href="#sr-lamp" x="-162" y="308" color="#e32a16"/>
+  <use href="#sr-lamp" x="-81" y="318" color="#ff8e12"/>
+  <use href="#sr-lamp" x="0" y="321" color="#e32a16"/>
+  <use href="#sr-lamp" x="81" y="318" color="#ff8e12"/>
+  <use href="#sr-lamp" x="162" y="308" color="#e32a16"/>
+  <use href="#sr-lamp" x="243" y="291" color="#ff8e12"/>
+  <use href="#sr-lamp" x="324" y="267" color="#e32a16"/>
+  <use href="#sr-lamp" x="405" y="237" color="#ff8e12"/>
+  <use href="#sr-lamp" x="486" y="200" color="#e32a16"/>
+  <path stroke="#603631" stroke-width="4" d="M-440 537h880"/>
+  <g transform="translate(0 555) scale(.75)">
+    <use href="#sr-lamp" x="-539" color="#e32a16"/>
+    <use href="#sr-lamp" x="-441" color="#ff8e12"/>
+    <use href="#sr-lamp" x="-343" color="#e32a16"/>
+    <use href="#sr-lamp" x="-245" color="#ff8e12"/>
+    <use href="#sr-lamp" x="-147" color="#e32a16"/>
+    <use href="#sr-lamp" x="-49" color="#ff8e12"/>
+    <use href="#sr-lamp" x="49" color="#e32a16"/>
+    <use href="#sr-lamp" x="147" color="#ff8e12"/>
+    <use href="#sr-lamp" x="245" color="#e32a16"/>
+    <use href="#sr-lamp" x="343" color="#ff8e12"/>
+    <use href="#sr-lamp" x="441" color="#e32a16"/>
+    <use href="#sr-lamp" x="539" color="#ff8e12"/>
+  </g>
+</g>
+<g id="sr-alley">
+  <path fill="#7daba1" d="M-140 680V396h280v284Z"/>
+  <use href="#sr-balcony" x="-58" y="424"/>
+  <path fill="#19495a" d="M-45 680V572h90v108Z"/>
+  <use href="#sr-shop" x="-367" y="270" color="#db8c59"/>
+  <use href="#sr-shop" x="-147" y="270" color="#f5c567"/>
+  <use href="#sr-shop" x="255" y="270" color="#73b1aa"/>
+  <use href="#sr-shop" x="475" y="270" color="#e79361"/>
+  <path fill="#f5c567" d="M-257 269V144h220v125Z"/><use href="#sr-balcony" x="-202" y="151"/>
+  <path fill="#e79361" d="M365 270V134h220v136Z"/><use href="#sr-balcony" x="418" y="154"/>
+  <path stroke="#563e37" stroke-width="6" d="M-265 141h237M354 132h231"/>
+  <path stroke="#283e40" stroke-width="4" fill="none" d="M-250 196Q-52 388 435 198M-250 190Q0 338 429 200"/>
+  <text x="-367" y="465">HỦ TIẾU</text><text x="-147" y="465">BÁNH MÌ</text><text x="255" y="465">CÀ PHÊ VỢT</text><text x="475" y="465">PHỞ</text>
+  <rect x="-47" y="323" width="202" height="59" rx="5" stroke="#fff9de" stroke-width="4" fill="#174990"/>
+  <text x="54" y="363" fill="white">HẺM 206</text>
+</g>
+<g id="sr-skyline">
+<path fill="#6baea0" d="M0 540h1441v140H0z"/>
+<path fill="#6baea0" d="M0 620V478h80v-88h58v59h119V320h78v164h126V365h62v97h70v-95h90v99h112V330h69v136h230V345h79v74h77v-96h153v72h87v225Z"/>
+<g fill="#388680"><path d="M643 541Q620 404 634 263L694 225Q722 349 682 541Z"/><ellipse cx="688" cy="298" rx="66" ry="9"/><path d="M1210 495V245h21v-74h21v-58h12V45h6v116h19v62h17v74h21v207Z"/></g>
+<path fill="url(#glass)" d="M645 457V273l44-31v215ZM1237 421V188h36v233Z"/>
+</g>
+<g id="sr-route">
+<path fill="#c95331" d="M365 534 506 412h856l127 122Z"/><path fill="url(#tiles)" d="M365 534 506 412h856l127 122Z"/>
+<path stroke="#72392c" stroke-width="14" d="M370 530H1440"/>
+<g transform="translate(440 536)"><use xlink:href="#arch"/><use x="110" xlink:href="#arch"/><use x="220" xlink:href="#arch"/><use x="330" xlink:href="#arch"/><use x="660" xlink:href="#arch"/><use x="770" xlink:href="#arch"/><use x="880" xlink:href="#arch"/></g>
+<path fill="#f1af60" stroke="#974833" stroke-width="5" d="M865 680V351h240v329Z"/>
+<path fill="#ffe7aa" d="M888 675V321h194v354Z"/>
+<path fill="#21515a" d="M915 675v-89a70 70 0 1 1 140 0v89Z"/>
+<path fill="#143643" d="M929 675v-83q14-61 75-47 41 12 51 53v77Z"/>
+<path fill="#bb482c" d="M837 334 908 260h154l71 74Z"/><path fill="url(#tiles)" d="M837 334 908 260h154l71 74Z"/>
+<path stroke="#82392c" stroke-width="10" d="M834 334h302M890 260h190M865 466h240M866 509h237"/>
+<circle cx="985" cy="398" r="53" fill="#fff3ca" stroke="#21444b" stroke-width="7"/><circle cx="985" cy="398" r="44" fill="none" stroke="#21444b" stroke-width="6" stroke-dasharray="3 20.04"/><path stroke="#21444b" stroke-width="6" fill="none" d="m959 382 26 16 19-29"/><path class="sr-second" d="M985 405v-45" stroke="#db4023" stroke-width="2"/><circle cx="985" cy="398" r="4" fill="#db4023"/>
+<text x="985" y="497" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle" font-size="23" fill="#ad3425">CHỢ BẾN THÀNH</text>
+<path stroke="#52352c" stroke-width="5" d="M985 260v-94"/><g class="sr-flag"><path fill="#df3727" d="M985 166q31-12 75 0v49q-41-14-75 0Z"/><path fill="#ffdb37" d="m1021 171 4 12h13l-11 8 4 12-10-8-11 8 4-12-10-8h13Z"/></g>
+
+<g text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="26" font-weight="800" fill="#ffefbd">
+  <use href="#sr-post" x="2085"/>
+  <use href="#sr-coffee" x="3185"/>
+  <use href="#sr-festival" x="4285"/>
+  <use href="#sr-alley" x="5385"/>
+</g>
+</g>
+<g id="sr-verge">
+  <use transform="translate(539 689) scale(1.4)" href="#tree"/>
+  <use x="808" y="680" href="#tree"/><use x="1191" y="687" href="#tree"/>
+  <use transform="translate(1528 690) scale(1.65)" href="#tree"/>
+  <use transform="translate(1795 685) scale(.78)" href="#tree"/>
+  <use transform="translate(2570 689) scale(1.42)" href="#tree"/>
+  <use x="2730" y="684" href="#tree"/>
+  <use transform="translate(3440 684) scale(.74)" href="#tree"/>
+  <use transform="translate(3730 689) scale(1.6)" href="#tree"/>
+  <use x="4790" y="688" href="#tree"/>
+  <use transform="translate(4990 686) scale(.82)" href="#tree"/>
+  <use transform="translate(5780 685) scale(1.13)" href="#tree"/>
+</g>
+<path id="sr-cloud-bank" fill="#fff3cf" d="M535 242q35-31 82-23 48-87 128-27 56-15 94 28l77 22ZM1086 205q52-19 84-14 37-65 111-23 33-8 73 17l86 20ZM75 164l80-20q41-55 97-9 52-14 83 11l86 18Z"/>
+<g id="sr-bird" fill="#214b4c">
+  <path class="sr-wing-l" d="M0 3Q-8-10-29-10Q-9-18 2-2Z"/>
+  <path class="sr-wing-r" d="M0 3Q7-12 28-12Q10-19-2-2Z"/>
+  <ellipse rx="2.4" ry="3.6"/>
+</g>
+<g id="sr-flock">
+  <g transform="translate(295 164) scale(.8)"><use href="#sr-bird"/></g>
+  <g transform="translate(363 139) scale(.6)" style="--beat:-.32s"><use href="#sr-bird"/></g>
+  <g transform="translate(815 151)"><use href="#sr-bird"/></g>
+  <g transform="translate(880 179) scale(.72)" style="--beat:-.18s"><use href="#sr-bird"/></g>
+  <g transform="translate(1210 136) scale(.78)" style="--beat:-.45s"><use href="#sr-bird"/></g>
+</g>
+</defs>
+<path fill="url(#sky)" d="M-1500 0h4440v900H-1500z"/>
+<circle cx="1010" cy="391" r="292" fill="#ffe397"/>
+<g class="sr-clouds">
+  <use href="#sr-cloud-bank" x="-1440"/><use href="#sr-cloud-bank"/>
+  <use href="#sr-cloud-bank" x="1440"/><use href="#sr-cloud-bank" x="2880"/>
+</g>
+<g class="sr-birds">
+  <use href="#sr-flock" x="-1440"/><use href="#sr-flock"/>
+  <use href="#sr-flock" x="1440"/><use href="#sr-flock" x="2880"/>
+</g>
+<g class="sr-distance">
+  <use href="#sr-skyline" x="-1440"/><use href="#sr-skyline"/>
+  <use href="#sr-skyline" x="1440"/><use href="#sr-skyline" x="2880"/>
+</g>
+<!-- Neighbouring copies cover both edges even when the viewport exceeds the viewBox. -->
+<g class="sr-pan">
+  <use href="#sr-route" x="-5500"/><use href="#sr-route"/><use href="#sr-route" x="5500"/>
+
+  <use href="#sr-verge" x="-5500"/><use href="#sr-verge"/><use href="#sr-verge" x="5500"/>
+</g>
+<path fill="#194554" d="M-1500 679h4440v221H-1500z"/><path fill="#34636a" d="M-1500 706h4440v139H-1500z"/><path class="sr-lane" stroke="#ffcc70" stroke-width="10" stroke-dasharray="133 89" d="M-1500 762h4440"/>
+
+<g class="sr-traffic" style="--flow:none;--paint:#16958b;--light:#59d4bb;--shirt:#fff3d1;--sleeve:#e8d8b2;--helmet:#ef6442;--pants:#284752">
+  <g transform="translate(1330 713) scale(-.51 .51)">
+    <rect x="-55" y="-130" width="60" height="51" rx="6" fill="#d87b32"/>
+    <path fill="#ffbd58" d="M-57-131H7v13H-57Z"/>
+    <path stroke="#724538" stroke-width="5" d="M-45-131v52M-6-131v52"/>
+  </g>
+  <use href="#sr-bike" transform="translate(1330 713) scale(-.51 .51)"/>
+</g>
+<g class="sr-hero">
+  <ellipse cx="986" cy="832" rx="167" ry="11" fill="#123844"/>
+  <use href="#sr-bike" transform="translate(895 794) scale(1.22)"/>
+</g>
+</svg>

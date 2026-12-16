@@ -9,6 +9,7 @@
   <body>
     <canvas id="game-canvas" aria-label="Saigon Rush 3D Gameplay Canvas"></canvas>
 
+    <div id="menu-street" aria-hidden="true"></div>
     <!-- LOADING OVERLAY -->
     <div id="screen-loading" class="overlay-screen solid">
       <div class="loading-card">
@@ -111,18 +112,24 @@
       <div class="modal-card compact-card">
         <h2 id="pause-title">Tạm Dừng</h2>
         <div class="settings-list">
-          <label class="toggle-row">
-            <span>Hiệu ứng âm thanh (SFX)</span>
-            <input type="checkbox" id="toggle-sfx" checked />
-          </label>
-          <label class="toggle-row">
-            <span>Tiếng phố và tiếng rao</span>
-            <input type="checkbox" id="toggle-street" checked />
-          </label>
-          <label class="toggle-row">
-            <span>Nhạc nền Sài Gòn</span>
-            <input type="checkbox" id="toggle-music" checked />
-          </label>
+          <div class="volume-row">
+            <input type="checkbox" id="toggle-music" aria-label="Bật nhạc nền" checked />
+            <label for="volume-music">Nhạc nền</label>
+            <output for="volume-music" id="value-music"></output>
+            <input type="range" id="volume-music" min="0" max="100" />
+          </div>
+          <div class="volume-row">
+            <input type="checkbox" id="toggle-sfx" aria-label="Bật hiệu ứng game" checked />
+            <label for="volume-sfx">Hiệu ứng game</label>
+            <output for="volume-sfx" id="value-sfx"></output>
+            <input type="range" id="volume-sfx" min="0" max="100" />
+          </div>
+          <div class="volume-row">
+            <input type="checkbox" id="toggle-street" aria-label="Bật tiếng phố và tiếng rao" checked />
+            <label for="volume-street">Tiếng phố và tiếng rao</label>
+            <output for="volume-street" id="value-street"></output>
+            <input type="range" id="volume-street" min="0" max="100" />
+          </div>
           <label class="toggle-row">
             <span>Biểu tượng phân biệt màu</span>
             <input type="checkbox" id="toggle-colorblind" />

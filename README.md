@@ -13,7 +13,7 @@ Tôi lấy cảm hứng từ *Car Match – Traffic Puzzle*. Mỗi lượt, tôi
 - **Chơi trên web.** Chạm xe có lối ra thẳng. Ghép ba xe cùng màu để dọn bãi. Dọn hết xe để thắng. Nếu sau khi ghép bãi vẫn đầy hoặc đường bị kẹt hoàn toàn, người chơi thua. Có gợi ý, hoàn tác và chơi lại.
 - **Hướng dẫn tự động** trước lần đầu ghép ba xe, ghép cùng màu khác loại, mở bạt và dùng [gara](LAB_GARAGE.md).
 - **Thiết kế màn.** Admin xếp xe trực tiếp trên đường, chọn 1–5 xe cho gara, đặt vị trí và hướng ra. Lab có thể tạo tới 50 màn mỗi lần, kiểm tra lời giải và vẽ biểu đồ độ khó.
-- **Hình ảnh và âm thanh.** Năm mẫu xe dựng bằng [Blender](tools/blender), nhà phố và biển hiệu dựng bằng Three.js. Web Audio tạo tiếng xe máy, tiếng phố, nhạc và hiệu ứng. Mỗi khu phố có [tiếng rao hoặc trống múa lân](public/audio/CREDITS.md) trích từ bản ghi do người làm game cung cấp. Có thể tắt riêng **Tiếng phố và tiếng rao** trong Cài đặt.
+- **Hình ảnh và âm thanh.** Năm mẫu xe dựng bằng [Blender](tools/blender), nhà phố và biển hiệu dựng bằng Three.js. Web Audio tạo hiệu ứng xe và phối [tiếng phố, tiếng rao và hai bản nhạc](public/audio/CREDITS.md). Sau lần bấm đầu tiên, Sunlit Street Stall phát trước, tiếp theo là Bustling Market Street rồi lặp lại. Vào **Cài đặt** ở menu hoặc **Tạm dừng** trong màn để chỉnh và tắt riêng từng nhóm âm thanh. Trình duyệt lưu các mức này trên thiết bị.
 - **Hiệu năng.** Gộp các bộ phận xe dùng chung hình học bằng Three.js InstancedMesh. [Cảnh thử 15 xe](tools/qa_performance.mjs) trên Intel UHD giảm từ 389 xuống 111 lệnh vẽ mỗi khung hình.
 - **Giới hạn.** Chưa có số đo trên điện thoại cấu hình thấp hoặc đủ lượt chơi thật để hiệu chỉnh độ khó.
 

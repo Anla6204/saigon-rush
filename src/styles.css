@@ -528,6 +528,26 @@ html, body {
   text-align: left;
 }
 
+#modal-pause .settings-list { gap: 6px; margin: 12px 0 16px; }
+.volume-row {
+  display: grid;
+  grid-template-columns: 1fr auto 20px;
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px 12px 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.volume-row input { accent-color: #09766b; cursor: pointer; margin: 0; }
+.volume-row input[type=checkbox] { grid-column: 3; grid-row: 1; width: 20px; height: 20px; }
+.volume-row input[type=range] { grid-column: 1 / -1; width: 100%; height: 32px; }
+.volume-row output { color: #09685e; font-variant-numeric: tabular-nums; }
+#modal-pause :is(.volume-row,.toggle-row) { background: #f4edd9; border-radius: 12px; }
+@media (max-height: 690px) {
+  #modal-pause .modal-card { padding: 12px; }
+  #modal-pause .game-btn { padding: 9px; }
+  #modal-pause .modal-actions-col { gap: 7px; }
+}
 .toggle-row {
   display: flex;
   align-items: center;
@@ -600,7 +620,7 @@ body { font-weight: 500 }
 .game-btn.secondary,.action-pill,.icon-btn { background:#fff8e6; color:#143943; box-shadow:0 4px #b9976b }
 .act-icon { display:flex }
 #screen-menu,.overlay-screen.solid {
-  background:linear-gradient(90deg,#ffebb4 0%,#ffebb4eb 22%,transparent 52%),url('/saigon.svg') 66% center/cover;
+  background:linear-gradient(90deg,#ffebb4 0%,#ffebb4eb 22%,transparent 52%);
   backdrop-filter:none;
   justify-content:flex-start;
   padding-left:9vw;
@@ -621,7 +641,7 @@ body { font-weight: 500 }
 .hud-controls { gap:8px }
 .modal-card { max-height:90dvh; overflow:auto }
 @media (max-aspect-ratio:1/1) {
- #screen-menu,.overlay-screen.solid { background:url('/saigon.svg') 72% 39%/auto 72% no-repeat,linear-gradient(#74cdc6 50%,#194554 50%); padding:0; justify-content:center }
+ #screen-menu,.overlay-screen.solid { background:transparent; padding:0; justify-content:center }
  .menu-card,.loading-card { width:min(88vw,390px); height:100%; display:flex; flex-direction:column; justify-content:space-between; padding:calc(3vh + var(--safe-top)) 0 calc(2.2vh + var(--safe-bottom)) }
  .game-logo { font-size:min(12vw,6.4vh); margin:0 }
  .menu-card .game-btn { padding:1.25vh 5px; font-size:14px }
@@ -708,4 +728,73 @@ body:has(#toggle-reduced-motion:checked) #lesson-target::after { animation: none
 }
 @media (max-height: 540px) {
   #lesson-prompt { font-size: 13px; padding: 8px 12px; }
+}
+
+
+/* Anchor the market clock above the scooter and reserve the street below for touch controls. */
+#menu-street {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#74cdc6 50%,#194554 50%);
+}
+body:has(#screen-menu.hidden):has(#screen-loading.hidden) #menu-street { display: none; }
+#menu-street > svg {
+  position: absolute;
+  height: clamp(100vh,63vw,111vh);
+  width: auto;
+  left: 69%;
+  bottom: 0;
+  transform: translateX(-68.4%);
+  overflow: visible;
+}
+@media (max-aspect-ratio:1/1) {
+  #menu-street > svg {
+    left: 50%;
+    height: min(73vh, 94vh - 175px, 190vw);
+    bottom: max(20vh, 152px);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(:has(#toggle-reduced-motion:checked)) #menu-street {
+    --street-play: running;
+  }
+  /* One full street per loop, with a slower skyline and faster road markings. */
+  .sr-distance { animation: sr-skyline 36s linear infinite; }
+  .sr-pan { animation: sr-street 32s linear infinite; }
+  .sr-hero { animation: sr-cruise 9s ease-in-out infinite; }
+  .sr-traffic { animation: sr-pass 10s linear infinite; }
+  .sr-spin { animation: sr-roll 1s linear infinite; }
+  .sr-bounce { animation: sr-bump 1.3s ease-in-out infinite; }
+  .sr-scarf { transform-origin: 34px -145px; animation: sr-flutter .9s ease-in-out infinite alternate; }
+  .sr-hair { transform-origin: 30px -164px; animation: sr-flutter 1.3s ease-in-out infinite alternate-reverse; }
+  .sr-lane { animation: sr-lines .94s linear infinite; }
+  .sr-flag { transform-origin: 985px 166px; animation: sr-wind 1.6s ease-in-out infinite alternate; }
+  .sr-second { transform-origin: 985px 398px; animation: sr-roll 60s steps(60) infinite; }
+  .sr-clouds { animation: sr-skyline 46s linear infinite; }
+  .sr-birds { animation: sr-skyline 13s linear infinite, sr-glide 3.6s ease-in-out infinite alternate; }
+  .sr-wing-l, .sr-wing-r {
+    transform-origin: 0 0;
+    animation: sr-flap 1.55s ease-in-out var(--beat,0s) infinite;
+  }
+  .sr-wing-r { --stroke-angle: -1; }
+  #menu-street * { animation-play-state: var(--street-play,paused); }
+}
+@keyframes sr-skyline { to { transform: translateX(-1440px) } }
+@keyframes sr-street { to { transform: translateX(-5500px) } }
+@keyframes sr-cruise { 0%,100% { transform: translateX(-22px) } 50% { transform:translateX(30px) } }
+@keyframes sr-pass { from {transform:translateX(720px)} to {transform:translateX(-2250px)} }
+@keyframes sr-roll { to {transform: rotate(360deg)} }
+@keyframes sr-bump { 0%,100% { transform:translateY(0) } 40% { transform:translateY(-1.8px) } 67% {transform:translateY(.6px)} }
+@keyframes sr-flutter { from { transform:rotate(-4deg) } to { transform:rotate(6deg) } }
+@keyframes sr-lines { to {stroke-dashoffset:222} }
+@keyframes sr-wind { to {transform:skewY(6deg) scaleX(.87)} }
+@keyframes sr-glide { to { translate: 0 -19px } }
+/* Two beats then a glide. Each wing pivots at the body. */
+@keyframes sr-flap {
+  0%, 36%, 72%, 100% { transform: rotate(0deg) }
+  10%, 46% { transform: rotate(calc(16deg * var(--stroke-angle,1))) }
+  23%, 59% { transform: rotate(calc(-39deg * var(--stroke-angle,1))) }
 }

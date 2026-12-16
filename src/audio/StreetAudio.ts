@@ -1,6 +1,8 @@
 import type { LightingTheme } from '../core';
 
 const streetClips = { morning: 'scrap', market: 'market', cafe: 'corn', downtown: 'eggs', sunset: 'drums' };
+// Per-recording trims for similar perceived call levels. Keep festival drums further back.
+const callVolume = { morning: 0.17, market: 0.22, cafe: 0.12, downtown: 0.16, sunset: 0.085 };
 const sampleRate = 24000;
 
 // One reusable motor pass. Single-cylinder four-stroke exhaust pulses excite
@@ -44,13 +46,13 @@ export class StreetAudio {
     this.theme = undefined;
   }
 
-  start(ctx: AudioContext, theme: LightingTheme) {
+  start(ctx: AudioContext, theme: LightingTheme, output: GainNode, onCall: (duration: number) => void) {
     if (this.theme === theme) return;
     this.stop();
     this.theme = theme;
     const { road, motor } = (this.buffers ??= streetBuffers(ctx));
     const bus = ctx.createGain();
-    bus.connect(ctx.destination);
+    bus.connect(output);
     bus.gain.setValueAtTime(0, ctx.currentTime);
     bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.36);
     const sources = new Set<AudioScheduledSourceNode>();
@@ -132,8 +134,8 @@ export class StreetAudio {
         try {
           const voice = await buffer;
           if (!live) return;
-          const drums = key === 'drums';
-          const volume = drums ? 0.074 : 0.15;
+          const volume = callVolume[theme];
+          onCall(voice.duration);
           const { gain, pan } = play(voice, volume, -0.28);
           const now = ctx.currentTime;
           const end = now + voice.duration;

@@ -79,6 +79,64 @@ try {
   await p.waitForFunction(() => window.peak() === 0);
   assert.deepEqual(errors, []);
   console.log('PASS engine, MP3 decode, pause, street toggle, resume and menu', clips);
+  const mix = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  mix.on('pageerror', e => errors.push(e.message));
+  await mix.addInitScript(() => {
+    const create = AudioContext.prototype.createMediaElementSource;
+    AudioContext.prototype.createMediaElementSource = function (player) {
+      window.song = player;
+      window.ctx = this;
+      const source = create.call(this, player);
+      const connect = source.connect.bind(source);
+      source.connect = target => {
+        window.musicBus = target;
+        return connect(target);
+      };
+      return source;
+    };
+  });
+  await mix.goto(process.env.GAME_URL ?? 'http://localhost:5186');
+  const song = name => mix.waitForFunction(file =>
+    window.song && decodeURI(song.currentSrc).endsWith(file) && !song.paused && song.currentTime > 0.05,
+    name, { timeout: 15000 });
+  await mix.click('#btn-menu-settings');
+  await song('Sunlit_Street_Stall.mp3');
+  await mix.screenshot({ path: output + '/audio-menu.png' });
+  for (const next of ['Bustling Market Street.mp3', 'Sunlit_Street_Stall.mp3']) {
+    await mix.evaluate(() => { song.currentTime = song.duration - 0.25; });
+    await song(next);
+  }
+  await mix.fill('#volume-music', '37');
+  await mix.fill('#volume-sfx', '48');
+  await mix.fill('#volume-street', '78');
+  await mix.waitForFunction(() => Math.abs(musicBus.gain.value - 0.0413) < 0.001);
+  await mix.uncheck('#toggle-music');
+  assert.ok(await mix.evaluate(() => song.paused));
+  await mix.check('#toggle-music');
+  await song('Sunlit_Street_Stall.mp3');
+  await mix.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await mix.waitForFunction(() => song.paused && ctx.state === 'suspended');
+  await mix.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await song('Sunlit_Street_Stall.mp3');
+  await mix.reload();
+  await mix.click('#btn-play');
+  await song('Sunlit_Street_Stall.mp3');
+  await mix.click('#btn-pause');
+  for (const [channel, value] of Object.entries({ music: '37', sfx: '48', street: '78' })) {
+    assert.equal(await mix.inputValue('#volume-' + channel), value);
+  }
+  await mix.fill('#volume-music', '0');
+  assert.ok(await mix.evaluate(() => song.paused));
+  await mix.fill('#volume-music', '70');
+  await song('Sunlit_Street_Stall.mp3');
+  assert.deepEqual(errors, []);
+  console.log('PASS playlist, mix, mute, visibility events and persistence across menu and pause');
 } finally {
   await browser.close();
 }

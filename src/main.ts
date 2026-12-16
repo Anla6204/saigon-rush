@@ -2,7 +2,7 @@
 /**
  * SAIGON RUSH — Main Application Orchestrator
  * Connects pure-TS `GameEngine`, dynamic `LevelLoader`, Blender/Three.js `GameSceneController`,
- * Web Worker `SolverClient`, Procedural `AudioManager`, Casual Mobile UI, and `[P2] PuzzleLabModal`.
+ * Web Worker `SolverClient`, `AudioManager`, Casual Mobile UI, and `[P2] PuzzleLabModal`.
  */
 
 import '@fontsource/be-vietnam-pro/500.css';
@@ -10,7 +10,10 @@ import '@fontsource/be-vietnam-pro/700.css';
 import '@fontsource/be-vietnam-pro/800.css';
 import '@fontsource/bungee/latin-400.css';
 import './styles.css';
+import streetArt from './render/MenuStreet.svg?raw';
 import { createElement, Play, Map, Settings, Pause, Route, Undo2, Lightbulb, RotateCcw, PencilRuler } from 'lucide';
+
+document.getElementById('menu-street')!.innerHTML = streetArt;
 
 for (const [id, icon] of Object.entries({
   play: Play, levels: Map, lab: PencilRuler, 'menu-settings': Settings,
@@ -190,6 +193,7 @@ class SaigonRushApp {
       this.audio.playUiClick();
       this.settingsOpenedFromMenu = true;
       this.elPauseTitle.textContent = 'Cài đặt';
+      document.getElementById('btn-resume')!.textContent = 'Xong';
       document.getElementById('btn-pause-restart')?.classList.add('hidden');
       document.getElementById('btn-pause-menu')?.classList.add('hidden');
       this.elPauseModal.classList.remove('hidden');
@@ -220,6 +224,7 @@ class SaigonRushApp {
       this.audio.setStreetTheme();
       this.settingsOpenedFromMenu = false;
       this.elPauseTitle.textContent = 'Tạm dừng';
+      document.getElementById('btn-resume')!.textContent = 'Tiếp tục';
       document.getElementById('btn-pause-restart')?.classList.remove('hidden');
       document.getElementById('btn-pause-menu')?.classList.remove('hidden');
       this.sceneCtrl.setInputLocked(true);
@@ -248,19 +253,36 @@ class SaigonRushApp {
     });
 
     // Pause / Settings Modal
-    const chkSfx = document.getElementById('toggle-sfx') as HTMLInputElement;
-    const chkMusic = document.getElementById('toggle-music') as HTMLInputElement;
+    for (const channel of ['music', 'sfx', 'street'] as const) {
+      const toggle = document.querySelector<HTMLInputElement>('#toggle-' + channel)!;
+      const slider = document.querySelector<HTMLInputElement>('#volume-' + channel)!;
+      const output = document.querySelector<HTMLOutputElement>('#value-' + channel)!;
+      const settings = this.audio.settings(channel);
+      toggle.checked = settings.enabled && settings.volume > 0;
+      slider.valueAsNumber = settings.volume;
+      const render = () => {
+        output.value = toggle.checked ? slider.value + '%' : 'Tắt';
+        slider.setAttribute('aria-valuetext', output.value);
+        slider.style.opacity = toggle.checked ? '1' : '0.5';
+      };
+      render();
+      const update = () => {
+        this.audio.configure(channel, toggle.checked, slider.valueAsNumber);
+        render();
+      };
+      toggle.addEventListener('change', () => {
+        if (toggle.checked && !slider.valueAsNumber) slider.valueAsNumber = 50;
+        update();
+      });
+      slider.addEventListener('input', () => {
+        toggle.checked = slider.valueAsNumber > 0;
+        update();
+      });
+      if (channel === 'sfx') slider.addEventListener('change', () => this.audio.playUiClick());
+    }
     const chkCb = document.getElementById('toggle-colorblind') as HTMLInputElement;
     const chkRm = document.getElementById('toggle-reduced-motion') as HTMLInputElement;
 
-    const chkStreet = document.getElementById('toggle-street') as HTMLInputElement;
-    chkStreet.checked = this.audio.isStreetEnabled();
-    chkStreet.addEventListener('change', () => this.audio.setStreetEnabled(chkStreet.checked));
-    chkSfx.checked = this.audio.isSfxEnabled();
-    chkMusic.checked = this.audio.isMusicEnabled();
-
-    chkSfx.addEventListener('change', () => this.audio.setSfxEnabled(chkSfx.checked));
-    chkMusic.addEventListener('change', () => this.audio.setMusicEnabled(chkMusic.checked));
     chkCb.addEventListener('change', () => this.sceneCtrl.setColorblindBadges(chkCb.checked));
     chkRm.addEventListener('change', () => this.sceneCtrl.setReducedMotion(chkRm.checked));
 
@@ -329,6 +351,7 @@ class SaigonRushApp {
 
     // Handle tab visibility changes gracefully
     document.addEventListener('visibilitychange', () => {
+      this.audio.visibilityChanged();
       this.playtest.hide(document.hidden);
       this.syncStreet();
       if (document.hidden) {
@@ -517,19 +540,19 @@ class SaigonRushApp {
             ? 'Giỏi lắm! Cùng thử tình huống tiếp theo.'
             : 'Hoàn thành hướng dẫn! Vào màn ' + (this.currentLevelIndex + 1) + '…';
           this.elHud.classList.add('lesson-won');
-          window.setTimeout(() => {
+          this.sceneCtrl.afterDock(() => {
             this.elHud.classList.remove('lesson-won');
             if (this.engine === engine && this.lesson && this.destination) this.startNextLesson();
-          }, 1600);
-        } else window.setTimeout(() => {
+          });
+        } else this.sceneCtrl.afterDock(() => {
           if (this.engine?.getState() === stateAfter && !this.elHud.classList.contains('hidden')) this.openVictoryModal(stateAfter);
-        }, 780);
+        });
       } else if (ev.type === 'LEVEL_LOST') {
         this.stopAutoSolve();
         this.sceneCtrl.setInputLocked(true);
-        window.setTimeout(() => {
+        this.sceneCtrl.afterDock(() => {
           if (this.engine?.getState() === stateAfter && !this.elHud.classList.contains('hidden')) this.openDefeatModal(ev.reason);
-        }, 560);
+        });
       }
     }
   }
