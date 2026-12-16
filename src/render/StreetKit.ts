@@ -1,4 +1,30 @@
+import { streetTreeGeometry } from './StreetTree';
 import * as THREE from 'three';
+
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const marketModels = new Map<string, THREE.BufferGeometry>();
+
+let mangoSeller: THREE.Group | undefined;
+
+export async function loadMarketModels() {
+  const loader = new GLTFLoader().setPath(import.meta.env.BASE_URL + 'assets/models/');
+  const [{ scene }, seller] = await Promise.all([
+    loader.loadAsync('market.glb'),
+    loader.loadAsync('ben-thanh.glb'),
+  ]);
+  mangoSeller = seller.scene;
+  mangoSeller.traverse(node => {
+    if (node instanceof THREE.Mesh) {
+      node.castShadow = node.receiveShadow = true;
+      node.material.color.multiplyScalar(0.75);
+    }
+  });
+  scene.traverse(node => {
+    if (node instanceof THREE.Mesh) marketModels.set(node.name, node.geometry);
+  });
+}
 
 type Point = [number, number, number];
 const up = new THREE.Vector3(0, 1, 0);
@@ -7,6 +33,28 @@ const up = new THREE.Vector3(0, 1, 0);
 // atlas, so a railing or a basket of fruit never adds a draw call per part.
 export class StreetKit {
   readonly root = new THREE.Group();
+  private props: THREE.BufferGeometry[] = [];
+
+  // This textured character belongs only at the east entrance to Bến Thành.
+  seller(x: number, z: number) {
+    if (!mangoSeller) return;
+    const person = mangoSeller.clone();
+    person.scale.setScalar(0.94);
+    person.rotation.y = -Math.PI / 2 + 0.32;
+    person.position.set(x, 0.47, z);
+    person.applyMatrix4(this.section);
+    this.root.add(person);
+  }
+
+  // Preserve Blender's smooth normals and vertex paint, batching every stall in one mesh.
+  prop(name: string, x: number, z: number, scale: number, yaw = 0) {
+    const source = marketModels.get(name);
+    if (!source) return;
+    const part = source.clone();
+    part.scale(scale, scale, scale).rotateY(yaw).translate(x, 0, z).applyMatrix4(this.section);
+    this.props.push(part);
+  }
+
   private positions: number[] = [];
   private colors: number[] = [];
   private atlas = document.createElement('canvas');
@@ -22,6 +70,20 @@ export class StreetKit {
   }
   origin(x: number, z: number, yaw = 0) {
     this.section.makeRotationY(yaw).setPosition(x, 0.02, z);
+  }
+  streetTree(x: number, z: number, height: number, seed: number) {
+    const { trunk, foliage } = streetTreeGeometry(seed, true);
+    const scale = height / 1.55;
+    foliage.translate(0, 1, 0);
+    for (const part of [trunk, foliage]) {
+      part.scale(scale, scale, scale).rotateY(seed * 1.7).translate(x, 0, z).applyMatrix4(this.section);
+      const pos = part.getAttribute('position'), rgb = part.getAttribute('color');
+      for (let i = 0; i < pos.count; i++) {
+        this.positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+        this.colors.push(rgb.getX(i), rgb.getY(i), rgb.getZ(i));
+      }
+      part.dispose();
+    }
   }
   private add(g: THREE.BufferGeometry, c: number, pos: Point, size: Point, rot: THREE.Quaternion) {
     const m = new THREE.Matrix4()
@@ -43,8 +105,8 @@ export class StreetKit {
   orb(c: number, x: number, y: number, z: number, r: number, h = r, d = r) {
     this.add(this.ball, c, [x, y, z], [r, h, d], new THREE.Quaternion());
   }
-  drum(c: number, x: number, y: number, z: number, r: number, h: number, top = r, n = 12) {
-    this.add(new THREE.CylinderGeometry(top, r, h, n), c, [x, y, z], [1, 1, 1], new THREE.Quaternion());
+  drum(c: number, x: number, y: number, z: number, r: number, h: number, top = r, n = 12, tilt = 0) {
+    this.add(new THREE.CylinderGeometry(top, r, h, n), c, [x, y, z], [1, 1, 1], new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), tilt));
   }
   rod(c: number, a: Point, b: Point, r: number) {
     const start = new THREE.Vector3(...a),
@@ -134,7 +196,7 @@ export class StreetKit {
       ctx.font = '800 79px "Be Vietnam Pro", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, 256, 68, 474);
+      ctx.fillText(text, 256, 68, 452);
     }
     ctx.restore();
     for (const [u, v] of [
@@ -163,6 +225,13 @@ export class StreetKit {
     const mesh = new THREE.Mesh(solid, mat);
     mesh.castShadow = mesh.receiveShadow = true;
     this.root.add(mesh);
+    const props = this.props.length ? mergeGeometries(this.props) : null;
+    this.props.length = 0;
+    if (props) {
+      const stalls = new THREE.Mesh(props, mat);
+      stalls.castShadow = stalls.receiveShadow = true;
+      this.root.add(stalls);
+    }
     const map = new THREE.CanvasTexture(this.atlas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;
@@ -176,6 +245,7 @@ export class StreetKit {
     return {
       root: this.root,
       dispose: () => {
+        props?.dispose();
         solid.dispose();
         mat.dispose();
         map.dispose();

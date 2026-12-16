@@ -10,6 +10,7 @@
  */
 
 import { CANAL_WIDTH, QUAY_WIDTH } from './Neighborhood';
+import { streetTreeGeometry } from './StreetTree';
 import { buildStreets } from './SaigonStreets';
 import * as THREE from 'three';
 import { LevelData, ObstacleData, ObstacleType } from '../core';
@@ -164,7 +165,7 @@ export class DioramaBuilder {
 
     const bayBorderMat = trackM(
       new THREE.MeshStandardMaterial({
-        color: 0x00b8b0,
+        color: 0x13867e,
         emissive: 0x005c58,
         emissiveIntensity: 0.35,
         roughness: 0.45,
@@ -185,7 +186,7 @@ export class DioramaBuilder {
       const sx = (s - (slotCount - 1) / 2) * slotSpacing;
       dockPositions.push(new THREE.Vector3(sx, 0.04, dockZ));
       const sMat = trackM(
-        new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.78 })
+        new THREE.MeshStandardMaterial({ color: 0x334657, roughness: 0.86 })
       );
       const slotMesh = new THREE.Mesh(slotGeom, sMat);
       slotMesh.position.set(sx, 0.042, dockZ);
@@ -194,7 +195,7 @@ export class DioramaBuilder {
       slotMeshes.push(slotMesh);
     }
 
-    const streets = buildStreets(level.theme, roadTotalW, roadTotalH);
+    const streets = buildStreets(level.theme, roadTotalW, roadTotalH, editing ? [] : dockPositions, slotSpacing);
     group.add(streets.root);
     const { steamOrigins } = streets;
 
@@ -206,8 +207,10 @@ export class DioramaBuilder {
       [-roadTotalW / 2 - 0.55, roadTotalH / 2 + 0.35],
     ];
     treeSpots.forEach(([tx, tz], ti) => {
-      const { tree, crown } = this.buildTropicalTree(trackG, trackM);
+      const { tree, crown } = this.buildTropicalTree(ti, trackG, trackM);
       tree.position.set(tx, 0.03, tz);
+      tree.rotation.y = ti * 2.25;
+      tree.scale.setScalar(ti === 1 ? 0.93 : ti === 2 ? 0.87 : 1);
       group.add(tree);
       swayTrees.push({ crown, phase: ti * 1.9 });
     });
@@ -265,32 +268,21 @@ export class DioramaBuilder {
   }
 
   private buildTropicalTree(
+    seed: number,
     trackG: <T extends THREE.BufferGeometry>(g: T) => T,
     trackM: <T extends THREE.Material>(m: T) => T
   ): { tree: THREE.Group; crown: THREE.Object3D } {
     const tree = new THREE.Group();
-    const trunkMat = trackM(new THREE.MeshStandardMaterial({ color: 0x78553b, roughness: 0.9 }));
-    const trunk = new THREE.Mesh(trackG(new THREE.CylinderGeometry(0.09, 0.13, 0.95, 8)), trunkMat);
-    trunk.position.y = 0.47;
+    const geometry = streetTreeGeometry(seed);
+    const material = trackM(new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.9, side: THREE.DoubleSide,
+    }));
+    const trunk = new THREE.Mesh(trackG(geometry.trunk), material);
     trunk.castShadow = true;
     tree.add(trunk);
-
-    const crown = new THREE.Group();
-    crown.position.y = 1.05;
-    const leafMat1 = trackM(new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 }));
-    const leafMat2 = trackM(new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.78 }));
-    const puffs: Array<[number, number, number, number]> = [
-      [0, 0.18, 0, 0.46],
-      [-0.24, 0.02, 0.14, 0.34],
-      [0.24, 0.04, -0.10, 0.36],
-      [0.05, 0.36, 0.08, 0.30],
-    ];
-    puffs.forEach(([x, y, z, r], i) => {
-      const m = new THREE.Mesh(trackG(new THREE.IcosahedronGeometry(r, 1)), i % 2 === 0 ? leafMat1 : leafMat2);
-      m.position.set(x, y, z);
-      m.castShadow = true;
-      crown.add(m);
-    });
+    const crown = new THREE.Mesh(trackG(geometry.foliage), material);
+    crown.position.y = 1;
+    crown.castShadow = true;
     tree.add(crown);
     return { tree, crown };
   }
@@ -372,27 +364,59 @@ export class DioramaBuilder {
 
       for (let i = -1; i <= 1; i++) {
         const loaf = new THREE.Mesh(trackG(new THREE.CapsuleGeometry(0.045, 0.14, 4, 8)), breadMat);
-        loaf.rotation.z = Math.PI / 2;
-        loaf.position.set(i * 0.16, 0.58, 0);
+        loaf.rotation.z = -0.28;
+        loaf.position.set(i * 0.16, 0.64, 0.095);
         g.add(loaf);
       }
 
       // Red-yellow "BÁNH MÌ" canopy banner on top
       const bannerCanvas = document.createElement('canvas');
       bannerCanvas.width = 256;
-      bannerCanvas.height = 64;
+      // The roof is seen almost from above on phones. Keep lettering on the fascia only.
+      bannerCanvas.height = 192;
       const bctx = bannerCanvas.getContext('2d')!;
-      bctx.fillStyle = '#dc2626';
-      bctx.fillRect(0, 0, 256, 64);
-      bctx.fillStyle = '#fde047';
-      bctx.font = 'bold 34px system-ui, sans-serif';
+      bctx.fillStyle = '#b82e19';
+      bctx.fillRect(0, 0, 256, 192);
+      bctx.fillStyle = '#fff1bf';
+      bctx.font = '900 42px "Be Vietnam Pro", sans-serif';
       bctx.textAlign = 'center';
       bctx.textBaseline = 'middle';
-      bctx.fillText('BÁNH MÌ', 128, 34);
+      bctx.fillText('BÁNH MÌ', 128, 35, 232);
+      for (let i = 0; i < 8; i++) {
+        bctx.fillStyle = i % 2 ? '#ffcf79' : '#fff1c4';
+        bctx.fillRect(i * 32, 64, 32, 128);
+      }
+      bctx.translate(128, 128);
+      bctx.rotate(-0.26);
+      bctx.fillStyle = '#a33a17';
+      bctx.beginPath();
+      bctx.roundRect(-97, -39, 194, 78, 39);
+      bctx.fill();
+      bctx.fillStyle = '#ed8c1b';
+      bctx.beginPath();
+      bctx.roundRect(-87, -30, 174, 60, 30);
+      bctx.fill();
+      bctx.lineWidth = 11;
+      bctx.lineCap = 'round';
+      bctx.strokeStyle = '#fff3bd';
+      for (const dx of [-44, 0, 44]) {
+        bctx.beginPath();
+        bctx.moveTo(dx - 7, -17);
+        bctx.lineTo(dx + 7, 4);
+        bctx.stroke();
+      }
       const bTex = trackT(new THREE.CanvasTexture(bannerCanvas));
       bTex.colorSpace = THREE.SRGBColorSpace;
+      bTex.anisotropy = 4;
+      const canopy = trackG(new THREE.BoxGeometry(0.77, 0.155, 0.5));
+      const uv = canopy.getAttribute('uv');
+      const normal = canopy.getAttribute('normal');
+      for (let i = 0; i < uv.count; i++) {
+        const top = normal.getY(i) > 0;
+        uv.setY(i, top ? (1 + uv.getY(i) * 2) / 3 : uv.getY(i) / 3);
+      }
       const roof = new THREE.Mesh(
-        trackG(new THREE.BoxGeometry(0.74, 0.14, 0.52)),
+        canopy,
         trackM(new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.4 }))
       );
       roof.position.y = 0.88;

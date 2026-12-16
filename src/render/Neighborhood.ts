@@ -7,8 +7,7 @@ export const CANAL_WIDTH = 4.6;
 
 export function addNeighborhood(k: StreetKit, width: number, depth: number, theme: string) {
   const box = k.box.bind(k),
-    orb = k.orb.bind(k),
-    rod = k.rod.bind(k);
+    orb = k.orb.bind(k);
   const east = width / 2 + QUAY_WIDTH,
     west = -width / 2 - 2.65;
   const north = -depth / 2 - 2.55,
@@ -32,16 +31,7 @@ export function addNeighborhood(k: StreetKit, width: number, depth: number, them
   }
   for (let i = -3; i <= 3; i++) box(pale, west - 1.13 + i * 0.27, 0.023, -2.4, 0.132, 0.009, 0.72);
 
-  function tree(x: number, z: number, h: number, seed: number) {
-    const shade = seed % 2 ? 0x236041 : 0x235746;
-    k.drum(0x704734, x, h * 0.35, z, 0.084, h * 0.7, 0.046, 7);
-    for (const d of [-1, 1]) {
-      rod(0x704734, [x, h * 0.36, z], [x + d * h * 0.16, h * 0.68, z + d * 0.18], 0.042);
-      orb(shade, x + d * 0.18, h * 0.7, z + d * 0.12, h * 0.27, h * 0.25, h * 0.27);
-    }
-    orb(seed % 2 ? 0x4e8c41 : 0x3e8050, x, h * 0.88, z, h * 0.315, h * 0.235, h * 0.29);
-    orb(0x78a64a, x + 0.118, h * 0.993, z - 0.063, h * 0.202, h * 0.149, h * 0.19);
-  }
+  const tree = k.streetTree.bind(k);
 
   // Continuous roofscape outside the main block. Ridge caps, vents and
   // roof tanks break up the row at the wider intro and victory zooms.

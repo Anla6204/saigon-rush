@@ -383,206 +383,16 @@ def build_vietnam_scooter(with_delivery_box=False):
     bpy.context.scene.collection.objects.link(chassis)
     chassis.parent = root
 
-    # 1. Sculpted Scooter Front Leg-Shield Fairing (curved tapered apron)
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=2, use_grid_fill=True)
-    for v in bm.verts:
-        t_z = v.co.z + 0.5  # 0 bottom, 1 top
-        v.co.x *= 0.28 * (0.85 + 0.25 * math.sin(t_z * math.pi))
-        v.co.y = v.co.y * 0.14 - 0.26 + 0.08 * t_z  # raked neatly backward!
-        v.co.z = 0.16 + t_z * 0.36
-        # Curve front face forward gently
-        if v.co.y < -0.22:
-            v.co.y -= 0.025 * max(0.0, 1.0 - (v.co.x / 0.16) ** 2)
-    f_obj = create_mesh_obj("FrontFairing", bm, parent=chassis)
-    assign_material(f_obj, mats["paint"])
-    s = f_obj.modifiers.new("Subsurf", 'SUBSURF')
-    s.levels = 1
-    s.render_levels = 1
-    set_smooth_all(f_obj)
-
-    # 2. Step-through Floorboard + Sculpted Rear Scooter Body Cowling
-    bm_b = bmesh.new()
-    # Floorboard
-    ret_fl = bmesh.ops.create_cube(bm_b, size=1.0)
-    for v in ret_fl["verts"]:
-        v.co.x *= 0.28
-        v.co.y = v.co.y * 0.30 - 0.06
-        v.co.z = v.co.z * 0.06 + 0.16
-    fl_set = set(ret_fl["verts"])
-    # Rear sculpted cowling (wider teardrop behind floorboard)
-    ret_rc = bmesh.ops.create_cube(bm_b, size=1.0)
-    bmesh.ops.subdivide_edges(bm_b, edges=[e for e in bm_b.edges if all(v in ret_rc["verts"] for v in e.verts)],
-                              cuts=2, use_grid_fill=True)
-    for v in bm_b.verts:
-        if v not in fl_set:
-            t_y = v.co.y + 0.5  # 0 front, 1 rear
-            v.co.x *= 0.30 * (1.0 - 0.24 * t_y)
-            v.co.y = 0.04 + t_y * 0.36
-            v.co.z = 0.20 + (v.co.z + 0.5) * 0.22 * (1.0 - 0.15 * t_y)
-    for f in bm_b.faces:
-        f.material_index = 1 if all(v in fl_set for v in f.verts) else 0
-    b_obj = create_mesh_obj("ScooterBody", bm_b, parent=chassis)
-    b_obj.data.materials.append(mats["paint"])
-    b_obj.data.materials.append(mats["trim"])
-    sb = b_obj.modifiers.new("Subsurf", 'SUBSURF')
-    sb.levels = 1
-    sb.render_levels = 1
-    set_smooth_all(b_obj)
-
-    # 3. Contoured Soft Black Leather Saddle Seat
-    bm_st = bmesh.new()
-    bmesh.ops.create_cube(bm_st, size=1.0)
-    bmesh.ops.subdivide_edges(bm_st, edges=list(bm_st.edges), cuts=1, use_grid_fill=True)
-    for v in bm_st.verts:
-        v.co.x *= 0.24
-        v.co.y = v.co.y * 0.36 + 0.16
-        v.co.z = v.co.z * 0.075 + 0.435 + (0.015 if v.co.y > 0.18 else 0.0)
-    st_obj = create_mesh_obj("Seat", bm_st, parent=chassis)
-    assign_material(st_obj, mats["seat"])
-    ss = st_obj.modifiers.new("Subsurf", 'SUBSURF')
-    ss.levels = 1
-    ss.render_levels = 1
-    set_smooth_all(st_obj)
-
-    # 4. Handlebar Headlight Cowl, Warm Headlamp, Handlebars & Twin Round Mirrors
-    bm_hb = bmesh.new()
-    # Steering head cowl
-    ret_hc = bmesh.ops.create_cube(bm_hb, size=1.0)
-    for v in ret_hc["verts"]:
-        v.co.x *= 0.22
-        v.co.y = v.co.y * 0.12 - 0.19
-        v.co.z = v.co.z * 0.11 + 0.56
-    # Headlamp warm dome
-    ret_hl = bmesh.ops.create_uvsphere(bm_hb, u_segments=12, v_segments=8, radius=0.052)
-    bmesh.ops.translate(bm_hb, verts=ret_hl["verts"], vec=Vector((0.0, -0.255, 0.56)))
-    hl_set = set(ret_hl["verts"])
-    # Handlebar tube + rubber grips
-    ret_bar = bmesh.ops.create_cone(bm_hb, cap_ends=True, cap_tris=False, segments=10,
-                                    radius1=0.018, radius2=0.018, depth=0.46)
-    bmesh.ops.rotate(bm_hb, verts=ret_bar["verts"], cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Y'))
-    bmesh.ops.translate(bm_hb, verts=ret_bar["verts"], vec=Vector((0.0, -0.17, 0.56)))
-    bar_set = set(ret_bar["verts"])
-    # Taillight ruby pod
-    ret_tl = bmesh.ops.create_cube(bm_hb, size=1.0)
-    for v in ret_tl["verts"]:
-        v.co.x *= 0.12
-        v.co.y = v.co.y * 0.04 + 0.405
-        v.co.z = v.co.z * 0.05 + 0.36
-    tl_set = set(ret_tl["verts"])
-    for f in bm_hb.faces:
-        if all(v in hl_set for v in f.verts):
-            f.material_index = 2  # HeadlightWarm
-        elif all(v in tl_set for v in f.verts):
-            f.material_index = 3  # TaillightRed
-        elif all(v in bar_set for v in f.verts):
-            f.material_index = 1  # TrimBlack
-        else:
-            f.material_index = 0  # VehiclePaint
-    hb_obj = create_mesh_obj("HandlebarUnit", bm_hb, parent=chassis)
-    hb_obj.data.materials.append(mats["paint"])
-    hb_obj.data.materials.append(mats["trim"])
-    hb_obj.data.materials.append(mats["headlight"])
-    hb_obj.data.materials.append(mats["taillight"])
-    set_smooth_all(hb_obj)
-
-    # 5. CHIBI SAIGON RIDE-HAIL RIDER (Signature Vietnam Street Soul!)
-    # Torso wearing swappable `VehiclePaint` uniform jacket + white chest stripe!
-    bm_r = bmesh.new()
-    # Jacket torso (chubby rounded capsule)
-    ret_t = bmesh.ops.create_uvsphere(bm_r, u_segments=14, v_segments=10, radius=1.0)
-    for v in ret_t["verts"]:
-        v.co.x *= 0.145
-        v.co.y = v.co.y * 0.11 + 0.06
-        v.co.z = v.co.z * 0.155 + 0.60
-    t_set = set(ret_t["verts"])
-
-    # Rider legs (dark jeans bent toward floorboard)
-    leg_set = set()
-    for sx in (-0.085, +0.085):
-        ret_l = bmesh.ops.create_cone(bm_r, cap_ends=True, cap_tris=False, segments=10,
-                                      radius1=0.042, radius2=0.048, depth=0.26)
-        bmesh.ops.rotate(bm_r, verts=ret_l["verts"], cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-26), 3, 'X'))
-        bmesh.ops.translate(bm_r, verts=ret_l["verts"], vec=Vector((sx, -0.02, 0.34)))
-        leg_set.update(ret_l["verts"])
-
-    # Rider arms angled naturally DOWNWARD onto handlebar grips + cute dark gloves!
-    glove_set = set()
-    for sx in (-0.155, +0.155):
-        ret_a = bmesh.ops.create_cone(bm_r, cap_ends=True, cap_tris=False, segments=10,
-                                      radius1=0.032, radius2=0.040, depth=0.25)
-        bmesh.ops.rotate(bm_r, verts=ret_a["verts"], cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-68), 3, 'X'))
-        bmesh.ops.translate(bm_r, verts=ret_a["verts"], vec=Vector((sx, -0.055, 0.595)))
-        t_set.update(ret_a["verts"])
-        ret_gl = bmesh.ops.create_uvsphere(bm_r, u_segments=8, v_segments=6, radius=0.034)
-        bmesh.ops.translate(bm_r, verts=ret_gl["verts"], vec=Vector((sx * 1.05, -0.17, 0.56)))
-        glove_set.update(ret_gl["verts"])
-
-    # Head (warm friendly stylized skin sphere)
-    ret_hd = bmesh.ops.create_uvsphere(bm_r, u_segments=14, v_segments=10, radius=0.100)
-    bmesh.ops.translate(bm_r, verts=ret_hd["verts"], vec=Vector((0.0, 0.045, 0.80)))
-    hd_set = set(ret_hd["verts"])
-
-    # Iconic Vietnamese 1/2-Face Ride-Hail Helmet + snugly fitted visor peak!
-    ret_hm = bmesh.ops.create_uvsphere(bm_r, u_segments=16, v_segments=10, radius=0.120)
-    for v in ret_hm["verts"]:
-        if v.co.z < -0.018 and v.co.y < 0.01:
-            v.co.z = -0.018
-        v.co += Vector((0.0, 0.050, 0.822))
-    hm_set = set(ret_hm["verts"])
-
-    ret_vs = bmesh.ops.create_cube(bm_r, size=1.0)
-    for v in ret_vs["verts"]:
-        v.co.x *= 0.145
-        v.co.y = v.co.y * 0.055 - 0.048
-        v.co.z = v.co.z * 0.016 + 0.832
-        v.co.y += 0.025 * (v.co.x / 0.075) ** 2
-    vs_set = set(ret_vs["verts"])
-
-    for f in bm_r.faces:
-        if all(v in t_set or v in hm_set for v in f.verts):
-            f.material_index = 0  # VehiclePaint (uniform jacket + helmet!)
-        elif all(v in hd_set for v in f.verts):
-            f.material_index = 1  # RiderSkin
-        elif all(v in leg_set for v in f.verts):
-            f.material_index = 2  # RiderJeans
-        else:
-            f.material_index = 3  # TrimBlack visor & gloves
-    r_obj = create_mesh_obj("SaigonRider", bm_r, parent=chassis)
-    r_obj.data.materials.append(mats["paint"])
-    r_obj.data.materials.append(mats["skin"])
-    r_obj.data.materials.append(mats["jeans"])
-    r_obj.data.materials.append(mats["trim"])
-    set_smooth_all(r_obj)
-
-    # 6. OPTIONAL ICONIC THERMAL DELIVERY BOX ("THÙNG GIỮ NHIỆT GIAO HÀNG"!)
-    if with_delivery_box:
-        bm_box = bmesh.new()
-        bmesh.ops.create_cube(bm_box, size=1.0)
-        for v in bm_box.verts:
-            v.co.x *= 0.34
-            v.co.y = v.co.y * 0.30 + 0.30
-            v.co.z = v.co.z * 0.30 + 0.61
-        # Add bright white reflective safety band around middle of delivery box!
-        box_obj = create_mesh_obj("DeliveryBox", bm_box, parent=chassis)
-        assign_material(box_obj, mats["paint"])
-        bb = box_obj.modifiers.new("Bevel", 'BEVEL')
-        bb.width = 0.022
-        bb.segments = 3
-        set_smooth_all(box_obj)
-
-        bm_st2 = bmesh.new()
-        bmesh.ops.create_cube(bm_st2, size=1.0)
-        for v in bm_st2.verts:
-            v.co.x *= 0.352
-            v.co.y = v.co.y * 0.312 + 0.30
-            v.co.z = v.co.z * 0.048 + 0.65
-        st2 = create_mesh_obj("DeliveryStripe", bm_st2, parent=chassis)
-        assign_material(st2, mats["stripe_reflect"])
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        from scooter import sculpt, wheel
+        sculpt(chassis, mats, with_delivery_box, create_mesh_obj)
+    finally:
+        sys.path.pop(0)
 
     # 7. Front & Rear Spinning Scooter Wheels (exact axle pivots!)
-    w_mesh = make_wheel_mesh(mats, "ScooterWheel", radius=0.145, half_w=0.044, segs=18)
+    w_mesh = wheel(mats)
     # Front SteerPivot + Wheel
     st_f = bpy.data.objects.new("SteerPivot_FL", None)
     bpy.context.scene.collection.objects.link(st_f)
@@ -597,7 +407,8 @@ def build_vietnam_scooter(with_delivery_box=False):
     wr.parent = root
     wr.location = Vector((0.0, +0.26, 0.145))
 
-    join_chassis(chassis)
+    chassis.children[0].name = "ChassisMesh"
+    set_smooth_all(chassis.children[0])
     return root
 
 
@@ -1096,11 +907,16 @@ def main():
     ]
 
     summary = []
+    import sys
+    scooters_only = '--scooters-only' in sys.argv
     for tag, glb_name, builder, cz, oscale in fleet:
+        if scooters_only and tag not in ('motorbike', 'delivery_bike'):
+            continue
         root = builder()
         glb_path = os.path.join(models_dir, glb_name)
         export_vehicle_glb(root, glb_path)
-        render_preview_pair(preview_dir, tag, cz, oscale)
+        if not scooters_only:
+            render_preview_pair(preview_dir, tag, cz, oscale)
         summary.append({"tag": tag, "glb": glb_name, "bytes": os.path.getsize(glb_path)})
 
     print("VIETNAM_FLEET_BUILT:", json.dumps(summary, indent=2))

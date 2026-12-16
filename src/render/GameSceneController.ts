@@ -35,6 +35,7 @@ import {
   vehicleAnchorToWorldCenter,
 } from './palette';
 import { clearGarages, garageModel } from './Garage';
+import { loadMarketModels } from './StreetKit';
 import { VehicleAssets, VehicleRig } from './VehicleAssets';
 import { VfxManager } from './VfxManager';
 
@@ -176,7 +177,7 @@ export class GameSceneController {
   }
 
   public async initAssets(): Promise<void> {
-    await this.vehicleAssets.loadAll();
+    await Promise.all([this.vehicleAssets.loadAll(), loadMarketModels()]);
   }
 
   public setOnVehicleTap(cb: (vehicleId: string) => void): void {
