@@ -2,7 +2,7 @@
 
 La Nguyễn Phúc An · `LA-316447_Builder_LaNguyenPhucAn` · VNGGames Launchpad Apprentice 2026
 
-[Video chơi thử](artifacts/saigon-rush.mp4) · [Puzzle Lab](LAB_ADMIN.md) · [Nhật ký sử dụng AI](AI_USAGE.md)
+[Video gameplay 45 giây](artifacts/saigon-rush-gameplay-45s.mp4) · [Puzzle Lab](LAB_ADMIN.md) · [Nhật ký sử dụng AI](AI_USAGE.md)
 
 ## 1. Bạn chọn game nào, và vì sao?
 
@@ -25,11 +25,11 @@ Tôi điều chỉnh vị trí xe chắn đường, số ô chờ và thứ tự
 
 ## 4. Nếu có thêm một tuần, bạn làm gì trước tiên?
 
-Tôi sẽ đo thời gian dựng khung hình trên Android cấu hình thấp và iPhone. Sau đó, tôi sẽ dùng [thống kê chơi thử](LAB_PLAYTEST.md) để tìm màn thường gây đầy bãi hoặc kẹt đường, chỉnh từng yếu tố rồi thử lại.
+Tôi sẽ đo độ ổn định khung hình và nhiệt độ khi chơi lâu trên Android cấu hình thấp và iPhone. Sau đó, tôi sẽ dùng [thống kê chơi thử](LAB_PLAYTEST.md) để tìm màn thường gây đầy bãi hoặc kẹt đường, chỉnh từng yếu tố rồi thử lại.
 
 ## Chạy và kiểm tra
 
-Dùng Node.js 22. Chạy `npm ci`, sau đó `npm run dev` và mở [localhost:5173](http://localhost:5173). **Puzzle Lab** chỉ hiện khi phát triển trên máy cục bộ.
+Dùng Node.js 22. Chạy `npm ci`, sau đó `npm run dev` và mở [localhost:5173](http://localhost:5173). Dùng **Puzzle Lab** trên localhost để ghi chiến dịch. [Bản thử Wi-Fi](DELIVERY.md) hỗ trợ lưu nháp trên điện thoại. Bản phát hành ẩn Lab.
 
 Để thêm màn mà không sửa mã, vào **Puzzle Lab → Tạo màn → Phân tích → Chơi thử**. Quay lại Lab, **Lưu**, chọn màn chờ duyệt rồi **Áp dụng**. Lab ghi lại các tệp JSON và sắp xếp chiến dịch theo độ khó. Build lại để phát hành thay đổi.
 

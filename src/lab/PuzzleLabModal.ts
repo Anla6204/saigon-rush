@@ -173,6 +173,7 @@ export class PuzzleLabModal {
     }
     this.auto = this.settings = false;
     window.addEventListener('resize', this.resize);
+    this.scene.setSceneVisible(true);
     this.container.classList.remove('hidden');
     this.render();
   }
@@ -216,6 +217,7 @@ export class PuzzleLabModal {
     this.revision++;
     this.busy = false;
     this.note = '';
+    this.scene.setSceneVisible(false);
     this.container.classList.add('hidden');
   }
 
@@ -863,7 +865,7 @@ export class PuzzleLabModal {
       d.className = 'lab-save-sheet';
       d.innerHTML = `<form><header>${source ? 'Lưu thay đổi' : 'Lưu màn mới'}<button type="button" aria-label="Hủy">×</button></header>
       <label>Tên màn<input required maxlength="80" value="${escape(level.name)}"></label>
-      <small>Màn sẽ vào hàng chờ duyệt. Chọn Áp dụng để cập nhật game.</small>
+      <small>${import.meta.env.MODE === 'device' ? 'Lưu bản nháp trên máy này. Xuất JSON để chuyển sang máy tính.' : 'Màn sẽ vào hàng chờ duyệt. Chọn Áp dụng để cập nhật game.'}</small>
       <p role="alert"></p>
       <button class="primary">Lưu và về danh sách</button>
       ${source ? '<button value="copy">Lưu thành màn mới</button>' : ''}</form>`;

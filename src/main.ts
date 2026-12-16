@@ -11,17 +11,33 @@ import '@fontsource/be-vietnam-pro/800.css';
 import '@fontsource/bungee/latin-400.css';
 import './styles.css';
 import streetArt from './render/MenuStreet.svg?raw';
-import { createElement, Play, Map, Settings, Pause, Route, Undo2, Lightbulb, RotateCcw, PencilRuler } from 'lucide';
+import { createElement, Play, Map, Settings, Pause, Route, Undo2, Lightbulb, RotateCcw, PencilRuler, ArrowRight, Star, X, Square, Flame, CircleCheck, CircleX, Timer } from 'lucide';
 
 document.getElementById('menu-street')!.innerHTML = streetArt;
 
 for (const [id, icon] of Object.entries({
+  resume: Play, 'solver-playback': Play, 'levels-back': X, 'solver-close': X,
   play: Play, levels: Map, lab: PencilRuler, 'menu-settings': Settings,
   'solver-drawer': Route, pause: Pause, undo: Undo2, hint: Lightbulb, restart: RotateCcw,
 })) {
   const button = document.getElementById('btn-' + id)!;
   (button.querySelector('.act-icon') ?? button).prepend(createElement(icon, { width: 20, height: 20, 'stroke-width': 2.5 }));
 }
+function uiIcon(icon: typeof Play) {
+  return createElement(icon, { width: '1em', height: '1em', 'stroke-width': 2.7, 'aria-hidden': 'true' });
+}
+
+function displayStars(container: Element, count: number) {
+  container.setAttribute('role', 'img');
+  container.setAttribute('aria-label', `${count} trên 3 sao`);
+  container.replaceChildren(...[1, 2, 3].map(n => {
+    const star = uiIcon(Star);
+    star.setAttribute('fill', n <= count ? 'currentColor' : 'none');
+    star.setAttribute('stroke-width', '1.5');
+    return star;
+  }));
+}
+
 import { createInitialGameState, GameEngine, GameState, LevelData } from './core';
 import { AudioManager } from './audio/AudioManager';
 import { PuzzleLabModal } from './lab/PuzzleLabModal';
@@ -108,7 +124,8 @@ class SaigonRushApp {
       () => this.returnToMenu()
     );
 
-    if (!import.meta.env.DEV || !['localhost','127.0.0.1','[::1]'].includes(location.hostname)) document.getElementById('btn-lab')?.remove();
+    const localAdmin = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    if (!localAdmin && import.meta.env.MODE !== 'device') document.getElementById('btn-lab')?.remove();
     this.bindUiEvents();
   }
 
@@ -377,6 +394,7 @@ class SaigonRushApp {
     this.elHud.classList.toggle('hidden', screen !== 'gameplay');
     if (screen !== 'gameplay') this.audio.setStreetTheme();
     this.elSolverDrawer.classList.add('hidden');
+    this.sceneCtrl.setSceneVisible(screen === 'gameplay');
     this.sceneCtrl.setInputLocked(screen !== 'gameplay');
   }
 
@@ -384,9 +402,7 @@ class SaigonRushApp {
     const entries = this.loader.getManifestEntries();
     const progress = this.loader.getProgress();
     this.elLevelsGrid.innerHTML = entries
-      .map((entry, idx) => {
-        const rec = progress[entry.id];
-        const stars = rec?.completed ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : '☆☆☆';
+      .map((_, idx) => {
         return `
           <button class="level-tile" data-level-idx="${idx}">
             <div class="level-tile-left">
@@ -396,7 +412,7 @@ class SaigonRushApp {
                 <p></p>
               </div>
             </div>
-            <div class="level-stars">${stars}</div>
+            <div class="level-stars"></div>
           </button>
         `;
       })
@@ -404,6 +420,8 @@ class SaigonRushApp {
 
     this.elLevelsGrid.querySelectorAll<HTMLButtonElement>('.level-tile').forEach((btn) => {
       const row=entries[Number(btn.dataset.levelIdx)]!;
+      const record = progress[row.id];
+      displayStars(btn.querySelector('.level-stars')!, record?.completed ? record.stars : 0);
       btn.querySelector('h3')!.textContent=row.name;
       btn.querySelector('p')!.textContent=row.subtitle;
       btn.addEventListener('click', () => {
@@ -603,10 +621,10 @@ class SaigonRushApp {
     const res = await this.solver.solveStateAsync(state, { maxStates: 60_000, timeoutMs: 2_500 });
     const statusLabel =
       res.status === 'solvable'
-        ? '<span style="color:#34d399">✅ CÓ LỜI GIẢI</span>'
+        ? '<span style="color:#34d399">' + uiIcon(CircleCheck).outerHTML + ' CÓ LỜI GIẢI</span>'
         : res.status === 'unsolvable'
-          ? '<span style="color:#fb7185">❌ VÔ NGHIỆM (Hãy Undo/Restart)</span>'
-          : '<span style="color:#fbbf24">⏱️ CHƯA XÁC ĐỊNH</span>';
+          ? '<span style="color:#fb7185">' + uiIcon(CircleX).outerHTML + ' VÔ NGHIỆM (Hãy Undo/Restart)</span>'
+          : '<span style="color:#fbbf24">' + uiIcon(Timer).outerHTML + ' CHƯA XÁC ĐỊNH</span>';
 
     this.elSolverStats.innerHTML = [
       `Trạng thái: <strong>${statusLabel}</strong>`,
@@ -620,7 +638,7 @@ class SaigonRushApp {
     const btn = document.getElementById('btn-solver-playback')!;
     if (this.autoSolveTimer !== null) {
       this.stopAutoSolve();
-      btn.textContent = '▶ Auto-Solve';
+      btn.replaceChildren(uiIcon(Play), 'Auto-Solve');
       return;
     }
     if (!this.engine) return;
@@ -633,12 +651,12 @@ class SaigonRushApp {
 
     if (this.engine?.getState() !== snapshot || this.elSolverDrawer.classList.contains('hidden')) return;
     this.playtest.exclude();
-    btn.textContent = '⏹ Dừng';
+    btn.replaceChildren(uiIcon(Square), 'Dừng');
     const queue = [...res.solutionMoves];
     const stepNext = () => {
       if (queue.length === 0 || !this.engine || this.engine.getState().status !== 'playing') {
         this.stopAutoSolve();
-        btn.textContent = '▶ Auto-Solve';
+        btn.replaceChildren(uiIcon(Play), 'Auto-Solve');
         return;
       }
       const nextId = queue.shift()!;
@@ -653,7 +671,7 @@ class SaigonRushApp {
       window.clearTimeout(this.autoSolveTimer);
       this.autoSolveTimer = null;
       const btn = document.getElementById('btn-solver-playback');
-      if (btn) btn.textContent = '▶ Auto-Solve';
+      if (btn) btn.replaceChildren(uiIcon(Play), 'Auto-Solve');
     }
   }
 
@@ -683,11 +701,11 @@ class SaigonRushApp {
     const stars = this.loader.recordWin(level.id, state.peakDockUsed, level.parPeakDock ?? 5, state.undosUsed, !this.isCustomLabLevel);
 
     document.getElementById('victory-title')!.textContent = `${level.name}`;
-    document.getElementById('victory-stars')!.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    displayStars(document.getElementById('victory-stars')!, stars);
     document.getElementById('victory-stats')!.innerHTML = `
       <div class="stat-chip">Số bước<strong>${state.movesCount}</strong></div>
       <div class="stat-chip">Đỉnh khay<strong>${state.peakDockUsed}/${state.dockCapacity}</strong></div>
-      <div class="stat-chip">Đã dùng Undo<strong>${state.undosUsed}</strong></div>
+      <div class="stat-chip">Hoàn tác<strong>${state.undosUsed}</strong></div>
     `;
 
     const nextBtn = document.getElementById('btn-next-level')!;
@@ -695,7 +713,7 @@ class SaigonRushApp {
     if (this.isCustomLabLevel) {
       nextBtn.textContent = 'Quay lại Puzzle Lab';
     } else if (this.currentLevelIndex + 1 < total) {
-      nextBtn.textContent = `Chơi Màn ${this.currentLevelIndex + 2} ➡`;
+      nextBtn.replaceChildren(`Chơi Màn ${this.currentLevelIndex + 2}`, uiIcon(ArrowRight));
     } else {
       nextBtn.textContent = `Hoàn tất ${total} màn! Chọn màn`;
     }
@@ -726,7 +744,7 @@ class SaigonRushApp {
 
   private showComboBadge(combo: number): void {
     if (this.comboTimer !== null) window.clearTimeout(this.comboTimer);
-    this.elCombo.textContent = `🔥 COMBO ×${combo}!`;
+    this.elCombo.replaceChildren(uiIcon(Flame), ` COMBO ×${combo}!`);
     this.elCombo.classList.remove('hidden');
     this.comboTimer = window.setTimeout(() => {
       this.elCombo.classList.add('hidden');

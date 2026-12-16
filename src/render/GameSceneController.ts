@@ -109,6 +109,18 @@ export class GameSceneController {
   private dockWarningActive = false;
 
   private clock = new THREE.Clock();
+  private sceneVisible = true;
+  private renderedFrames = 0;
+  private readonly touchDevice = matchMedia('(pointer: coarse)').matches;
+  private nextFrame = 0;
+  private activeUntil = 0;
+
+  public setSceneVisible(visible: boolean): void {
+    this.sceneVisible = visible;
+    this.nextFrame = 0;
+    if (visible) this.activeUntil = performance.now() + 900;
+  }
+
   private rafId: number | null = null;
   private steamTimer = 0;
   private inputLocked = false;
@@ -125,7 +137,7 @@ export class GameSceneController {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.touchDevice ? 1.75 : 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -201,8 +213,9 @@ export class GameSceneController {
     this.vfx.setReducedMotion(enabled);
   }
 
-  public getRenderStats(): { calls: number; triangles: number; geometries: number; textures: number } {
+  public getRenderStats(): { renderedFrames: number; calls: number; triangles: number; geometries: number; textures: number } {
     return {
+      renderedFrames: this.renderedFrames,
       calls: this.renderer.info.render.calls,
       triangles: this.renderer.info.render.triangles,
       geometries: this.renderer.info.memory.geometries,
@@ -271,6 +284,7 @@ export class GameSceneController {
   public loadLevelScene(level: LevelData, state: GameState, animateIntro = true,editing=false): void {
     this.editing=editing;
     this.liveShadowsUntil = this.clock.elapsedTime + 2;
+    this.activeUntil = performance.now() + 1800;
     this.clearLevelObjects();
     this.currentLevel = level;
     this.lastState = state;
@@ -402,6 +416,7 @@ export class GameSceneController {
   /** Consumes ordered domain `GameEvent[]` emitted synchronously by `GameEngine`. */
   public handleGameEvents(events: GameEvent[], nextState: GameState): void {
     this.liveShadowsUntil = this.clock.elapsedTime + 2;
+    this.activeUntil = performance.now() + 1800;
     this.lastState = nextState;
     if (events.some(e=>e.type==='GARAGE_SPAWNED'||e.type==='UNDO_APPLIED')) this.refreshGarages(nextState);
     this.clearHintBeacon();
@@ -825,6 +840,7 @@ export class GameSceneController {
 
   /** Displays a pulsing golden Solver Hint beacon above a specific vehicle (never auto-executes!). */
   public showHintBeacon(vehicleId: string): void {
+    this.activeUntil = performance.now() + 1200;
     this.clearHintBeacon();
     const mv = this.vehicles.get(vehicleId);
     if (!mv) return;
@@ -970,7 +986,7 @@ export class GameSceneController {
   private handleResize = (): void => {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.touchDevice ? 1.75 : 2));
     this.renderer.setSize(w, h);
     if (this.currentLevel && this.currentDiorama) {
       this.cameraRig.fitLevel(this.currentLevel.gridHeight, this.currentDiorama.dockLayout, w, h, false);
@@ -1052,8 +1068,17 @@ export class GameSceneController {
   // REAL-TIME ANIMATION LOOP (IDLE HUM, TREES, TRAFFIC LIGHTS, STEAM, VFX)
   // ------------------------------------------------------------------
   private startLoop(): void {
-    const tick = (): void => {
+    const tick = (now?: number): void => {
       this.rafId = requestAnimationFrame(tick);
+      // The menu obscures WebGL. Offline capture steps the loop without a timestamp.
+      if (now !== undefined) {
+        if (!this.sceneVisible || document.hidden) return;
+        if (this.touchDevice) {
+          const interval = now < this.activeUntil || this.arrivals.length ? 1000 / 60 : 1000 / 30;
+          if (now + 1 < this.nextFrame) return;
+          this.nextFrame = Math.max(this.nextFrame + interval, now + interval - 4);
+        }
+      }
       const dt = Math.min(this.clock.getDelta(), 0.05);
       const t = this.clock.elapsedTime;
 
@@ -1125,6 +1150,7 @@ export class GameSceneController {
       this.renderer.shadowMap.autoUpdate = live || t - this.lastShadowTime >= 1 / 12;
       if (this.renderer.shadowMap.autoUpdate) this.lastShadowTime = t;
       this.renderer.render(this.scene, this.cameraRig.camera);
+      this.renderedFrames++;
     };
     tick();
   }

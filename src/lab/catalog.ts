@@ -103,7 +103,7 @@ export async function saveScreen(level: LevelData, saved?: SavedScreen, score?: 
     if (saved?.live) {
       if (data.chapters.some((c) => c.items.some((i) => i.target === saved.key)))
         throw Error('Màn này đã có thay đổi chờ duyệt. Hãy mở lại danh sách.');
-      const pending = { key: crypto.randomUUID(), target: saved.key, level, score };
+      const pending = { key: Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(36)).join('-'), target: saved.key, level, score };
       data.chapters[0]!.items.push(pending);
       await writeCatalog(db, data);
       return { key: pending.key, original: structuredClone(level) };

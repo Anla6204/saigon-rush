@@ -263,6 +263,7 @@ export class Library {
     });
   }
   private async publish(remove: string[] = []) {
+    if (import.meta.env.MODE === 'device') return;
     const d = this.dialog;
     const changes = remove.length ? [] : this.pending.filter((item) => this.active.has(item.key));
     const count = this.live.length - remove.length + changes.filter((c) => !c.target).length;
@@ -342,6 +343,7 @@ export class Library {
       <nav><button id="new-level">＋ Tạo màn</button><button class="lib-main" id="batch">Tạo hàng loạt</button></nav>
       <div class="lib-status" role="status"></div>
       <div class="admin-list">
+      ${import.meta.env.MODE === 'device' ? '<p>Bản thử trên điện thoại · Lưu nháp và xuất JSON tại đây. Áp dụng chiến dịch trên máy tính.</p>' : ''}
       <button id="playtest-stats">Thống kê chơi thử <span aria-hidden="true">›</span></button>
       <details id="curve" ${this.curveOpen ? 'open' : ''}></details>
       <h3>Trong game · ${this.live.length} màn</h3>
@@ -362,6 +364,11 @@ export class Library {
       return report?.status === 'solvable' ? report.score : this.loader.getManifestEntries().find(e=>e.id===item.key)?.score;
     }));
     click('lib-close', () => d.close());
+    if (import.meta.env.MODE === 'device') {
+      d.querySelectorAll<HTMLButtonElement>('#delete-all, #publish, [title="Xóa màn"]').forEach(button => {
+        button.style.display = 'none';
+      });
+    }
     click('delete-all', () => void this.publish(this.live.map((x) => x.key)));
     click('files', () => d.querySelector('dialog')!.showModal());
     click('lib-export', () => this.exportChapter());
