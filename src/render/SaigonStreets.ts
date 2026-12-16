@@ -7,7 +7,6 @@ const ink = 0x25383a,
   ivory = 0xffedbf,
   gold = 0xeaa444,
   red = 0xbc3321;
-const leaves = [0x145c49, 0x318358, 0x81ae46];
 export function buildStreets(
   theme: string, width: number, depth: number, slots: THREE.Vector3[], spacing: number
 ) {
@@ -27,14 +26,8 @@ export function buildStreets(
     panel(x + 0.32 * s, y + 0.54 * s, z + 0.31 * s, 0.64 * s, 0.43 * s, '★', '#e11f17', '#ffdf15', 0.42);
   }
   function shrub(x: number, y: number, z: number, r: number, flowers = false) {
-    drum(0xb55532, x, y + r * 0.41, z, r * 0.47, r * 0.82, r * 0.63, 8);
-    drum(0xf3ad66, x, y + r * 0.69, z, r * 0.66, r * 0.15, r * 0.68, 8);
-    for (let j = 0; j < 5; j++) {
-      const ax = x + Math.cos(j * 2.5) * r * 0.42,
-        ay = y + r * (1.04 + j * 0.12);
-      orb(leaves[j % 3]!, ax, ay, z + Math.sin(j * 2.5) * r * 0.37, r * 0.61, r * 0.55, r * 0.65);
-      if (flowers) orb(j % 2 ? 0xff5798 : 0xd21861, ax, ay + 0.04, z + r * 0.44, r * 0.33);
-    }
+    k.prop(y > 0 ? 'Balcony' : 'Ixora', x, z, r * 3.7, x * 2.1, y);
+    if (flowers) k.prop('PaperFlowers', x, z + r * 0.46, r * 4.2, x, y + r * 1.67);
   }
   function clock(x: number, y: number, z: number, r: number) {
     rod(0xb77632, [x, y, z - 0.021], [x, y, z + 0.015], r * 1.086);
@@ -151,112 +144,264 @@ export function buildStreets(
     for (const d of [-1, 1]) {
       box(red, x + d * 0.33, 0.163, z, 0.2, 0.045, 0.2);
       for (const a of [-1, 1]) box(red, x + d * 0.33 + a * 0.073, 0.084, z, 0.037, 0.16, 0.17);
-      drum(0xebecd2, x + 0.08 * d, 0.378, z, 0.051, 0.108);
+      drum(0xffdfad, x + 0.08 * d, 0.378, z, 0.041, 0.108, 0.054);
+      rod(d > 0 ? teal : red, [x + 0.08 * d, 0.431, z], [x + 0.116 * d, 0.532, z], 0.008);
       drum(0x442919, x + 0.08 * d, 0.435, z, 0.043, 0.008);
     }
   }
   function alley() {
-    const colors = [0x68b9bb, 0xe7ae56, 0xe88665, 0x8ccdc3, 0xf6d688];
-    const doors = [0x30774a, 0x62533a, 0x275d78, 0x713d32, teal];
-    const spans = [0.18, 0.225, 0.196, 0.24, 0.159];
-    let left = -width / 2;
-    spans.forEach((s, i) => {
-      const w = s * width,
-        x = left + w / 2,
-        c = colors[i]!,
-        door = doors[i]!;
-      left += w;
-      const h = [2.44, 2.78, 2.63, 2.32, 2.94][i]!;
-      box(c, x, h / 2, -1.33, w, h, 1.11);
-      tiledRoof(x, h + 0.244, -1.31, w + 0.03, 1.42, i === 3 ? 0x497277 : 0xad4933);
-      box(0x8e7664, x, 1.115, -0.555, w, 0.116, 0.63);
-      box(ivory, x, 1.16, -0.555, w, 0.056, 0.67);
-      for (const a of [-1, 1]) {
-        box(ivory, x + a * w * 0.46, 0.555, -0.725, 0.087, 1.11, 0.13);
-        box(c, x + a * w * 0.47, 1.79, -0.735, 0.082, 1.23, 0.12);
+    const timber = 0x764136, butter = 0xffdfa1;
+    const lane = Math.min(1.52, width * 0.207);
+    const wing = (width - lane) / 2;
+    const shop = wing * 0.56, home = wing - shop;
+    const bakery = -(lane + shop) / 2, coffee = -bakery;
+    const west = (home - width) / 2, east = -west;
+
+    // Leave a real gap between the houses. Paving recedes to a smaller door.
+    box(0x927968, 0, 0.017, -1.24, lane, 0.034, 2.48);
+    for (let i = 0; i < 6; i++) {
+      const z = -0.19 - i * 0.386;
+      box(i < 2 ? 0xd7bda0 : i < 4 ? 0xbc9f83 : 0xa3846b, 0, 0.036, z, lane - 0.09, 0.015, 0.37);
+    }
+    box(0xd39656, 0, 1.04, -2.43, lane + 0.18, 2.08, 0.32);
+    tiledRoof(0, 2.23, -2.38, lane + 0.22, 0.88);
+    shutter(0.06, 0.528, -2.228, lane * 0.52, 0.946, 0x25665a);
+    for (const d of [-1, 1]) {
+      box(0xdeb27b, d * (lane / 2 + 0.052), 1.02, -1.56, 0.12, 2.04, 1.6);
+      box(0x99674f, d * lane * 0.49, 0.15, -1.55, 0.055, 0.3, 1.58);
+      box(0x98765d, d * (lane / 2 - 0.081), 0.054, -1.17, 0.11, 0.032, 2.31);
+      shrub(d * lane * 0.343, 0.04, d > 0 ? -0.495 : -0.966, d > 0 ? 0.236 : 0.187);
+      box(0x365359, d * (lane / 2 - 0.035), 0.651, -0.435, 0.046, 1.302, 0.055);
+    }
+    box(0x365359, 0, 1.29, -0.435, lane, 0.049, 0.055);
+    panel(0, 1.235, -0.377, lane * 0.87, 0.321, 'HẺM 206', '#115798', '#fffcee');
+    wire(-lane / 2, lane / 2, 1.76, -1.78, 0.109);
+    for (let i = -1; i <= 1; i++) {
+      const x = i * lane * 0.244;
+      const h = 0.305 + 0.083 * (i + 1);
+      box([0xd75f49, 0xfff3d5, 0x408995][i + 1]!, x, 1.665 - h / 2, -1.763, lane * 0.191, h, 0.026, 0.065, i * 0.063);
+    }
+
+    // Different setbacks and rooflines for the four narrow houses.
+    for (const [x, w, h, front, c] of [
+      [west, home, 2.47, -0.54, 0x69b8a3],
+      [bakery, shop, 2.87, -0.765, 0xeab455],
+      [coffee, shop, 2.27, -0.84, 0xc77451],
+      [east, home, 2.85, -0.59, 0xf2ca83],
+    ] as const) {
+      box(c, x, h / 2, front - 0.77, w, h, 1.54);
+      if (x !== east) tiledRoof(x, h + 0.28, front - 0.63, w + 0.063, 1.78);
+      for (const d of [-1, 1])
+        box(butter, x + d * (w / 2 - 0.039), h / 2, front + 0.013, 0.071, h, 0.084);
+    }
+
+    // Mint townhouse with a fanlight and trailing paper flowers.
+    const radius = Math.min(0.38, home * 0.3);
+    arch(west, 0.647, -0.504, radius, ivory, 0x123f38);
+    for (const d of [-1, 1]) {
+      box(0x297252, west + d * radius * 0.56, 0.31, -0.466, radius * 0.81, 0.61, 0.055);
+      rod(0xc6ae6a, [west, 0.649, -0.441], [west + d * radius * 0.68, 0.65 + radius * 0.7, -0.441], 0.013);
+    }
+    box(ivory, west, 1.206, -0.392, home, 0.101, 0.455);
+    shutter(west, 1.77, -0.493, home * 0.57, 0.812, teal);
+    rail(west, 1.26, -0.18, home);
+    shrub(west - home * 0.326, 0, -0.19, 0.252);
+    for (let j = 0; j < 8; j++) {
+      const x = west + home * (0.24 - j * 0.083);
+      const y = 1.41 - 0.21 * Math.sin(j * 0.89);
+      rod(0x275533, [west, 1.34, -0.21], [x, y, -0.131], 0.018);
+      k.prop('PaperFlowers', x, -0.13, 1.38, j * 2.4, y);
+    }
+
+    // Bakery cart with a glass cabinet, stacked loaves and striped valance.
+    box(0x513526, bakery, 0.546, -0.734, shop * 0.85, 1.09, 0.069);
+    box(0xa03522, bakery, 0.166, -0.329, shop * 0.71, 0.312, 0.364);
+    for (const d of [-1, 1]) {
+      box(butter, bakery + d * shop * 0.342, 0.637, -0.154, 0.036, 0.645, 0.041);
+      rod(ink, [bakery + d * shop * 0.256, 0.094, -0.178], [bakery + d * shop * 0.256, 0.094, -0.102], 0.091);
+    }
+    for (let row = 0; row < 2; row++) {
+      const y = 0.321 + row * 0.198;
+      box(0x713c20, bakery, y, -0.343, shop * 0.691, 0.029, 0.226);
+      for (let j = -1; j <= 1; j++) {
+        const x = bakery + j * shop * 0.216;
+        orb(row ? 0xf6b146 : 0xf09d2a, x, y + 0.091, -0.189, shop * 0.101, 0.079, 0.094);
+        for (const offset of [-0.04, 0.04])
+          box(0xffeaad, x + offset * shop, y + 0.148, -0.132, 0.022, 0.06, 0.043, -0.65, -0.47);
       }
-      if (i % 2) {
-        box(0x40312a, x, 0.446, -0.75, w * 0.89, 0.88, 0.07);
-        for (let j = 0; j < 4; j++)
-          box(j % 2 ? 0xc79454 : 0x7b462a, x + (j - 1.5) * 0.21, 0.28, -0.64, 0.16, 0.55, 0.135);
-        panel(x, 0.93, -0.181, w * 0.89, 0.248, i === 1 ? 'BÁNH MÌ' : 'CÀ PHÊ', i === 1 ? '#bf351c' : '#165146');
-      } else {
-        shutter(x, 0.455, -0.733, w * 0.65, 0.84, door);
-        box(ivory, x, 0.965, -0.71, w * 0.79, 0.08, 0.18);
-      }
-      shutter(x, 1.707, -0.731, w * 0.56, 0.898, door);
-      for (const a of [-1, 1]) box(ivory, x + a * w * 0.307, 1.7, -0.681, 0.045, 0.965, 0.07);
-      rail(x, 1.18, -0.24, w);
-      if (i === 1 || i === 4) flag(x - 0.47, 1.33, -0.224, 1.13);
-      else shrub(x + 0.25, 1.18, -0.425, 0.235, true);
-      if (i === 0 || i === 4) shrub(x - 0.31, 0, -0.24, 0.24);
-    });
-    panel(0.03, 1.338, -0.191, 1.32, 0.325, 'HẺM 206', '#114ca1', '#ffffff', 0.49);
-    stools(-1.24, -0.22);
-    stools(1.31, -0.17);
-    steamOrigins.push(new THREE.Vector3(-1.65, 0.62, edge - 0.42));
-    const pole = -width * 0.29;
-    drum(0x847b6b, pole, 1.28, -0.09, 0.055, 2.56);
-    box(ink, pole, 2.335, -0.09, 0.69, 0.054, 0.084);
-    for (let j = 0; j < 3; j++) {
-      const y = 2.32 - j * 0.086;
+    }
+    panel(bakery, 0.867, -0.123, shop * 0.76, 0.283, 'BÁNH MÌ', '#ac321e', '#fff2b7');
+    shopAwning(bakery, 1.174, -0.348, shop * 0.958, 0xd34822);
+    box(ivory, bakery, 1.354, -0.51, shop, 0.09, 0.574);
+    rail(bakery, 1.39, -0.235, shop);
+    for (const a of [-1, 1]) shutter(bakery + a * shop * 0.202, 1.982, -0.717, shop * 0.288, 0.923, timber);
+    flag(bakery - shop * 0.27, 1.446, -0.202, 0.917);
+    shrub(bakery + shop * 0.306, 1.396, -0.457, 0.201);
+
+    // Low open café with timber shutters and a rolled bamboo blind.
+    box(0x362921, coffee, 0.568, -0.814, shop * 0.921, 1.13, 0.08);
+    for (const d of [-1, 1]) {
+      shutter(coffee + d * shop * 0.374, 0.498, -0.732, shop * 0.151, 0.896, teal);
+      const x = coffee + d * shop * 0.251;
+      rod(timber, [x, 1.184, -0.516], [x, 0.604, -0.516], 0.013);
+      drum(0xffac39, x, 0.607, -0.516, 0.109, 0.124, 0.048);
+    }
+    box(0x724027, coffee, 1.192, -0.51, shop, 0.069, 0.759);
+    for (let j = 0; j < 5; j++)
+      box(j % 2 ? 0xbd833d : 0xdfa75b, coffee, 1.163 - j * 0.051, -0.154, shop * 0.95, 0.049, 0.047);
+    panel(coffee, 1.043, -0.089, shop * 0.636, 0.282, 'CÀ PHÊ', '#144d41');
+    stools(coffee, -0.221);
+    steamOrigins.push(new THREE.Vector3(coffee - 0.08, 0.45, edge - 0.221));
+    box(0x293e38, coffee, 1.724, -0.796, shop * 0.796, 0.738, 0.065);
+    for (let i = -2; i <= 2; i++) box(butter, coffee + i * shop * 0.166, 1.725, -0.74, 0.045, 0.74, 0.061);
+    box(teal, coffee, 1.339, -0.355, shop, 0.233, 0.246);
+    for (let i = -1; i <= 1; i++) shrub(coffee + i * shop * 0.315, 1.454, -0.39, 0.215, i !== 0);
+
+    // Folding steel gate and a flat roof with a small shaded terrace.
+    box(0x174854, east, 0.529, -0.553, home * 0.812, 1.056, 0.053);
+    for (let j = 0; j < 6; j++) {
+      const x = east + (j - 2.5) * home * 0.123;
+      box(0x4e9792, x, 0.509, -0.498, 0.045, 1.02, 0.047);
+      for (const d of [-1, 1])
+        rod(0x93c6b3, [x - home * 0.06, 0.51 - d * 0.26, -0.468], [x + home * 0.06, 0.51 + d * 0.26, -0.468], 0.012);
+    }
+    box(ivory, east, 1.157, -0.429, home, 0.096, 0.406);
+    shutter(east, 1.777, -0.557, home * 0.685, 0.793, 0x3d7c75);
+    rail(east, 1.204, -0.224, home);
+    shrub(east - home * 0.288, 0, -0.195, 0.269);
+    box(ivory, east, 2.863, -1.255, home + 0.08, 0.104, 1.72);
+    rail(east, 2.91, -0.455, home);
+    drum(0x85a9b3, east, 3.162, -1.261, 0.292, 0.49);
+    for (const y of [2.973, 3.166, 3.36]) drum(0x456774, east, y, -1.261, 0.303, 0.027);
+    const pole = -lane / 2 - shop;
+    drum(0x847b6b, pole, 1.28, -0.09, 0.046, 2.56);
+    box(ink, pole, 2.335, -0.09, 0.45, 0.054, 0.084);
+    for (let j = 0; j < 2; j++) {
+      const y = 2.36 - j * 0.108;
       wire(-width / 2, pole, y, -0.09, 0.15);
       wire(pole, width / 2, y, -0.09, 0.215 + j * 0.047);
     }
-    // Bougainvillea cascading over the shared gallery.
-    for (let j = 0; j < 12; j++) {
-      const x = -width * 0.38 + Math.sin(j * 1.45) * 0.39;
-      const y = 1.22 + Math.cos(j * 2.31) * 0.21;
-      orb(leaves[j % 3]!, x, y, -0.21, 0.19);
-      orb(j % 2 ? 0xf32573 : 0xef639d, x, y + 0.068, -0.09, 0.117);
+  }
+  // Canvas drops over the front rail. Keep stripes within the shop's own bay.
+  function shopAwning(x: number, y: number, z: number, w: number, colour: number) {
+    const stripe = w / 9;
+    for (let i = -4; i <= 4; i++) {
+      const c = i % 2 ? 0xffedc8 : colour;
+      box(c, x + i * stripe, y, z, stripe, 0.034, 0.46, 0.41);
+      box(c, x + i * stripe, y - 0.126, z + 0.207, stripe, 0.082, 0.032);
     }
   }
+
   function cafe() {
     const w = width / 5;
-    box(0xd7b894, 0, 1.913, -1.375, width, 3.826, 0.78);
-    const signs = ['MỘC', 'CÀ PHÊ', '42', 'TRÀ SỮA', 'BÁNH NGỌT', 'GÁC NHỎ', 'CÀ PHÊ VỢT', 'MÂY', 'SÁCH', 'LÁ'];
-    const colors = ['#305545', '#aa361e', '#17485a', '#8d3950', '#5a3425'];
-    for (let floor = 0; floor < 4; floor++) {
-      const y = floor * 0.945;
-      box(ivory, 0, y + 0.022, -0.637, width + 0.07, 0.088, 0.735);
-      for (let j = 0; j < 5; j++) {
-        const x = (j - 2) * w,
-          n = floor * 5 + j;
-        const glass = [0x294751, 0x3e392e, 0x486365, 0x272830, 0x386556][(j + floor * 2) % 5]!;
-        box(glass, x, y + 0.5, -0.762, w - 0.1, 0.868, 0.412);
-        for (const a of [-1, 1]) {
-          box(0xcbab79, x + a * w * 0.19, y + 0.485, -0.539, 0.041, 0.87, 0.043);
-          if ((n + 1) % 3) box(0xffc567, x + a * 0.33, y + 0.65, -0.498, 0.11, 0.092, 0.08);
+    const walnut = 0x754031, cream = 0xffe8bb;
+    const walls = [0xe9b460, 0xbd6747, 0xf0cc8a, 0x90b5a1, 0xe99a75];
+    const glass = [0x174f49, 0x472e29, 0x193847, 0x234945, 0x593e38];
+    box(0xbfa283, 0, 1.94, -1.42, width, 3.88, 0.76);
+    // Street level. The building number belongs over the recessed entrance.
+    for (let j = 0; j < 5; j++) {
+      const x = (j - 2) * w;
+      box(walls[j]!, x, 0.55, -0.84, w, 1.1, 0.46);
+      box(cream, x - w / 2, 0.55, -0.48, 0.094, 1.1, 0.36);
+      if (j === 2) {
+        const r = Math.min(0.46, w * 0.29);
+        arch(x, 0.54, -0.556, r, ivory, 0x19343b);
+        for (let i = -2; i <= 2; i++) {
+          const a = i * Math.PI / 6;
+          rod(0xdbab5a, [x, 0.54, -0.496], [x + r * Math.sin(a), 0.54 + r * Math.cos(a), -0.496], 0.012);
         }
-        box(ivory, x - w * 0.5, y + 0.492, -0.612, 0.083, 0.95, 0.731);
-        if (floor > 0) rail(x, y + 0.05, -0.236, w, 0x435754);
-        if (floor === 0) {
-          panel(x, 0.62, -0.151, w - 0.086, 0.366, signs[j]!, colors[j]!);
-          if (j % 2 === 0) shrub(x + 0.5, 0.06, -0.412, 0.25);
-          if (j !== 2) stools(x, -0.145);
-        } else {
-          if (floor === 1)
-            panel(
-              x,
-              y + 0.41,
-              -0.174,
-              w * 0.78,
-              0.277,
-              signs[n]!,
-              colors[(j + 2) % 5]!,
-              j % 2 ? '#ffdc84' : '#fff5da',
-            );
-          for (const a of [-1, 1]) shrub(x + a * w * 0.32, y + 0.07, -0.42, 0.175 + (n % 3) * 0.035, n % 3 === 1);
-          if (n % 3 === 0) box(0xb8512e, x, y + 0.795, -0.383, w * 0.91, 0.055, 0.391, 0.42);
+        for (const d of [-1, 1]) {
+          box(walnut, d * r * 0.83, 0.26, -0.46, r * 0.3, 0.52, 0.08);
+          shrub(d * w * 0.374, 0, -0.18, 0.19);
+        }
+        for (let i = 0; i < 3; i++)
+          box(i % 2 ? 0xc39366 : cream, x, 0.03 + i * 0.046, -0.1 - i * 0.14, 2 * r, 0.06, 0.148);
+        panel(x, 1.12, -0.13, 0.59, 0.37, '42', '#124b57', '#ffe19a');
+        continue;
+      }
+      box(glass[j]!, x, 0.468, -0.583, w * 0.82, 0.92, 0.08);
+      for (const d of [-1, 1]) {
+        box(cream, x + d * w * 0.39, 0.46, -0.513, 0.05, 0.9, 0.08);
+        box(walnut, x + d * w * 0.16, 0.4, -0.52, 0.033, 0.8, 0.052);
+      }
+      if (j === 0 || j === 4) {
+        shopAwning(x, 0.89, -0.34, w * 0.91, j ? 0xd66d48 : 0x167566);
+        for (const d of [-1, 1]) shutter(x + d * w * 0.291, 0.36, -0.469, w * 0.15, 0.64, j ? walnut : teal);
+        if (j === 0) stools(x, -0.155);
+        else {
+          // Baguettes on the bakery counter.
+          box(0xa25c32, x, 0.168, -0.255, w * 0.64, 0.336, 0.25);
+          box(cream, x, 0.344, -0.246, w * 0.67, 0.043, 0.28);
+          for (let i = -2; i <= 2; i++) orb(0xe9962b, x + i * w * 0.103, 0.413, -0.245, 0.068, 0.065, 0.127);
+        }
+      } else if (j === 1) {
+        panel(x, 0.875, -0.223, w * 0.85, 0.32, 'CÀ PHÊ VỢT', '#80301d', '#ffedba');
+        for (const d of [-1, 1]) {
+          const lamp = x + d * w * 0.267;
+          rod(ink, [lamp, 0.93, -0.36], [lamp, 0.51, -0.36], 0.012);
+          drum(0xffbf51, lamp, 0.515, -0.36, 0.096, 0.106, 0.04);
+        }
+        stools(x, -0.17);
+      } else {
+        // An open bookshop with stacked spines under a little fascia.
+        panel(x, 0.9, -0.24, w * 0.56, 0.286, 'SÁCH', '#194c41');
+        const spines = [0xe6ab48, 0xe58b61, 0xffedc2, 0x4ba297, 0xb8432e];
+        for (let row = 0; row < 2; row++) {
+          const y = 0.09 + row * 0.265;
+          box(walnut, x, y, -0.32, w * 0.68, 0.058, 0.286);
+          for (let i = -5; i <= 5; i++) {
+            const h = 0.138 + ((i + 5 + row) % 4) * 0.026;
+            box(spines[(i + 5 + row * 2) % 5]!, x + i * w * 0.056, y + h / 2 + 0.03, -0.296, w * 0.05, h, 0.132);
+          }
         }
       }
     }
-    box(ivory, width / 2, 1.91, -0.632, 0.1, 3.82, 0.76);
-    box(ivory, 0, 3.84, -0.96, width + 0.15, 0.1, 1.68);
-    for (const d of [-1, 1]) {
-      flag(d * 2.43 - 0.26, 1.58, -0.282, 0.87);
-      steamOrigins.push(new THREE.Vector3(d * w, 0.48, edge - 0.16));
+
+    // The repeated concrete frame ties the apartment together. Each tenant
+    // has a different window treatment, railing, plants and depth.
+    for (let floor = 0; floor < 3; floor++) {
+      const y = 1.09 + floor * 0.94;
+      for (let j = 0; j < 5; j++) {
+        const x = (j - 2) * w;
+        const style = (j + floor * 2) % 5;
+        const front = style % 2 ? -0.34 : -0.22;
+        box(cream, x, y, (front - 1.07) / 2, w, 0.096, 1.07 + front);
+        box(walls[style]!, x, y + 0.49, -0.955, w, 0.91, 0.2);
+        box(cream, x - w / 2, y + 0.47, -0.62, 0.09, 0.94, 0.78);
+        box(glass[style]!, x, y + 0.46, -0.817, w * 0.69, 0.802, 0.1);
+        for (const d of [-1, 1]) {
+          if (style === 1 || style === 3)
+            shutter(x + d * w * 0.264, y + 0.51, -0.748, w * 0.185, 0.62, style === 1 ? teal : walnut);
+          else box(cream, x + d * w * 0.15, y + 0.46, -0.746, 0.036, 0.8, 0.047);
+        }
+        if (style === 1 || style === 4) {
+          box(style === 1 ? 0xb25635 : teal, x, y + 0.175, front, w * 0.95, 0.25, 0.066);
+          box(cream, x, y + 0.318, front, w, 0.048, 0.104);
+        } else rail(x, y + 0.05, front, w, 0x374e48);
+        shrub(x + (style % 2 ? -1 : 1) * w * 0.31, y + 0.05, front - 0.157, 0.245, style % 2 === 0);
+        if (style === 0 || style === 3)
+          k.prop('PaperFlowers', x - w * 0.22, front + 0.04, 1.41, j, y + 0.317);
+        if (style === 2) shopAwning(x, y + 0.789, -0.522, w * 0.85, 0xc56a3a);
+        if (floor === 2 && j === 2)
+          panel(x + 0.09 * w, y + 0.255, front + 0.13, w * 0.63, 0.295, 'GÁC NHỎ', '#21495b');
+      }
     }
+    box(cream, width / 2, 1.955, -0.62, 0.09, 3.91, 0.78);
+    box(cream, 0, 3.94, -0.96, width + 0.15, 0.12, 1.68);
+    // Rooftop shade trellis, recessed terrace and water tank visible in portrait.
+    box(0x9b654e, 0, 4.01, -0.97, width - 0.18, 0.045, 1.43);
+    rail(0, 4.02, -0.196, width - 0.14, teal);
+    for (let i = 0; i < 9; i++)
+      box(walnut, -w * 1.94 + (i * w) / 6, 4.36, -0.9, 0.068, 0.059, 1.18);
+    for (const z of [-0.38, -1.41]) {
+      box(walnut, -w * 1.27, 4.306, z, w * 1.47, 0.075, 0.072);
+      for (const a of [-1.9, -0.64]) box(walnut, w * a, 4.16, z, 0.069, 0.32, 0.069);
+    }
+    for (const a of [0.1, 0.48, 1.11, 2.05]) shrub(w * a, 4.036, -0.49, 0.26, a < 1);
+    drum(0x99afb5, w * 1.61, 4.294, -1.07, 0.33, 0.52, 0.319, 16);
+    for (const y of [4.09, 4.3, 4.54]) drum(0x516971, w * 1.61, y, -1.07, 0.34, 0.036, 0.34, 16);
+    flag(-w - 0.27, 1.41, -0.346, 0.88);
+    steamOrigins.push(new THREE.Vector3(-w, 0.48, edge - 0.17));
   }
   function postOffice() {
     const ochre = 0xe3a441;
@@ -307,18 +452,13 @@ export function buildStreets(
     panel(0, 0.727, -0.109, 1.883, 0.31, 'BƯU ĐIỆN', '#0c4a47', '#ffdc81');
     for (const d of [-1, 1]) {
       const x = d * 1.22;
-      box(red, x, 0.307, -0.12, 0.333, 0.61, 0.294);
-      box(0xe24a28, x, 0.642, -0.12, 0.384, 0.085, 0.333);
-      box(ink, x, 0.49, 0.034, 0.212, 0.056, 0.018);
-      box(ivory, x, 0.327, 0.038, 0.199, 0.102, 0.012);
+      k.prop('Postbox', x, -0.13, 1, -d * 0.17);
     }
   }
 
   function lantern(x: number, y: number, z: number, r: number, c: number) {
-    drum(gold, x, y, z, r * 0.365, r * 2.29);
-    orb(c, x, y, z, r, r * 1.22, r);
-    drum(0xffb32b, x, y - r * 1.51, z, 0.024, 0.14);
-    orb(0xffac3b, x - r * 0.225, y + r * 0.41, z + r * 0.685, r * 0.225);
+    const honey = c === gold || c === 0xff8e0d || c === 0xffa115;
+    k.prop(honey ? 'SilkHoney' : 'SilkRed', x, z, r, x, y);
   }
   function choLon() {
     const w = width / 4;
@@ -385,14 +525,13 @@ export function buildStreets(
     const x = (j - (count - 1) / 2) * 1.65;
     if (theme === 'market') {
       box(0x98633d, x, 0.254, -1.352, 1.521, 0.489, 0.85);
-      for (const d of [-1, 1]) rod(ink, [x + d * 0.686, 0, -1.64], [x + d * 0.686, 1.456, -1.64], 0.027);
-      for (let a = 0; a < 7; a++) {
-        const cloth = a % 2 ? ivory : j % 2 ? 0x087766 : 0xd53325;
-        const stripe = x + (a - 3) * 0.22;
-        box(cloth, stripe, 1.273, -1.44, 0.22, 0.067, 1.252, 0.33);
-        box(cloth, stripe, 1.017, -0.851, 0.22, 0.128, 0.046);
-        orb(cloth, stripe, 0.958, -0.851, 0.115, 0.084, 0.026);
+      for (const d of [-1, 1]) {
+        const post = x + d * 0.686;
+        rod(ink, [post, 0, -1.64], [post, 1.287, -1.64], 0.027);
+        rod(ink, [post, 1.182, -1.64], [post, 1.056, -0.894], 0.016);
       }
+      k.prop(j % 2 ? 'JadeCanvas' : 'ChilliCanvas', x, 0, 1);
+      rod(ink, [x - 0.71, 1.056, -0.894], [x + 0.71, 1.056, -0.894], 0.023);
       const baskets = ['DragonfruitFar', 'MelonsFar', 'MangoesFar', 'OrangesFar'];
       for (let a = -1; a <= 1; a++)
         k.prop(baskets[(a + j + 1) % baskets.length]!, x + a * 0.493, -0.585, 1, j * 0.45);
@@ -400,30 +539,35 @@ export function buildStreets(
     } else if (theme === 'cafe') {
       stools(x, -0.724);
       drum(ink, x, 0.588, -1.21, 0.025, 1.175);
-      drum(j % 2 ? 0xe78638 : teal, x, 1.258, -1.21, 0.736, 0.363, 0.061, 8);
-      drum(ivory, x, 1.35, -1.21, 0.411, 0.186, 0.058, 8);
+      k.prop(j % 2 ? 'CafeSaffron' : 'CafeTeal', x, -1.21, 1, j * 0.64);
       shrub(x - 0.512, 0, -1.866, 0.34);
     } else if (theme === 'downtown') {
       box(0x826456, x, 0.123, -1.256, 1.556, 0.239, 1.19);
       box(0x688633, x, 0.266, -1.256, 1.464, 0.062, 1.112);
-      drum(0x63422a, x, 0.866, -1.26, 0.098, 1.41);
-      for (let a = 0; a < 8; a++)
-        orb(
-          leaves[a % 3]!,
-          x + 0.298 * Math.cos(a * 2.4),
-          1.323 + 0.077 * a,
-          -1.26 + 0.326 * Math.sin(a * 2.4),
-          0.51,
-          0.44,
-          0.49,
-        );
+      k.streetTree(x, -1.26, 2.18, j + 2);
       for (let a = -1; a <= 1; a++) box(0xb76e32, x, 0.256, -0.401 + 0.103 * a, 0.913, 0.061, 0.078);
       for (const d of [-1, 1]) box(ink, x + d * 0.344, 0.121, -0.401, 0.056, 0.24, 0.27);
     } else {
       const h = 1.674 + 0.47 * (j % 3);
       box(theme === 'sunset' ? 0xe39b5e : [0x7db5ad, 0xeeb864, 0xf2c795][j % 3]!, x, h / 2, -1.492, 1.573, h, 1.242);
-      tiledRoof(x, h + 0.259, -1.472, 1.645, 1.491);
-      shutter(x, 0.583, -0.848, 1.082, 0.938, teal);
+      if (j % 3 === 1) {
+        box(ivory, x, h, -1.452, 1.624, 0.105, 1.376);
+        box(0xa3694e, x, h + 0.064, -1.446, 1.45, 0.038, 1.21);
+        rail(x, h + 0.089, -0.84, 1.54);
+        shrub(x + 0.39, h + 0.084, -1.155, 0.3, true);
+        shrub(x - 0.34, h + 0.084, -1.25, 0.25);
+      } else {
+        tiledRoof(x, h + 0.259, -1.472, 1.645, 1.491, j % 3 ? 0x7a372a : 0xbd5530);
+      }
+      shutter(x, 0.583, -0.848, 1.082, 0.938, j % 2 ? 0x793d2f : teal);
+      if (j % 3 === 2) {
+        box(ivory, x, 1.413, -0.642, 1.571, 0.083, 0.59);
+        rail(x, 1.452, -0.366, 1.53);
+        for (const d of [-1, 1]) {
+          shutter(x + d * 0.341, 1.93, -0.854, 0.469, 0.716, teal);
+          shrub(x + d * 0.497, 1.455, -0.61, 0.219, d > 0);
+        }
+      }
       if (theme === 'sunset') {
         for (const a of [-1, 0, 1]) lantern(x + a * 0.46, 1.252, -0.534, 0.218, a ? red : gold);
       } else {
@@ -453,15 +597,7 @@ export function buildStreets(
       const z = depth * 0.287;
       box(0x866553, side + 0.48, 0.115, z, 0.546, 0.222, 1.37);
       for (let t = -1; t <= 1; t++) {
-        orb(leaves[t + 1]!, side + 0.48, 0.31, z + t * 0.437, 0.29, 0.256, 0.34);
-        for (let a = -1; a <= 1; a++)
-          orb(
-            theme === 'sunset' ? 0xff7d25 : 0xf85984,
-            side + 0.48 + 0.109 * a,
-            0.521,
-            z + t * 0.437 + a * 0.068,
-            0.085,
-          );
+        k.prop('Ixora', side + 0.48, z + t * 0.437, 0.91, t * 1.6, 0.11);
       }
     }
   }

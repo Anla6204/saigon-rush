@@ -47,11 +47,11 @@ export class StreetKit {
   }
 
   // Preserve Blender's smooth normals and vertex paint, batching every stall in one mesh.
-  prop(name: string, x: number, z: number, scale: number, yaw = 0) {
+  prop(name: string, x: number, z: number, scale: number, yaw = 0, y = 0) {
     const source = marketModels.get(name);
     if (!source) return;
     const part = source.clone();
-    part.scale(scale, scale, scale).rotateY(yaw).translate(x, 0, z).applyMatrix4(this.section);
+    part.scale(scale, scale, scale).rotateY(yaw).translate(x, y, z).applyMatrix4(this.section);
     this.props.push(part);
   }
 
@@ -196,7 +196,11 @@ export class StreetKit {
       ctx.font = '800 79px "Be Vietnam Pro", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, 256, 68, 452);
+      // The atlas is 4:1. Compensate narrow plaques before mapping to the plane.
+      ctx.translate(256, 68);
+      const stretch = Math.min(4, Math.max(1, (4 * h) / w));
+      ctx.scale(stretch, 1);
+      ctx.fillText(text, 0, 0, 452 / stretch);
     }
     ctx.restore();
     for (const [u, v] of [

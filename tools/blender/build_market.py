@@ -59,7 +59,7 @@ def finish(name):
     # A simplified variant for the side stalls and smaller background figures.
     if name == 'Ixora':
         obj.modifiers.new('Foliage', 'DECIMATE').ratio = .46
-    elif name != 'DragonfruitSeller':
+    elif name in ('Dragonfruit','Oranges','Mangoes','Melons'):
         lod = obj.copy()
         lod.name = name + "Far"
         bpy.context.collection.objects.link(lod)
@@ -79,12 +79,12 @@ def tray(x, y, z, size, n):
     loft(rim,n,paint,lambda r,t: (x+size*r[1]*cos(t), y+size*r[0], z+size*r[1]*sin(t)*.86))
 
 
-def leaf(x,y,z,a,size,paint):
+def leaf(x,y,z,a,size,paint,vein='8ba92d'):
     # Almond-shaped leaves with a raised midrib.
     start=len(verts)
     for u,v,h in [(0,0,0),(.43,-.28,.12),(.47,0,.25),(.46,.28,.13),(1,0,.24)]:
         verts.append((x+size*(u*cos(a)-v*sin(a)), -z-size*(u*sin(a)+v*cos(a)), y+size*h))
-        colors.append('8ba92d' if v==0 and u<1 else paint)
+        colors.append(vein if v==0 and u<1 else paint)
     for tri in [(0,2,1),(0,3,2),(1,2,4),(2,3,4)]:
         faces.append(tuple(start+i for i in tri))
 
@@ -207,6 +207,113 @@ def dragonfruit_seller():
 
 
 dragonfruit_seller()
+
+# Street furniture in the same vertex-colour atlas. No textures or extra materials.
+def lantern(name, palette, pear):
+    rows = [(-1,.29),(-.83,.54),(-.54,.78),(-.03,.96),(.48,1),(.85,.72),(1,.3)] if pear else [
+        (-.84,.38),(-.76,.64),(-.56,.88),(0,1),(.56,.88),(.76,.64),(.84,.38)]
+    def cloth(j,i):
+        return palette[0 if j in (0,6) else 1 if i%2 else 2]
+    loft(rows,16,cloth,lambda r,t:(cos(t)*r[1],r[0],sin(t)*r[1]))
+    for d in (-1,1):
+        h = d*rows[-1][0]
+        form('c58127',[(h-.08,0,0,.36,.36),(h+.08,0,0,.36,.36)],8)
+    form('dd391d',[(-1.74,0,0,.156,.156),(-1.29,0,0,.079,.079),(-.87,0,0,.04,.04)],6)
+    finish(name)
+
+
+lantern('SilkRed',['a01c15','db1e15','ff7731'],False)
+lantern('SilkHoney',['c26211','ff9c19','ffe77e'],True)
+
+
+def parasol(name,colour):
+    # Eight fabric panels, with a curved scallop between ribs.
+    def cloth(row,t):
+        r,y,drop = row
+        return (r*cos(t),y-drop*(1-cos(8*t)),r*sin(t))
+    loft([(.68,1.025,.04),(.744,1.071,.065),(.734,1.121,.044),
+          (.537,1.265,.017),(.21,1.402,.007),(.026,1.45,0)],32,
+         lambda j,i: 'ffebbe' if i%8 in (1,2,3) else colour,cloth)
+    form('603c27',[(1.434,0,0,.042,.042),(1.509,0,0,.024,.024)],8)
+    finish(name)
+
+
+parasol('CafeTeal','087568')
+parasol('CafeSaffron','ed642b')
+
+
+def mailbox():
+    def contour(row,t):
+        y,w,d=row
+        def corner(v):
+            return (1 if v>=0 else -1)*abs(v)**.38
+        return (corner(cos(t))*w,y,corner(sin(t))*d)
+    rows=[(0,.198,.164),(.067,.198,.164),(.096,.165,.143),(.541,.165,.143),
+          (.565,.194,.171),(.613,.192,.167),(.68,.13,.137),(.718,.066,.076)]
+    loft(rows,16,lambda j,i:['392c23','533533','ac241c','cf3320','8a231c','e94025','fa562b','ff8241'][j],contour)
+    stroke('fbc467',[(-.125,.508,.145,.011),(.125,.508,.145,.011)],6)
+    stroke('39261e',[(-.102,.464,.144,.026),(.102,.464,.144,.026)],6)
+    for d in (-1,1):
+        stroke('ffe7a8',[(d*.093,.344,.145,.012),(0,.281,.151,.011)])
+    a,b = -.096,.096
+    for y in [.216,.346]:
+        stroke('ffe7a8',[(a,y,.144,.009),(b,y,.144,.009)])
+    for x in (a,b):
+        stroke('ffe7a8',[(x,.216,.144,.009),(x,.346,.144,.009)])
+    finish('Postbox')
+
+
+mailbox()
+
+
+def bougainvillea():
+    for j in range(5):
+        t=j*2.4
+        x,z=cos(t)*.082,sin(t)*.06
+        leaf(x,0,z,t,.142,'177753' if j%2 else '6eae43')
+        for a in range(3):
+            angle=t+TAU*a/3
+            leaf(x,.048,z,angle,.092,'ff4582' if j%2 else 'd92662','ff89ac')
+        leaf(x,.061,z,t,.037,'ffda7b','ffd054')
+    finish('PaperFlowers')
+
+
+bougainvillea()
+
+
+# Small balcony planters use folded leaves and a single clay profile.
+form(lambda j,i: ['793720','ba5c35','f5ac62','682c23'][j],
+     [(y,0,0,r,r) for y,r in [(0,.104),(.156,.153),(.2,.17),(.203,.142)]],8)
+for j in range(13):
+    a = j*2.4
+    leaf(.04*cos(a),.205+j*.016,.04*sin(a),a,.252-.012*j,
+         ['126449','208457','73a926'][j%3])
+stroke('28734a',[(0,.183,0,.048),(0,.425,0,.018)],5)
+finish('Balcony')
+
+
+# Hemmed canvas panels with a rolled, scalloped edge over the fruit counter.
+def awning(name, stripe):
+    for j in range(7):
+        start = len(verts)
+        cloth = stripe if j%2==0 else 'ffefcc'
+        for depth, height, shade in [(-2.03,1.48,'a3704b'),(-1.78,1.36,cloth),
+                (-1.36,1.19,cloth),(-.91,1.102,cloth),(-.846,1.076,cloth),
+                (-.84,1.024,cloth),(-.834,.982,cloth)]:
+            for i in range(7):
+                dip = sin(i*pi/6)
+                y = height - dip*(.08 if depth>-.84 else .012)
+                verts.append(((j-3.5+i/6)*.22,-depth,y))
+                colors.append(shade)
+                b = len(verts)-1
+                if b-start>=7 and i:
+                    faces.append((b-8,b-1,b,b-7))
+    finish(name)
+
+
+awning('ChilliCanvas','ca3420')
+awning('JadeCanvas','0d786b')
+
 target=Path.cwd() / 'public/assets/models/market.glb'
 bpy.ops.export_scene.gltf(filepath=str(target),export_format='GLB',export_vertex_color='ACTIVE',
     export_all_vertex_colors=True,export_materials='NONE',export_yup=True,export_apply=True)

@@ -25,3 +25,9 @@ Bảng ghi lại phần việc AI hỗ trợ, phản hồi của người thiế
 2026-12-16 · Codex dựng xe tay ga, tài xế và xe giao hàng bằng BMesh (tools/blender/scooter.py), tạo tán cây bằng Three.js. Tham khảo tỉ lệ xe từ https://hondaphucthanh.vn/honda-vision-2025-mau-moi-nhat/ . Kiểm tra Blender riêng, Three.js và Playwright. Không dùng thêm Tripo.
 
 Chợ Bến Thành · Tripo tạo mẫu cô bán xoài đội nón ở cửa đông, Codex xử lý GLB cho Three.js. Cô bán thanh long ở cửa tây, giỏ trái cây và chậu hoa được dựng bằng mã Blender trong tools/blender/build_market.py.
+
+Codex dựng thêm các mẫu mái bạt, hoa giấy, dù quán, thùng thư và lồng đèn bằng Blender, ghép vào cảnh Three.js và kiểm tra qua Playwright.
+
+Codex chỉnh mặt tiền Phố cà phê, mái che, lối vào 42 và ban công bằng Three.js. Kiểm tra hình ảnh bằng Playwright ở hai kích thước.
+
+Codex dựng lại Hẻm 206 trong SaigonStreets.ts với lối hẻm lát nền, xe bánh mì, quán cà phê và bốn mặt tiền. Kiểm tra bằng Playwright.
