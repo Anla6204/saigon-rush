@@ -7,3 +7,9 @@ tools/*
 !tools/campaignPlugin.ts
 *.log
 .DS_Store
+.codex
+.env*
+public/audio/Chợ Bến Thành.mp3
+public/audio/Hột gà nướng.mp3
+public/audio/trống múa lân.mp3
+public/audio/ve chai.mp3
