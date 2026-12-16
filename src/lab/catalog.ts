@@ -16,7 +16,13 @@ export interface Chapter {
   name: string;
   items: Item[];
 }
+export interface PersonalCampaign {
+  revision: string;
+  rows: { level: LevelData; labKey?: string; score: number }[];
+}
 export interface Catalog {
+  // Stored with drafts so applying a selection is one atomic IndexedDB write.
+  campaign?: PersonalCampaign;
   chapters: Chapter[];
   version: number;
 }
@@ -83,7 +89,7 @@ export function writeCatalog(db: IDBDatabase, value: Catalog) {
       value.version++;
       resolve();
     };
-    tx.onabort = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? Error('Dữ liệu đã đổi ở tab khác. Hãy tải lại trang.'));
   });
 }
 

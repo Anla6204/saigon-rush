@@ -7,6 +7,11 @@
 
 import { LevelData, LevelManifest, LevelManifestEntry, validateLevelData } from '../core';
 
+import { openCatalog, readCatalog, type PersonalCampaign } from '../lab/catalog';
+
+export const localEditor = import.meta.env.DEV && import.meta.env.MODE !== 'device'
+  && typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
 export interface LevelProgressRecord {
   completed: boolean;
   bestPeakDock: number;
@@ -32,6 +37,8 @@ export function blankLevel(): LevelData {
 }
 export class LevelLoader {
   private manifest: LevelManifest | null = null;
+  private original?: LevelManifest;
+  public campaignRevision?: string;
   private cache = new Map<string, LevelData>();
 
   public async loadManifest(): Promise<LevelManifest> {
@@ -44,8 +51,37 @@ export class LevelLoader {
     if (!data || !Array.isArray(data.levels)) {
       throw new Error('levels/manifest.json has no valid level entries.');
     }
+    this.original = data;
     this.manifest = data;
-    return data;
+    if (!localEditor && !(import.meta.env.MODE === 'device' && location.pathname.endsWith('/auto/'))) {
+      try {
+        const db = await openCatalog();
+        try {
+          const { campaign } = await readCatalog(db);
+          if (campaign) this.useCampaign(campaign);
+        } finally {
+          db.close();
+        }
+      } catch {
+        // Private browsing or unavailable storage must not prevent the original game from loading.
+      }
+    }
+    return this.manifest;
+  }
+
+  public useCampaign(campaign?: PersonalCampaign) {
+    if (!campaign) {
+      this.replaceManifest(this.original!);
+      this.campaignRevision = undefined;
+      return;
+    }
+    const levels = campaign.rows.map(({ level, labKey, score }) => ({
+      id: level.id, name: level.name, theme: level.theme, subtitle: level.subtitle,
+      file: '', labKey, score,
+    }));
+    this.replaceManifest({ version: 1, levels });
+    for (const { level } of campaign.rows) this.cache.set(level.id, level);
+    this.campaignRevision = campaign.revision;
   }
 
   public replaceManifest(manifest: LevelManifest) {

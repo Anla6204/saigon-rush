@@ -29,7 +29,7 @@ Tôi sẽ đo độ ổn định khung hình và nhiệt độ khi chơi lâu tr
 
 ## Chạy và kiểm tra
 
-Dùng Node.js 22. Chạy `npm ci`, sau đó `npm run dev` và mở [localhost:5173](http://localhost:5173). Trên [bản chơi trực tuyến](https://saigonrush.devcare.io.vn/), chọn **Puzzle Lab → Tạo màn** để tự xếp xe, hoặc mở màn có sẵn làm mẫu. Chọn **Chơi thử** để kiểm tra và **Lưu** để giữ bản nháp trong trình duyệt. Bạn có thể xuất JSON. Các thay đổi này không ảnh hưởng chiến dịch chính.
+Dùng Node.js 22. Chạy `npm ci`, sau đó `npm run dev` và mở [localhost:5173](http://localhost:5173). Trên [bản chơi trực tuyến](https://saigonrush.devcare.io.vn/), chọn **Puzzle Lab → Tạo màn** để tự xếp xe, hoặc mở màn có sẵn làm mẫu. Chọn **Chơi thử** để kiểm tra và **Lưu** để giữ bản nháp trong trình duyệt. Chọn bản nháp rồi nhấn **Áp dụng** để chơi trong chiến dịch riêng. Thêm, sửa và xóa màn chỉ ảnh hưởng tới hồ sơ trình duyệt hiện tại trên trang này. Vào **Puzzle Lab → … → Khôi phục chiến dịch gốc** để đặt lại danh sách. Hãy xuất JSON trước khi đổi máy hoặc xóa dữ liệu trang web.
 
 Trên máy phát triển, để thêm màn vào chiến dịch mà không sửa mã, vào **Puzzle Lab → Tạo màn → Phân tích → Chơi thử**. Quay lại Lab, **Lưu**, chọn màn chờ duyệt rồi **Áp dụng**. Lab ghi lại các tệp JSON và sắp xếp chiến dịch theo độ khó. Build lại để phát hành thay đổi.
 

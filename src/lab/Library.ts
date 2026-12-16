@@ -3,9 +3,9 @@ import { drawCurve } from './curvePanel';
 import { gaps, recommendedCount } from './curve';
 import { type DifficultyReport } from '../core/difficulty';
 import { lessonsFor, lessonTitles, type Lesson } from '../levels/tutorial';
-import { blankLevel, type LevelLoader } from '../levels/levelLoader';
+import { blankLevel, localEditor, type LevelLoader } from '../levels/levelLoader';
 import type { SavedScreen } from './catalog';
-import { type LevelData } from '../core';
+import { type LevelData, validateLevelData } from '../core';
 import { openCatalog, readCatalog, writeCatalog, draftSafe, type Catalog, type Item } from './catalog';
 import { automaticRecipe, bridgeRecipe, nextRange, rangedRecipe, signature, type Recipe, type Candidate } from './production';
 import { themes, art } from './pieces';
@@ -32,10 +32,6 @@ function preview(l: LevelData) {
     })
     .join('')}${(l.garages??[]).map(g=>`<div style="grid-area:${g.y+1}/${g.x+1};background:#106965;color:white;font-size:8px;text-align:center">G</div>`).join('')}</div>`;
 }
-// Only the local Vite editor has a campaign writer. Public Lab saves browser-local copies.
-export const canPublishCampaign = import.meta.env.DEV && import.meta.env.MODE !== 'device'
-  && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-
 export class Library {
   private dialog = document.createElement('dialog');
   private db?: IDBDatabase;
@@ -85,6 +81,8 @@ export class Library {
     try {
       this.db = await openCatalog();
       this.data = await readCatalog(this.db);
+      if (!localEditor && this.data.campaign?.revision !== this.loader.campaignRevision)
+        this.loader.useCampaign(this.data.campaign);
       const entries = this.loader.getManifestEntries();
       this.live = await Promise.all(
         entries.map(async (entry, i) => ({ key: entry.id, level: await this.loader.loadLevelByIndex(i) })),
@@ -267,8 +265,51 @@ export class Library {
       box.showModal();
     });
   }
+  private personalCampaign(changes: Item[], remove: string[]) {
+    if (changes.length > 50 || (!changes.length && !remove.length)) throw Error('Chọn từ 1 đến 50 màn.');
+    const entries = this.loader.getManifestEntries();
+    const current = this.live.filter(item => !remove.includes(item.key));
+    if (changes.some(c => c.target && !current.some(item => item.key === c.target)))
+      throw Error('Màn gốc đã bị thay đổi hoặc xóa. Hãy lưu thành màn mới.');
+    const revised = current.map(item => changes.find(c => c.target === item.key) ?? item);
+    const items = [...revised, ...changes.filter(c => !c.target)];
+    const seen = new Map<string, string>();
+    const rows = items.map(item => {
+      const changed = changes.includes(item);
+      const previous = entries.find(e => e.id === item.key);
+      const report = this.results.get(item.key);
+      const score = report?.status === 'solvable' ? report.score : previous?.score;
+      if (score === undefined || !validateLevelData(item.level).valid)
+        throw Error('Chưa xác minh lời giải cho ' + item.level.name);
+      const layout = signature(item.level);
+      if (seen.has(layout)) throw Error(item.level.name + ' trùng bố cục với ' + seen.get(layout));
+      seen.set(layout, item.level.name);
+      // Fresh IDs isolate progress and stars from the original campaign and earlier revisions.
+      const id = changed ? 'personal-' + item.key : item.key;
+      return { level: { ...item.level, id }, labKey: changed ? item.key : previous?.labKey, score };
+    });
+    rows.sort((a, b) => a.score - b.score);
+    rows.forEach(({ level }, i) => { level.order = i + 1; });
+    return { revision: uid(), rows };
+  }
+
+  private async restoreOriginal() {
+    if (localEditor || !this.data.campaign) return;
+    if (!await this.ask('Khôi phục chiến dịch gốc?', 'Thay danh sách đang chơi bằng các màn gốc. Màn tự tạo đã áp dụng sẽ bị gỡ. Bản nháp vẫn được giữ. Hãy xuất JSON trước nếu cần.', 'Khôi phục')) return;
+    const next = structuredClone(this.data);
+    delete next.campaign;
+    for (const item of next.chapters.flatMap(c => c.items)) delete item.target;
+    try {
+      await writeCatalog(this.db!, next);
+      this.loader.useCampaign();
+      this.dialog.close();
+    } catch (err) {
+      this.warn(err instanceof Error ? err.message : 'Không thể khôi phục.');
+    }
+  }
+
   private async publish(remove: string[] = []) {
-    if (!canPublishCampaign) return;
+
     const d = this.dialog;
     const changes = remove.length ? [] : this.pending.filter((item) => this.active.has(item.key));
     const count = this.live.length - remove.length + changes.filter((c) => !c.target).length;
@@ -278,28 +319,36 @@ export class Library {
             : 'Xóa cả ' + remove.length + ' màn trong game?',
           'Các màn chờ duyệt vẫn được giữ lại.', 'Xóa ' + remove.length + ' màn')
       : await this.ask('Áp dụng ' + changes.length + ' thay đổi?',
-          'Game sẽ có ' + count + ' màn, xếp từ dễ đến khó.', 'Áp dụng', false);
+          (localEditor ? 'Game' : 'Chỉ trình duyệt này') + ' sẽ có ' + count + ' màn, xếp từ dễ đến khó.', 'Áp dụng', false);
     if (!accepted) return;
     d.inert = true;
     this.warn('Đang xác minh và ghi chiến dịch…');
     try {
-      const res = await fetch('/__campaign', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ expected: this.loader.getManifestEntries(), changes, remove }),
-      });
-      const manifest = await res.json();
-      if (!res.ok) throw Error(manifest.error || 'Chỉ áp dụng trên máy phát triển.');
-      this.loader.replaceManifest(manifest);
-      for (const chapter of this.data.chapters) {
+      const next = structuredClone(this.data);
+      for (const chapter of next.chapters) {
         chapter.items = chapter.items.filter((item) => !changes.some((c) => c.key === item.key));
         for (const item of chapter.items) if (item.target && remove.includes(item.target)) delete item.target;
       }
-      try {
-        await writeCatalog(this.db!, this.data);
-      } catch {
-        /* manifest labKey suppresses already published rows on reload */
+      if (localEditor) {
+        const res = await fetch('/__campaign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ expected: this.loader.getManifestEntries(), changes, remove }),
+        });
+        const manifest = await res.json();
+        if (!res.ok) throw Error(manifest.error || 'Chỉ áp dụng trên máy phát triển.');
+        this.loader.replaceManifest(manifest);
+        try {
+          await writeCatalog(this.db!, next);
+        } catch {
+          // The updated manifest also identifies previously published drafts.
+        }
+      } else {
+        next.campaign = this.personalCampaign(changes, remove);
+        await writeCatalog(this.db!, next);
+        this.loader.useCampaign(next.campaign);
       }
+      this.data = next;
       this.active.clear();
       this.focusKey = undefined;
       this.live = await Promise.all(
@@ -348,15 +397,15 @@ export class Library {
       <nav><button id="new-level">＋ Tạo màn</button><button class="lib-main" id="batch">Tạo hàng loạt</button></nav>
       <div class="lib-status" role="status"></div>
       <div class="admin-list">
-      ${!canPublishCampaign ? '<p>Màn bạn tạo được lưu trong trình duyệt này. Chiến dịch chính vẫn giữ nguyên.</p>' : ''}
+      ${!localEditor ? '<p>Áp dụng và xóa màn chỉ thay đổi chiến dịch trong trình duyệt này.</p>' : ''}
       <button id="playtest-stats">Thống kê chơi thử <span aria-hidden="true">›</span></button>
       <details id="curve" ${this.curveOpen ? 'open' : ''}></details>
       <h3>Trong game · ${this.live.length} màn</h3>
       ${this.live.map(row).join('') || '<p>Chưa có màn nào được áp dụng.</p>'}
-      ${pending.length ? `<h3 id="queued">${canPublishCampaign ? 'Chờ duyệt' : 'Bản nháp của bạn'} · ${pending.length} <button id="select-all">Chọn / bỏ tất cả</button></h3>${pending.map((p, i) => row(p, this.live.length + i)).join('')}` : ''}
+      ${pending.length ? `<h3 id="queued">${localEditor ? 'Chờ duyệt' : 'Bản nháp của bạn'} · ${pending.length} <button id="select-all">Chọn / bỏ tất cả</button></h3>${pending.map((p, i) => row(p, this.live.length + i)).join('')}` : ''}
       <details><summary>Cách tính độ khó</summary>Thang độ khó 0–100, càng cao càng khó. Đoạn đỏ tăng trên 12. Chấm xanh nhạt là màn chờ duyệt. Ba bot chơi 200 lượt mỗi bot. Tỷ lệ thua chiếm 80%, lớp xe chắn 10%, sức ép bãi 10%. Mỗi xe còn phủ bạt lúc đầu cộng 2, tối đa 6. Tổng tối đa 100. Ở bàn 6 xe, 2 màu và 4 ô chờ, trộn kiểu xe cùng màu cộng 2. Chạm màn rồi chọn Phân tích để xem chi tiết.</details></div>
       <div class="admin-bottom"><small id="range"></small>${pending.length ? '<div class="review-actions"><button id="discard-selected" hidden></button><button class="lib-main" id="publish"></button></div>' : '<small>Chạm một màn để sửa hoặc chơi thử.</small><button hidden id="publish"></button>'}</div>
-      <dialog class="lib-sheet"><form method="dialog"><button id="lib-import">Nhập bộ JSON</button><button id="delete-all" ${this.live.length ? '' : 'disabled'}>Xóa tất cả màn trong game</button><button id="lib-export">Xuất danh sách</button><button>Đóng</button></form></dialog><input type="file" accept=".json" id="lib-file" hidden>
+      <dialog class="lib-sheet"><form method="dialog">${!localEditor && this.data.campaign ? '<button id="restore-original">Khôi phục chiến dịch gốc</button>' : ''}<button id="lib-import">Nhập bộ JSON</button><button id="delete-all" ${this.live.length ? '' : 'disabled'}>Xóa tất cả màn trong game</button><button id="lib-export">Xuất danh sách</button><button>Đóng</button></form></dialog><input type="file" accept=".json" id="lib-file" hidden>
       </section>`;
     this.warn(this.message);
     this.message = '';
@@ -369,12 +418,8 @@ export class Library {
       return report?.status === 'solvable' ? report.score : this.loader.getManifestEntries().find(e=>e.id===item.key)?.score;
     }));
     click('lib-close', () => d.close());
-    if (!canPublishCampaign) {
-      d.querySelectorAll<HTMLButtonElement>('#delete-all, #publish, [title="Xóa màn"]').forEach(button => {
-        button.remove();
-      });
-    }
-    if (canPublishCampaign) click('delete-all', () => void this.publish(this.live.map((x) => x.key)));
+    click('restore-original', () => void this.restoreOriginal());
+    click('delete-all', () => void this.publish(this.live.map((x) => x.key)));
     click('files', () => d.querySelector('dialog')!.showModal());
     click('lib-export', () => this.exportChapter());
     const file = d.querySelector<HTMLInputElement>('#lib-file')!;
@@ -400,7 +445,7 @@ export class Library {
       this.mode = 'batch';
       this.render();
     });
-    if (canPublishCampaign) click('publish', () => void this.publish());
+    click('publish', () => void this.publish());
     const discard = async (items: Item[]) => {
       if (!items.length || !(await this.ask(
         items.length === 1 ? 'Xóa “' + items[0]!.level.name + '” khỏi hàng chờ?' : 'Xóa ' + items.length + ' mục chờ duyệt?',
@@ -426,11 +471,11 @@ export class Library {
         live = i < this.live.length;
       if (!this.curveOpen && item.key === this.focusKey) el.scrollIntoView({ block: 'start' });
       el.querySelector<HTMLButtonElement>('.edit-row')!.onclick = () => {
-        const edit = live && canPublishCampaign ? (pending.find((p) => p.target === item.key) ?? item) : item;
-        this.apply(structuredClone(edit.level), live && !canPublishCampaign ? undefined : { key: edit.key, original: edit.level, live: live && edit === item });
+        const edit = live ? (pending.find((p) => p.target === item.key) ?? item) : item;
+        this.apply(structuredClone(edit.level), { key: edit.key, original: edit.level, live: live && edit === item });
       };
       if (live) {
-        if (canPublishCampaign) el.querySelector<HTMLButtonElement>('.discard')!.onclick = () => void this.publish([item.key]);
+        el.querySelector<HTMLButtonElement>('.discard')!.onclick = () => void this.publish([item.key]);
         return;
       }
       const check = el.querySelector('input')!;

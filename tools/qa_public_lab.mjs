@@ -27,7 +27,7 @@ try {
   const checkLab = async () => {
     await tap('#btn-lab');
     await p.locator('#new-level').waitFor();
-    assert.equal(await p.locator('#publish,#delete-all,[title="Xóa màn"]').count(), 0);
+    assert.equal(await p.locator('#delete-all').count(), 1);
   };
   await p.goto(url);
   await checkLab();
@@ -60,19 +60,62 @@ try {
   await p.waitForSelector('#lab-save');
   await p.reload();
   await checkLab();
-  await tap('.edit-row');
+  const apply = async () => {
+    await p.locator('article input[type=checkbox]').first().check();
+    await p.locator('#publish:enabled').tap({timeout: 30000});
+    await tap('#confirm-action');
+    await p.locator('#queued').waitFor({state:'detached'});
+  };
+  await apply();
+  await p.reload();
+  await tap('#btn-levels');
+  assert.equal(await p.locator('.level-tile').count(), before.length);
+  await p.locator('.level-tile').filter({hasText:'Bàn thử ba taxi'}).waitFor();
+  console.log('Campaign JSON bytes', await p.evaluate(async () => {
+    const db = indexedDB.open('saigon-rush-lab');
+    return new Promise(resolve => {
+      db.onsuccess = () => {
+        const req = db.result.transaction('catalog').objectStore('catalog').get('library');
+        req.onsuccess = () => resolve(new Blob([JSON.stringify(req.result.campaign)]).size);
+        db.result.close();
+      };
+    });
+  }));
+  await p.reload();
+  await checkLab();
+  await p.locator('.edit-row').filter({hasText:'Hẻm buổi sáng'}).tap();
   await tap('#lab-save');
   await p.fill('.lab-save-sheet input', 'Bản sao cục bộ');
   await tap('.lab-save-sheet .primary');
-  await p.getByText('Bản sao cục bộ', { exact: true }).waitFor();
-  assert.equal(await p.locator('article').count(), before.length + 1);
-  assert.equal(await p.locator('#publish,#delete-all,[title="Xóa màn"]').count(), 0);
-  await tap('#lib-close');
+  await apply();
+  await p.reload();
   await tap('#btn-levels');
-  assert.equal(await p.locator('.level-tile').count(), before.length - 1);
+  assert.equal(await p.locator('.level-tile').count(), before.length);
+  await p.locator('.level-tile').filter({hasText:'Bản sao cục bộ'}).waitFor();
+  const other = await browser.newPage();
+  await other.goto(url);
+  await other.locator('#btn-levels').click();
+  const originals = await other.locator('.level-tile').allTextContents();
+  assert.equal(originals.length, before.length - 1);
+  assert(originals.join('').includes('Hẻm buổi sáng'));
+  await other.close();
+  await p.reload();
+  await checkLab();
+  await tap('#files');
+  await tap('#delete-all');
+  await tap('#confirm-action');
+  await p.locator('article').first().waitFor({state:'detached'});
+  await p.reload();
+  await checkLab();
+  assert.equal(await p.locator('article').count(), 0);
+  await tap('#files');
+  await tap('#restore-original');
+  await tap('#confirm-action');
+  await tap('#btn-levels');
+  assert.deepEqual(await p.locator('.level-tile').allTextContents(), originals);
   assert.deepEqual(await campaign(), before);
   assert.deepEqual(errors, []);
-  console.log('PASS public Lab: create, save, reload, win, return, copy, no writes, campaign unchanged', url);
+  console.log('PASS public Lab: win, apply, edit, reload, profile isolation, delete, restore, no writes', url);
 } finally {
   await browser.close();
   server?.httpServer.close();

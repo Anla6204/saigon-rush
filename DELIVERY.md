@@ -28,7 +28,7 @@ Trong Cài đặt, **Tiếng phố và tiếng rao** có công tắc riêng và 
 
 Ngày 16/12/2026, Android 16 và iPhone đều hoàn thành 5 màn cùng một bàn thử 15 xe bằng bộ giải. Trước khi tối ưu, nhịp gọi lại của trình duyệt khi chơi đạt 58,5–60,4 FPS trên Android và 56,4–60 FPS trên iPhone. Sau đó game dừng vẽ cảnh 3D sau menu, giới hạn khoảng 30 khung/giây khi chờ trên màn hình cảm ứng và giảm mức DPR tối đa từ 2 xuống 1,75. Chưa đo mức thay đổi nhiệt độ.
 
-Để thử lại, chạy `npm run build -- --mode device --outDir .harness-game/memory/qa/device-v3` rồi chạy `node tools/device-wifi.mjs 192.168.1.23`, thay địa chỉ ví dụ bằng IP Wi-Fi của máy tính trên mạng 192.168.1.0/24. Mở đường dẫn in ra trên điện thoại cùng mạng. Phiên tự đóng sau hai giờ. Bản này hỗ trợ Lab cục bộ và xuất JSON. Chỉ áp dụng thay đổi chiến dịch từ localhost. Log trong `.harness-game/memory/qa/wifi/phone.jsonl` tách nhịp trình duyệt (`fps`) và số khung WebGL thực vẽ mỗi giây (`renderedFps`).
+Để thử lại, chạy `npm run build -- --mode device --outDir .harness-game/memory/qa/device-v3` rồi chạy `node tools/device-wifi.mjs 192.168.1.23`, thay địa chỉ ví dụ bằng IP Wi-Fi của máy tính trên mạng 192.168.1.0/24. Mở đường dẫn in ra trên điện thoại cùng mạng. Phiên tự đóng sau hai giờ. Bản này hỗ trợ Lab cục bộ và xuất JSON. Thay đổi chiến dịch lưu riêng trong trình duyệt. Chỉ localhost ghi tệp chiến dịch gốc. Log trong `.harness-game/memory/qa/wifi/phone.jsonl` tách nhịp trình duyệt (`fps`) và số khung WebGL thực vẽ mỗi giây (`renderedFps`).
 
 ## Video
 
