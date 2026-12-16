@@ -1,12 +1,12 @@
 # Saigon Rush · Còn một ô
 
-**[Video gameplay 45 giây](artifacts/saigon-rush-gameplay-45s.mp4) · 16/12/2026**
+**[Video gameplay 45 giây](../artifacts/saigon-rush-gameplay-45s.mp4) · 16/12/2026**
 
 Ý tưởng chủ đạo là cho người xem tự chọn xe trước khi thấy kết quả. Mở giữa Phố lồng đèn khi bãi đã có 5/6 xe. Một xe taxi vàng nằm ngay trước chiếc xe phủ bạt. Nếu chọn đúng, một lần chạm vừa dọn bãi vừa mở đường. Đó là khoảnh khắc đáng nhớ nhất trong bản dựng đề xuất.
 
 ## Xem lại bản bàn giao
 
-[Video gốc](artifacts/saigon-rush.mp4) dài 60,30 giây, dọc 720 × 1280, 30 fps. SHA-256 bắt đầu bằng 8659B072. Mỗi mẫu cách nhau ba giây. Các mốc dưới đây là mẫu quan sát, không phải độ dài chính xác của từng cảnh.
+[Video gốc](../artifacts/saigon-rush.mp4) dài 60,30 giây, dọc 720 × 1280, 30 fps. SHA-256 bắt đầu bằng 8659B072. Mỗi mẫu cách nhau ba giây. Các mốc dưới đây là mẫu quan sát, không phải độ dài chính xác của từng cảnh.
 
 | Mốc lấy mẫu | Người xem thấy gì | Quyết định dựng |
 |---|---|---|
@@ -16,7 +16,7 @@
 | 37,5–43,5 giây | Lại vào bài tập | Quay gara và bạt trong màn thật. |
 | 46,5–58,5 giây | Bàn khó, rồi bảng thắng | Dành đủ thời gian để nhìn thấy ô trống cuối cùng và tác động của nước đi. |
 
-[Script quay](tools/record_gameplay.mjs) chạm đều mỗi 810 hoặc 900 ms trong màn chính. Không có khoảng dừng riêng trước nước quyết định. Script thu chung Web Audio rồi chuẩn hóa toàn đoạn. FFmpeg đo bản MP4 ở −15,7 LUFS tích hợp, LRA 6,6 LU và đỉnh thực −1,4 dBTP. Các số này không cho biết tiếng nào đang lấn tiếng nào. Cần nghe thử bản phối mới trên loa điện thoại trước khi duyệt.
+[Script quay](../tools/record_gameplay.mjs) chạm đều mỗi 810 hoặc 900 ms trong màn chính. Không có khoảng dừng riêng trước nước quyết định. Script thu chung Web Audio rồi chuẩn hóa toàn đoạn. FFmpeg đo bản MP4 ở −15,7 LUFS tích hợp, LRA 6,6 LU và đỉnh thực −1,4 dBTP. Các số này không cho biết tiếng nào đang lấn tiếng nào. Cần nghe thử bản phối mới trên loa điện thoại trước khi duyệt.
 
 ## Bài học từ người làm trailer và dựng phim
 
@@ -53,12 +53,12 @@ Các mốc thời gian, góc và mức âm dưới đây là điểm xuất phá
 - **Cận cảnh 3D** đặt máy trong cảnh thật, thử góc nhìn chếch xuống 25–35° so với mặt đường. Đặt xe ở một phần ba phía sau theo hướng chạy, chừa đường trước đầu xe. Quay thử 1–1,5 giây, dịch máy song song khoảng một thân xe, tăng và giảm tốc nhẹ. Kiểm tra tường, mặt sau nhà và khoảng trống ngoài bàn. Nếu lộ mép mô hình, nâng góc hoặc thu khung.
 - **Chuyển cảnh** lấy khung bánh trước qua vạch đường làm mốc đồng bộ hai góc của cùng một lượt. Khi đổi địa điểm, dùng tiếng chợ hoặc nét tương đồng của biển hiệu. Chỉ cắt sau khi thấy kết quả nếu nước đi làm đổi trạng thái bãi.
 - **Hiệu ứng** ưu tiên hiệu ứng ghép thật. Nếu thử tắt tiếng mà khó thấy ô cuối, thêm một nhịp viền sáng quanh ô đó trong 6–8 khung hình. Giữ nguyên màu xe. Tránh rung toàn màn hình, nháy trắng và làm mờ chiếc xe người xem đang chọn.
-- **Âm thanh** xuất riêng nhạc, môi trường và hiệu ứng từ [AudioManager](src/audio/AudioManager.ts). Thử hạ nhạc 3–5 dB quanh tiếng ghép rồi trả dần trong 0,3 giây. So với bản cũ ở cùng độ lớn. Kiểm tra loa đơn, tai nghe và chế độ tắt tiếng. Xác nhận quyền dùng nhạc, tiếng rao trước khi công bố.
+- **Âm thanh** xuất riêng nhạc, môi trường và hiệu ứng từ [AudioManager](../src/audio/AudioManager.ts). Thử hạ nhạc 3–5 dB quanh tiếng ghép rồi trả dần trong 0,3 giây. So với bản cũ ở cùng độ lớn. Kiểm tra loa đơn, tai nghe và chế độ tắt tiếng. Xác nhận quyền dùng nhạc, tiếng rao trước khi công bố.
 - **Xuất thử** quay mới ở độ phân giải gốc 1080 × 1920 nếu máy duy trì nhịp khung ổn định. Ưu tiên 30 fps đều. Chỉ dùng 60 fps cho đoạn quay được đủ 60 khung khác nhau mỗi giây. Giữ file cũ để đối chiếu.
 
 ## Dữ liệu cho người quay
 
-Đã chạy ba tuyến dưới đây qua GameEngine cục bộ tới trạng thái thắng. Mỗi số n tương ứng mã gen-n trong JSON của màn. [Mã điều khiển các nước đi và góc quay](tools/trailer-camera.js).
+Đã chạy ba tuyến dưới đây qua GameEngine cục bộ tới trạng thái thắng. Mỗi số n tương ứng mã gen-n trong JSON của màn. [Mã điều khiển các nước đi và góc quay](../tools/trailer-camera.js).
 
 | Màn | Thứ tự xe | Mốc cần quay |
 |---|---|---|

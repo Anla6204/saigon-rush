@@ -2,7 +2,7 @@
 
 La Nguyễn Phúc An · `LA-316447_Builder_LaNguyenPhucAn` · VNGGames Launchpad Apprentice 2026
 
-[Chơi ngay](https://saigonrush.devcare.io.vn/) · [GitHub](https://github.com/Anla6204/saigon-rush) · [Nhật ký dùng AI](AI_USAGE.md) · [Puzzle Lab](LAB_ADMIN.md) · [Trailer 45 giây](artifacts/saigon-rush-gameplay-45s.mp4)
+[Chơi ngay](https://saigonrush.devcare.io.vn/) · [GitHub](https://github.com/Anla6204/saigon-rush) · [Nhật ký dùng AI](AI_USAGE.md) · [Puzzle Lab](docs/puzzle-lab/LAB_ADMIN.md) · [Trailer 45 giây](artifacts/saigon-rush-gameplay-45s.mp4)
 
 ## 1. Bạn chọn game nào, và vì sao?
 
@@ -11,7 +11,7 @@ Tôi lấy cảm hứng từ *Car Match – Traffic Puzzle*. Mỗi lượt, tôi
 ## 2. Bạn làm được gì, chưa làm được gì?
 
 - **Chơi trên web.** Chạm xe có lối ra thẳng. Ghép ba xe cùng màu để dọn bãi. Dọn hết xe để thắng. Nếu sau khi ghép bãi vẫn đầy hoặc đường bị kẹt hoàn toàn, người chơi thua. Có gợi ý, hoàn tác và chơi lại.
-- **Hướng dẫn tự động** trước lần đầu ghép ba xe, ghép cùng màu khác loại, mở bạt và dùng [gara](LAB_GARAGE.md).
+- **Hướng dẫn tự động** trước lần đầu ghép ba xe, ghép cùng màu khác loại, mở bạt và dùng [gara](docs/puzzle-lab/LAB_GARAGE.md).
 - **Thiết kế màn.** Puzzle Lab cho phép xếp xe, đặt gara, tạo tối đa 50 màn mỗi đợt, kiểm tra lời giải và xem biểu đồ độ khó.
 - **Hình ảnh và âm thanh.** Tôi dùng Blender để dựng xe, Three.js để dựng phố và Web Audio để phối tiếng xe, tiếng rao và nhạc nền. Người chơi có thể chỉnh âm lượng từng nhóm.
 - **Hiệu năng.** Gộp các bộ phận xe dùng chung hình học bằng Three.js InstancedMesh. [Cảnh thử 15 xe](tools/qa_performance.mjs) trên Intel UHD giảm từ 389 xuống 111 lệnh vẽ mỗi khung hình.
@@ -21,11 +21,11 @@ Tôi lấy cảm hứng từ *Car Match – Traffic Puzzle*. Mỗi lượt, tôi
 
 Màn 1 có 6 xe, 2 màu và 4 ô chờ. Màn 2 cho ghép xe khác loại cùng màu. Màn 3 tăng lên 12 xe và có vật cản. Màn 4 đưa gara và xe phủ bạt vào cùng một bàn. Màn 5 có 12 xe thuộc 4 màu, trong đó 2 xe chờ trong gara. Dù có 6 ô chờ, người chơi phải tính thứ tự mở đường để lộ màu xe dưới bạt và đón xe từ gara.
 
-Tôi thay đổi vị trí xe chắn, sức chứa bãi và thứ tự ra khỏi gara. [Bộ giải](src/core/solver.ts) kiểm tra từng màn theo luật của game. [Ba bot](LAB_DIFFICULTY.md) chơi mỗi loại 200 lượt để ước tính độ khó cùng với độ sâu chặn đường và mức sử dụng bãi. [Điểm 5 màn](public/levels/manifest.json) lần lượt là 15, 17, 24, 33 và 43 trên 100.
+Tôi thay đổi vị trí xe chắn, sức chứa bãi và thứ tự ra khỏi gara. [Bộ giải](src/core/solver.ts) kiểm tra từng màn theo luật của game. [Ba bot](docs/puzzle-lab/LAB_DIFFICULTY.md) chơi mỗi loại 200 lượt để ước tính độ khó cùng với độ sâu chặn đường và mức sử dụng bãi. [Điểm 5 màn](public/levels/manifest.json) lần lượt là 15, 17, 24, 33 và 43 trên 100.
 
 ## 4. Nếu có thêm một tuần, bạn làm gì trước tiên?
 
-Tôi sẽ đo độ ổn định khung hình và nhiệt độ khi chơi lâu trên Android cấu hình thấp và iPhone. Sau đó, tôi sẽ dùng [thống kê chơi thử](LAB_PLAYTEST.md) để tìm màn thường gây đầy bãi hoặc kẹt đường, chỉnh từng yếu tố rồi thử lại.
+Tôi sẽ đo độ ổn định khung hình và nhiệt độ khi chơi lâu trên Android cấu hình thấp và iPhone. Sau đó, tôi sẽ dùng [thống kê chơi thử](docs/puzzle-lab/LAB_PLAYTEST.md) để tìm màn thường gây đầy bãi hoặc kẹt đường, chỉnh từng yếu tố rồi thử lại.
 
 ## Chạy và kiểm tra
 

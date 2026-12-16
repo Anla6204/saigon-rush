@@ -36,7 +36,7 @@ Các đỉnh bãi lần lượt là 3/4, 4/5, 5/6, 5/7, 6/7. Có 4, 5, 5, 7, 10 
 
 ## Phương pháp và giới hạn
 
-[Phân tích](src/core/difficulty.ts) gọi [Solver](src/core/solver.ts) và chạy lại lời giải bằng [luật chung](src/core/rules.ts). Giới hạn Solver là 60.000 trạng thái hoặc 3,5 giây. Nếu không có lời giải hoặc hết ngân sách tìm kiếm, bảng ghi riêng từng trường hợp và không chấm điểm. Yêu cầu được chuyển qua [Worker](src/solver/solverWorker.ts). [Lab](src/lab/PuzzleLabModal.ts) bỏ kết quả cũ nếu bàn thay đổi hoặc người dùng đóng Lab.
+[Phân tích](../../src/core/difficulty.ts) gọi [Solver](../../src/core/solver.ts) và chạy lại lời giải bằng [luật chung](../../src/core/rules.ts). Giới hạn Solver là 60.000 trạng thái hoặc 3,5 giây. Nếu không có lời giải hoặc hết ngân sách tìm kiếm, bảng ghi riêng từng trường hợp và không chấm điểm. Yêu cầu được chuyển qua [Worker](../../src/solver/solverWorker.ts). [Lab](../../src/lab/PuzzleLabModal.ts) bỏ kết quả cũ nếu bàn thay đổi hoặc người dùng đóng Lab.
 
 1. **Ngẫu nhiên** chọn đều trong số xe có thể ra.
 2. **Ưu tiên màu** chọn màu có nhiều xe nhất trong bãi trong số nước hợp lệ.

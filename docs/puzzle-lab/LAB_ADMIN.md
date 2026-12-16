@@ -41,7 +41,7 @@ Khi có ít nhất 2 màn hợp lệ, mở **Biểu đồ độ khó** và chạ
 
 Bấm **Tạo thử … màn đệm** để tìm màn nằm giữa các cặp tăng nhanh. Lab giữ nguyên các lựa chọn trước và đưa màn tìm được vào hàng chờ. Nếu cần, bỏ chọn, xóa hoặc thử lại. Mốc 12 là cảnh báo, không chặn admin. Bấm **Áp dụng** mới ghi game. Mỗi lượt áp dụng vẫn giới hạn 50 thay đổi.
 
-Thử ngày 16-12-2026 với dãy 15, 17, 39, 49, 66. Hai vị trí gợi ý là 28 và 58. Với năm mã ngẫu nhiên 42, 813, 55, 176 và 1256, cả năm lần tìm được hai màn có lời giải. Bước lớn nhất giảm từ 22 xuống 11–12 điểm. Đây là mô phỏng, chưa đo trên người chơi. Kịch bản [kiểm tra trình duyệt](tools/qa_curve.mjs) cần một chiến dịch có đoạn tăng nhanh, thử trên bộ 5 màn và nhập thêm 50 màn mẫu trong phiên tách biệt.
+Thử ngày 16-12-2026 với dãy 15, 17, 39, 49, 66. Hai vị trí gợi ý là 28 và 58. Với năm mã ngẫu nhiên 42, 813, 55, 176 và 1256, cả năm lần tìm được hai màn có lời giải. Bước lớn nhất giảm từ 22 xuống 11–12 điểm. Đây là mô phỏng, chưa đo trên người chơi. Kịch bản [kiểm tra trình duyệt](../../tools/qa_curve.mjs) cần một chiến dịch có đoạn tăng nhanh, thử trên bộ 5 màn và nhập thêm 50 màn mẫu trong phiên tách biệt.
 
 ## Phân bổ điểm trong một lần tạo hàng loạt
 
@@ -57,11 +57,11 @@ Trong **Chờ duyệt**, chọn từng mục hoặc **Chọn tất cả**, sau �
 
 ## Điểm đo
 
-[Phân tích P0](LAB_DIFFICULTY.md) và [thuật toán sinh](LAB_PRODUCTION.md) mô tả cách đánh giá. [Worker](src/lab/scoreWorker.ts) chạy lại mô phỏng khi mở danh sách. Mỗi chính sách chơi 200 lượt. Điểm là tổng tỷ lệ thua ngẫu nhiên × 15, ưu tiên màu × 45, nhìn trước × 20, cộng tối đa 10 điểm cho lớp chắn và 10 điểm cho áp lực bãi. Mỗi xe vẫn bị che khi bắt đầu cộng 2 điểm, tối đa 6 điểm. Bàn có 6 xe, 2 màu và 4 ô chờ được cộng 2 điểm khi cùng màu có nhiều kiểu xe. Bot dựa trên màu và đường đi, nên đây là phần bù cho việc phân biệt hình dáng do dự án quy định. Tổng làm tròn và giới hạn 100. Đây là quy ước thiết kế về thông tin bị ẩn. Dễ dưới 30, Vừa từ 30, Khó từ 55 và Rất khó từ 75. Điểm trên mỗi dòng là điểm đo, đích là đầu vào bộ sinh. Hết giờ, vô nghiệm hoặc dữ liệu sai đều chặn áp dụng. Chưa có dữ liệu người chơi để hiệu chỉnh điểm hoặc khẳng định tỷ lệ thắng thật.
+[Phân tích P0](LAB_DIFFICULTY.md) và [thuật toán sinh](LAB_PRODUCTION.md) mô tả cách đánh giá. [Worker](../../src/lab/scoreWorker.ts) chạy lại mô phỏng khi mở danh sách. Mỗi chính sách chơi 200 lượt. Điểm là tổng tỷ lệ thua ngẫu nhiên × 15, ưu tiên màu × 45, nhìn trước × 20, cộng tối đa 10 điểm cho lớp chắn và 10 điểm cho áp lực bãi. Mỗi xe vẫn bị che khi bắt đầu cộng 2 điểm, tối đa 6 điểm. Bàn có 6 xe, 2 màu và 4 ô chờ được cộng 2 điểm khi cùng màu có nhiều kiểu xe. Bot dựa trên màu và đường đi, nên đây là phần bù cho việc phân biệt hình dáng do dự án quy định. Tổng làm tròn và giới hạn 100. Đây là quy ước thiết kế về thông tin bị ẩn. Dễ dưới 30, Vừa từ 30, Khó từ 55 và Rất khó từ 75. Điểm trên mỗi dòng là điểm đo, đích là đầu vào bộ sinh. Hết giờ, vô nghiệm hoặc dữ liệu sai đều chặn áp dụng. Chưa có dữ liệu người chơi để hiệu chỉnh điểm hoặc khẳng định tỷ lệ thắng thật.
 
 ## Ghi và phục hồi
 
-[Plugin Vite](tools/campaignPlugin.ts) chỉ xử lý ghi qua HTTP POST từ đúng origin trên loopback. Đây là công cụ cho máy phát triển tin cậy, chưa có phân quyền tài khoản hoặc quản trị từ xa. Phía máy chủ kiểm tra danh sách hiện tại, cấu trúc, trùng bố cục và lời giải. Chỉ thay manifest sau khi ghi các tệp có tên theo hàm băm. Bản manifest trước khi ghi nằm tại `.harness-game/memory/campaign-backups/`. Khôi phục các tệp lab-*.json tương ứng từ cùng thư mục nếu chúng đã được chuyển khỏi public/levels, sau đó sao chép bản thích hợp về `public/levels/manifest.json` rồi tải lại trang khi cần phục hồi. Giữ các tệp JSON cũ nếu muốn phục hồi. Không tự đồng bộ dữ liệu chờ giữa trình duyệt hoặc máy.
+[Plugin Vite](../../tools/campaignPlugin.ts) chỉ xử lý ghi qua HTTP POST từ đúng origin trên loopback. Đây là công cụ cho máy phát triển tin cậy, chưa có phân quyền tài khoản hoặc quản trị từ xa. Phía máy chủ kiểm tra danh sách hiện tại, cấu trúc, trùng bố cục và lời giải. Chỉ thay manifest sau khi ghi các tệp có tên theo hàm băm. Bản manifest trước khi ghi nằm tại `.harness-game/memory/campaign-backups/`. Khôi phục các tệp lab-*.json tương ứng từ cùng thư mục nếu chúng đã được chuyển khỏi public/levels, sau đó sao chép bản thích hợp về `public/levels/manifest.json` rồi tải lại trang khi cần phục hồi. Giữ các tệp JSON cũ nếu muốn phục hồi. Không tự đồng bộ dữ liệu chờ giữa trình duyệt hoặc máy.
 
 ## Nghiên cứu đối chiếu
 

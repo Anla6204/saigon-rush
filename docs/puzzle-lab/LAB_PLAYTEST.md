@@ -20,7 +20,7 @@ Bản phát triển ghi cục bộ. Bản phát hành thông thường không gh
 
 ## Dữ liệu và giới hạn
 
-[Trình ghi](src/playtest.ts) dùng khóa localStorage saigon_rush_playtest_v1. Tối đa 2.000 lượt gần nhất theo thứ tự lưu. Khi thêm lượt mới, lượt cũ nhất bị loại nếu quá giới hạn. Nhập tệp quá 2 MB, sai cấu trúc hoặc làm tổng vượt 2.000 sẽ bị từ chối hoàn toàn. [Giao diện](src/lab/playtestPanel.ts) hiển thị phiên bản không còn khớp chiến dịch là Bản khác.
+[Trình ghi](../../src/playtest.ts) dùng khóa localStorage saigon_rush_playtest_v1. Tối đa 2.000 lượt gần nhất theo thứ tự lưu. Khi thêm lượt mới, lượt cũ nhất bị loại nếu quá giới hạn. Nhập tệp quá 2 MB, sai cấu trúc hoặc làm tổng vượt 2.000 sẽ bị từ chối hoàn toàn. [Giao diện](../../src/lab/playtestPanel.ts) hiển thị phiên bản không còn khớp chiến dịch là Bản khác.
 
 Mỗi bản ghi chứa mã lượt ngẫu nhiên, mã cấu hình màn, nguồn, tên và số thứ tự màn, kết quả, cờ chơi lại, mili giây hoạt động, số lần gợi ý, lùi và số bước. Không tạo mã người chơi, không thu địa chỉ, tài khoản hay thông tin thiết bị. Tên do admin đặt có trong tệp. Mã cấu hình dựa vào ID, kích thước, ô chờ, số lần lùi, xe, vật cản và gara. Đổi thứ tự hoặc tên giữ lịch sử. Đổi cấu hình tách thống kê. Mã này dùng để nhóm dữ liệu, không xác thực nguồn tệp. Nên dùng một tab khi thử. Dữ liệu có thể mất khi xóa bộ nhớ trình duyệt.
 
@@ -35,6 +35,6 @@ Mỗi bản ghi chứa mã lượt ngẫu nhiên, mã cấu hình màn, nguồn,
 
 ## Kiểm tra
 
-`npm test` chạy [các bài kiểm tra bộ đếm](src/core/__tests__/playtest.test.ts) gồm tạm dừng chồng với ẩn tab, kết quả thua được lùi, loại tự giải, phiên bản và nhập trùng. Với Vite tại localhost:5186 hoặc GAME_URL, chạy `node tools/qa_playtest_stats.mjs` để thử Chrome kích thước 390 × 844 trong phiên trình duyệt riêng. Kịch bản cần chiến dịch đã có màn. Số liệu từ kiểm thử tự động chỉ dùng để kiểm tra chức năng.
+`npm test` chạy [các bài kiểm tra bộ đếm](../../src/core/__tests__/playtest.test.ts) gồm tạm dừng chồng với ẩn tab, kết quả thua được lùi, loại tự giải, phiên bản và nhập trùng. Với Vite tại localhost:5186 hoặc GAME_URL, chạy `node tools/qa_playtest_stats.mjs` để thử Chrome kích thước 390 × 844 trong phiên trình duyệt riêng. Kịch bản cần chiến dịch đã có màn. Số liệu từ kiểm thử tự động chỉ dùng để kiểm tra chức năng.
 
 Chạy `npm run build` rồi `node tools/qa_playtest_release.mjs` để kiểm tra hai phiên bản đường dẫn phát hành, xác minh bản thường không ghi lượt và bản có tham số thử xuất được JSON.
