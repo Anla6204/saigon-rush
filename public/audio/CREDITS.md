@@ -1,6 +1,6 @@
 # Âm thanh đường phố Sài Gòn
 
-Bốn bản ghi do người làm game cung cấp ngày 16-12-2026. Game phát các đoạn MP3 ngắn trong thư mục street, cắt bằng FFmpeg, lọc tần số, cân âm lượng và làm mềm đầu cuối.
+Năm đoạn âm thanh trong game được trích từ bốn tệp tải từ [TiếngĐộng.com](https://tiengdong.com/). Hai tiếng rao bắp xào và hột gà nướng dùng hai khoảng khác nhau trong cùng một bản ghi. Các đoạn được cắt, lọc, cân âm lượng và làm mềm đầu cuối bằng FFmpeg.
 
 | Khu phố | Tệp gốc | Đoạn dùng | Tệp trong game |
 | --- | --- | --- | --- |
@@ -10,13 +10,13 @@ Bốn bản ghi do người làm game cung cấp ngày 16-12-2026. Game phát c�
 | Bưu điện | Hột gà nướng.mp3 | 0,94–5,49 giây | [Hột gà nướng](street/eggs.mp3) |
 | Phố lồng đèn | trống múa lân.mp3 | 0,19–7,74 giây | [Trống múa lân](street/drums.mp3) |
 
-Ba bản ghi lời rao có trường nghệ sĩ ghi TiếngĐộng.com. Tệp trống chưa có thông tin nguồn cụ thể. Chưa xác minh quyền phân phối các bản ghi trong game hoặc video. Cần kiểm tra với nguồn cung cấp trước khi công bố.
+Nguồn hiệu ứng âm thanh miễn phí [TiếngĐộng.com](https://tiengdong.com/). Xem [thông tin bản quyền của nguồn](https://tiengdong.com/copyright).
 
 Tiếng xe máy, nền đường phố, chim, ly và còi xa do dự án tạo bằng Web Audio.
 
 ## Nhạc nền và cách phối âm
 
-Hai MP3 do người làm game cung cấp, dùng nguyên bản. Chưa có thông tin tác giả hoặc giấy phép kèm theo. Đo toàn bài bằng FFmpeg với bộ lọc `ebur128=peak=true`, tham khảo cách đo của [EBU R128](https://tech.ebu.ch/publications/r128). Mức phối bên dưới do dự án chọn cho game.
+Tôi tạo *Sunlit Street Stall* bằng [Google Gemini](https://gemini.google.com/) và *Bustling Market Street* bằng [FreeMusic AI](https://www.freemusic.ai/). Game phát hai MP3 nguyên bản. Độ lớn được đo bằng FFmpeg với bộ lọc `ebur128=peak=true`, tham khảo [EBU R128](https://tech.ebu.ch/publications/r128). Mức phối bên dưới do dự án chọn cho game.
 
 | Thứ tự | Bản nhạc | Độ lớn tích hợp | Đỉnh thực | Bù khi phát |
 | --- | --- | --- | --- | --- |
