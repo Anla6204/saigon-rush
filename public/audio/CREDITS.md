@@ -5,7 +5,7 @@ Năm đoạn âm thanh trong game được trích từ bốn tệp tải từ [T
 | Khu phố | Tệp gốc | Đoạn dùng | Tệp trong game |
 | --- | --- | --- | --- |
 | Hẻm buổi sáng | ve chai.mp3 | 1,98–7,85 giây | [Rao thu mua ve chai](street/scrap.mp3) |
-| Chợ Bến Thành | Chợ Bến Thành.mp3 | 4,39–8,89 giây | [Rao rau củ](street/market.mp3) |
+| Chợ Bến Thành | Chợ Bến Thành.mp3 | 4,00–17,00 giây | [Tiếng rao ở chợ](street/market.mp3) |
 | Phố cà phê | Hột gà nướng.mp3 | 6,44–9,14 giây | [Bắp xào](street/corn.mp3) |
 | Bưu điện | Hột gà nướng.mp3 | 0,94–5,49 giây | [Hột gà nướng](street/eggs.mp3) |
 | Phố lồng đèn | trống múa lân.mp3 | 0,19–7,74 giây | [Trống múa lân](street/drums.mp3) |
