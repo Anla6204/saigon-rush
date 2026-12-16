@@ -29,9 +29,9 @@ Tôi sẽ đo độ ổn định khung hình và nhiệt độ khi chơi lâu tr
 
 ## Chạy và kiểm tra
 
-Dùng Node.js 22. Chạy `npm ci`, sau đó `npm run dev` và mở [localhost:5173](http://localhost:5173). Dùng **Puzzle Lab** trên localhost để ghi chiến dịch. [Bản thử Wi-Fi](DELIVERY.md) hỗ trợ lưu nháp trên điện thoại. Bản phát hành ẩn Lab.
+Dùng Node.js 22. Chạy `npm ci`, sau đó `npm run dev` và mở [localhost:5173](http://localhost:5173). Trên [bản chơi trực tuyến](https://saigonrush.devcare.io.vn/), chọn **Puzzle Lab → Tạo màn** để tự xếp xe, hoặc mở màn có sẵn làm mẫu. Chọn **Chơi thử** để kiểm tra và **Lưu** để giữ bản nháp trong trình duyệt. Bạn có thể xuất JSON. Các thay đổi này không ảnh hưởng chiến dịch chính.
 
-Để thêm màn mà không sửa mã, vào **Puzzle Lab → Tạo màn → Phân tích → Chơi thử**. Quay lại Lab, **Lưu**, chọn màn chờ duyệt rồi **Áp dụng**. Lab ghi lại các tệp JSON và sắp xếp chiến dịch theo độ khó. Build lại để phát hành thay đổi.
+Trên máy phát triển, để thêm màn vào chiến dịch mà không sửa mã, vào **Puzzle Lab → Tạo màn → Phân tích → Chơi thử**. Quay lại Lab, **Lưu**, chọn màn chờ duyệt rồi **Áp dụng**. Lab ghi lại các tệp JSON và sắp xếp chiến dịch theo độ khó. Build lại để phát hành thay đổi.
 
 | Lệnh | Kết quả |
 | --- | --- |

@@ -45,7 +45,7 @@ import { arrange, canPlace, cells, directions, type Piece } from './layout';
 import { art, names, obstacles, themes } from './pieces';
 import './lab.css';
 import { saveScreen, type SavedScreen } from './catalog';
-import { Library } from './Library';
+import { Library, canPublishCampaign } from './Library';
 
 import {
   generateLevel,
@@ -865,7 +865,7 @@ export class PuzzleLabModal {
       d.className = 'lab-save-sheet';
       d.innerHTML = `<form><header>${source ? 'Lưu thay đổi' : 'Lưu màn mới'}<button type="button" aria-label="Hủy">×</button></header>
       <label>Tên màn<input required maxlength="80" value="${escape(level.name)}"></label>
-      <small>${import.meta.env.MODE === 'device' ? 'Lưu bản nháp trên máy này. Xuất JSON để chuyển sang máy tính.' : 'Màn sẽ vào hàng chờ duyệt. Chọn Áp dụng để cập nhật game.'}</small>
+      <small>${!canPublishCampaign ? 'Bản nháp chỉ lưu trong trình duyệt này. Bạn có thể xuất JSON để mang sang máy khác.' : 'Màn sẽ vào hàng chờ duyệt. Chọn Áp dụng để cập nhật game.'}</small>
       <p role="alert"></p>
       <button class="primary">Lưu và về danh sách</button>
       ${source ? '<button value="copy">Lưu thành màn mới</button>' : ''}</form>`;

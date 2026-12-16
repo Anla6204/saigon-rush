@@ -32,6 +32,10 @@ function preview(l: LevelData) {
     })
     .join('')}${(l.garages??[]).map(g=>`<div style="grid-area:${g.y+1}/${g.x+1};background:#106965;color:white;font-size:8px;text-align:center">G</div>`).join('')}</div>`;
 }
+// Only the local Vite editor has a campaign writer. Public Lab saves browser-local copies.
+export const canPublishCampaign = import.meta.env.DEV && import.meta.env.MODE !== 'device'
+  && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
 export class Library {
   private dialog = document.createElement('dialog');
   private db?: IDBDatabase;
@@ -145,7 +149,7 @@ export class Library {
       return r?.status === 'solvable' ? r.score : Infinity;
     };
     const ready = all.every((i) => Number.isFinite(score(i)));
-    const btn = d.querySelector<HTMLButtonElement>('#publish')!;
+    const btn = d.querySelector<HTMLButtonElement>('#publish');
     const order = d.querySelector<HTMLElement>('#range')!;
     all.sort((a, b) => score(a) - score(b));
     if (ready) {
@@ -198,6 +202,7 @@ export class Library {
       };
       order.append(' · ', view);
     }
+    if (!btn) return;
     btn.disabled = !selected.length || !ready || selected.length > 50;
     btn.textContent =
       selected.length > 50
@@ -263,7 +268,7 @@ export class Library {
     });
   }
   private async publish(remove: string[] = []) {
-    if (import.meta.env.MODE === 'device') return;
+    if (!canPublishCampaign) return;
     const d = this.dialog;
     const changes = remove.length ? [] : this.pending.filter((item) => this.active.has(item.key));
     const count = this.live.length - remove.length + changes.filter((c) => !c.target).length;
@@ -343,12 +348,12 @@ export class Library {
       <nav><button id="new-level">＋ Tạo màn</button><button class="lib-main" id="batch">Tạo hàng loạt</button></nav>
       <div class="lib-status" role="status"></div>
       <div class="admin-list">
-      ${import.meta.env.MODE === 'device' ? '<p>Bản thử trên điện thoại · Lưu nháp và xuất JSON tại đây. Áp dụng chiến dịch trên máy tính.</p>' : ''}
+      ${!canPublishCampaign ? '<p>Màn bạn tạo được lưu trong trình duyệt này. Chiến dịch chính vẫn giữ nguyên.</p>' : ''}
       <button id="playtest-stats">Thống kê chơi thử <span aria-hidden="true">›</span></button>
       <details id="curve" ${this.curveOpen ? 'open' : ''}></details>
       <h3>Trong game · ${this.live.length} màn</h3>
       ${this.live.map(row).join('') || '<p>Chưa có màn nào được áp dụng.</p>'}
-      ${pending.length ? `<h3 id="queued">Chờ duyệt · ${pending.length} <button id="select-all">Chọn / bỏ tất cả</button></h3>${pending.map((p, i) => row(p, this.live.length + i)).join('')}` : ''}
+      ${pending.length ? `<h3 id="queued">${canPublishCampaign ? 'Chờ duyệt' : 'Bản nháp của bạn'} · ${pending.length} <button id="select-all">Chọn / bỏ tất cả</button></h3>${pending.map((p, i) => row(p, this.live.length + i)).join('')}` : ''}
       <details><summary>Cách tính độ khó</summary>Thang độ khó 0–100, càng cao càng khó. Đoạn đỏ tăng trên 12. Chấm xanh nhạt là màn chờ duyệt. Ba bot chơi 200 lượt mỗi bot. Tỷ lệ thua chiếm 80%, lớp xe chắn 10%, sức ép bãi 10%. Mỗi xe còn phủ bạt lúc đầu cộng 2, tối đa 6. Tổng tối đa 100. Ở bàn 6 xe, 2 màu và 4 ô chờ, trộn kiểu xe cùng màu cộng 2. Chạm màn rồi chọn Phân tích để xem chi tiết.</details></div>
       <div class="admin-bottom"><small id="range"></small>${pending.length ? '<div class="review-actions"><button id="discard-selected" hidden></button><button class="lib-main" id="publish"></button></div>' : '<small>Chạm một màn để sửa hoặc chơi thử.</small><button hidden id="publish"></button>'}</div>
       <dialog class="lib-sheet"><form method="dialog"><button id="lib-import">Nhập bộ JSON</button><button id="delete-all" ${this.live.length ? '' : 'disabled'}>Xóa tất cả màn trong game</button><button id="lib-export">Xuất danh sách</button><button>Đóng</button></form></dialog><input type="file" accept=".json" id="lib-file" hidden>
@@ -364,12 +369,12 @@ export class Library {
       return report?.status === 'solvable' ? report.score : this.loader.getManifestEntries().find(e=>e.id===item.key)?.score;
     }));
     click('lib-close', () => d.close());
-    if (import.meta.env.MODE === 'device') {
+    if (!canPublishCampaign) {
       d.querySelectorAll<HTMLButtonElement>('#delete-all, #publish, [title="Xóa màn"]').forEach(button => {
-        button.style.display = 'none';
+        button.remove();
       });
     }
-    click('delete-all', () => void this.publish(this.live.map((x) => x.key)));
+    if (canPublishCampaign) click('delete-all', () => void this.publish(this.live.map((x) => x.key)));
     click('files', () => d.querySelector('dialog')!.showModal());
     click('lib-export', () => this.exportChapter());
     const file = d.querySelector<HTMLInputElement>('#lib-file')!;
@@ -395,7 +400,7 @@ export class Library {
       this.mode = 'batch';
       this.render();
     });
-    click('publish', () => void this.publish());
+    if (canPublishCampaign) click('publish', () => void this.publish());
     const discard = async (items: Item[]) => {
       if (!items.length || !(await this.ask(
         items.length === 1 ? 'Xóa “' + items[0]!.level.name + '” khỏi hàng chờ?' : 'Xóa ' + items.length + ' mục chờ duyệt?',
@@ -421,11 +426,11 @@ export class Library {
         live = i < this.live.length;
       if (!this.curveOpen && item.key === this.focusKey) el.scrollIntoView({ block: 'start' });
       el.querySelector<HTMLButtonElement>('.edit-row')!.onclick = () => {
-        const edit = live ? (pending.find((p) => p.target === item.key) ?? item) : item;
-        this.apply(structuredClone(edit.level), { key: edit.key, original: edit.level, live: live && edit === item });
+        const edit = live && canPublishCampaign ? (pending.find((p) => p.target === item.key) ?? item) : item;
+        this.apply(structuredClone(edit.level), live && !canPublishCampaign ? undefined : { key: edit.key, original: edit.level, live: live && edit === item });
       };
       if (live) {
-        el.querySelector<HTMLButtonElement>('.discard')!.onclick = () => void this.publish([item.key]);
+        if (canPublishCampaign) el.querySelector<HTMLButtonElement>('.discard')!.onclick = () => void this.publish([item.key]);
         return;
       }
       const check = el.querySelector('input')!;

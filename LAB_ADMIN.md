@@ -1,6 +1,6 @@
 # Puzzle Lab cho người thiết kế màn
 
-Ngày 16-12-2026. Tài liệu này thay thế luồng Thư viện, Trong game và Của tôi. Lab nằm trên máy phát triển tại localhost, dùng cùng danh sách chiến dịch với Chọn màn. Khi build cho người chơi, nút Lab bị gỡ và máy chủ tĩnh không có API ghi.
+Ngày 16-12-2026. Tài liệu này thay thế luồng Thư viện, Trong game và Của tôi. Bản công khai và bản thử Wi-Fi cho phép tạo màn, mở bản sao của màn trong game, chơi thử, lưu nháp trong trình duyệt và xuất JSON. Chỉ bản phát triển trên localhost có quyền áp dụng hoặc xóa màn trong chiến dịch. Máy chủ công khai chặn đường dẫn ghi chiến dịch.
 
 ## P2 · Thống kê chơi thử
 

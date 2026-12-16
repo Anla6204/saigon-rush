@@ -124,8 +124,6 @@ class SaigonRushApp {
       () => this.returnToMenu()
     );
 
-    const localAdmin = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-    if (!localAdmin && import.meta.env.MODE !== 'device') document.getElementById('btn-lab')?.remove();
     this.bindUiEvents();
   }
 
@@ -386,7 +384,7 @@ class SaigonRushApp {
       let notice=document.getElementById('empty-campaign');
       if(!notice){notice=document.createElement('p');notice.id='empty-campaign';play.before(notice)}
       notice.hidden=!empty;
-      notice.textContent=import.meta.env.DEV?'Chưa có màn. Vào Puzzle Lab để tạo màn.':'Chưa có màn chơi.';
+      notice.textContent = 'Chưa có màn. Vào Puzzle Lab để tạo màn.';
       if(this.currentLevelIndex>=this.loader.getManifestEntries().length)this.currentLevelIndex=0;
     }
     this.elMenu.classList.toggle('hidden', screen !== 'menu');
