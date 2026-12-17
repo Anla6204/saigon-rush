@@ -467,11 +467,6 @@ html, body {
   transition: transform 0.1s ease;
 }
 
-.action-pill.hint {
-  background: linear-gradient(180deg, #fef08a, #facc15);
-  border-color: rgba(180, 83, 9, 0.25);
-}
-
 .action-pill:active:not(:disabled) {
   transform: translateY(3px);
 }
@@ -484,7 +479,10 @@ html, body {
 /* SOLVER INSPECTOR DRAWER */
 .solver-drawer {
   position: fixed;
-  top: calc(64px + var(--safe-top));
+  top: calc(68px + var(--safe-top));
+  max-height: calc(100dvh - 150px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   right: 14px;
   z-index: 25;
   width: min(320px, calc(100vw - 28px));
@@ -511,13 +509,6 @@ html, body {
   background: rgba(255, 255, 255, 0.06);
   padding: 10px;
   border-radius: 12px;
-  margin-bottom: 10px;
-}
-
-.solver-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
 }
 
 /* SETTINGS & RESULT MODALS */
@@ -637,7 +628,7 @@ html, body, button, input, select, textarea { font-family: "Be Vietnam Pro", san
 body { font-weight: 500 }
 :root { --text-main:#143943; --primary:#087569; --primary-dark:#064e4b; --card-bg:#fff8e6 }
 .game-btn.primary { background:#087569; box-shadow:0 4px #064e4b }
-.game-btn.accent, .action-pill.hint { background:#ffce56; color:#143943; box-shadow:0 4px #c47629 }
+.game-btn.accent, #btn-solver-playback { background:#ffce56; color:#143943; box-shadow:0 4px #c47629 }
 .game-btn.secondary,.action-pill,.icon-btn { background:#fff8e6; color:#143943; box-shadow:0 4px #b9976b }
 .act-icon { display:flex }
 #screen-menu,.overlay-screen.solid {
@@ -660,6 +651,36 @@ body { font-weight: 500 }
 .hud-toast { width:max-content; max-width:min(92vw,560px); border-radius:12px; line-height:1.45 }
 
 .hud-controls { gap:8px }
+#btn-solver-playback {
+  min-width: 138px;
+  justify-content: center;
+  white-space: nowrap;
+}
+#btn-solver-playback .act-icon svg { fill: currentColor; }
+#btn-solver-playback.running {
+  background: #c83821;
+  color: white;
+  box-shadow: 0 4px #8d2a1a;
+}
+@media (max-width: 540px) {
+  .hud-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(86px, 1.25fr);
+    width: 100%;
+    gap: 6px;
+  }
+  .hud-controls .action-pill {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 5px 1px;
+    font-size: clamp(12px, 3.4vw, 14px);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  #btn-solver-playback { min-width: 0; }
+}
 .modal-card { max-height:90dvh; overflow:auto }
 @media (max-aspect-ratio:1/1) {
  #screen-menu,.overlay-screen.solid { background:transparent; padding:0; justify-content:center }

@@ -79,7 +79,9 @@ class SaigonRushApp {
   private prompt = document.getElementById('lesson-prompt')!;
   private currentLevelIndex = 0;
   private isCustomLabLevel = false;
-  private autoSolveTimer: number | null = null;
+  private autoSolve?: { timer?: number };
+  private btnPlayback = document.getElementById('btn-solver-playback')!;
+  private btnAnalysis = document.getElementById('btn-solver-drawer')!;
   private toastTimer: number | null = null;
   private comboTimer: number | null = null;
   private settingsOpenedFromMenu = false;
@@ -246,23 +248,15 @@ class SaigonRushApp {
       this.elPauseModal.classList.remove('hidden');
     });
 
-    // Solver Drawer
-    document.getElementById('btn-solver-drawer')?.addEventListener('click', () => {
+    this.btnAnalysis.addEventListener('click', () => {
       this.audio.playUiClick();
-      this.elSolverDrawer.classList.toggle('hidden');
-      if (!this.elSolverDrawer.classList.contains('hidden')) {
-        void this.analyzeCurrentStateInDrawer();
-      }
+      this.setAnalysisOpen(this.elSolverDrawer.classList.contains('hidden'));
     });
     document.getElementById('btn-solver-close')?.addEventListener('click', () => {
-      this.stopAutoSolve();
-      this.elSolverDrawer.classList.add('hidden');
+      this.setAnalysisOpen(false);
+      this.btnAnalysis.focus({ preventScroll: true });
     });
-    document.getElementById('btn-solver-analyze')?.addEventListener('click', () => {
-      this.audio.playUiClick();
-      void this.analyzeCurrentStateInDrawer();
-    });
-    document.getElementById('btn-solver-playback')?.addEventListener('click', () => {
+    this.btnPlayback.addEventListener('click', () => {
       this.audio.playUiClick();
       void this.toggleAutoSolvePlayback();
     });
@@ -391,7 +385,7 @@ class SaigonRushApp {
     this.elLevels.classList.toggle('hidden', screen !== 'levels');
     this.elHud.classList.toggle('hidden', screen !== 'gameplay');
     if (screen !== 'gameplay') this.audio.setStreetTheme();
-    this.elSolverDrawer.classList.add('hidden');
+    this.setAnalysisOpen(false);
     this.sceneCtrl.setSceneVisible(screen === 'gameplay');
     this.sceneCtrl.setInputLocked(screen !== 'gameplay');
   }
@@ -526,7 +520,8 @@ class SaigonRushApp {
     this.showScreen('menu');
   }
 
-  private handleVehicleTap(vehicleId: string): void {
+  private handleVehicleTap(vehicleId: string, automatic = false): void {
+    if (!automatic) this.stopAutoSolve();
     if (!this.engine) return;
     const stateBefore = this.engine.getState();
     if (stateBefore.status !== 'playing') return;
@@ -596,6 +591,7 @@ class SaigonRushApp {
     if (state.status !== 'playing') return;
 
     this.audio.playUiClick();
+    this.stopAutoSolve();
     this.btnHint.disabled = true;
     try {
       const hint = await this.solver.findHintAsync(state);
@@ -612,11 +608,22 @@ class SaigonRushApp {
     }
   }
 
+  private setAnalysisOpen(open: boolean): void {
+    this.elSolverDrawer.classList.toggle('hidden', !open);
+    this.btnAnalysis.setAttribute('aria-expanded', String(open));
+    if (open) void this.analyzeCurrentStateInDrawer();
+  }
+
   private async analyzeCurrentStateInDrawer(): Promise<void> {
     if (!this.engine) return;
     const state = this.engine.getState();
-    this.elSolverStats.textContent = 'Đang chạy BFS/Best-First Solver trên Web Worker...';
-    const res = await this.solver.solveStateAsync(state, { maxStates: 60_000, timeoutMs: 2_500 });
+    this.elSolverStats.textContent = 'Đang tìm lời giải…';
+    const res = await this.solver.solveStateAsync(state, { maxStates: 60_000, timeoutMs: 2_500 }).catch(() => null);
+    if (this.engine?.getState() !== state || this.elSolverDrawer.classList.contains('hidden')) return;
+    if (!res) {
+      this.elSolverStats.textContent = 'Không thể phân tích. Hãy mở lại bảng để thử lại.';
+      return;
+    }
     const statusLabel =
       res.status === 'solvable'
         ? '<span style="color:#34d399">' + uiIcon(CircleCheck).outerHTML + ' CÓ LỜI GIẢI</span>'
@@ -633,44 +640,51 @@ class SaigonRushApp {
   }
 
   private async toggleAutoSolvePlayback(): Promise<void> {
-    const btn = document.getElementById('btn-solver-playback')!;
-    if (this.autoSolveTimer !== null) {
+    if (this.autoSolve) return this.stopAutoSolve();
+    const snapshot = this.engine?.getState();
+    if (!snapshot || snapshot.status !== 'playing' || this.lesson) return;
+
+    this.setAnalysisOpen(false);
+    // The same run owns both the pending solver request and its playback timer.
+    const run: { timer?: number } = {};
+    this.autoSolve = run;
+    this.setPlaybackButton(true);
+    const res = await this.solver.solveStateAsync(snapshot, { maxStates: 60_000, timeoutMs: 2_500 }).catch(() => null);
+    if (this.autoSolve !== run) return;
+    if (this.engine?.getState() !== snapshot) return this.stopAutoSolve();
+    if (res?.status !== 'solvable' || !res.solutionMoves.length) {
       this.stopAutoSolve();
-      btn.replaceChildren(uiIcon(Play), 'Auto-Solve');
-      return;
-    }
-    if (!this.engine) return;
-    const snapshot = this.engine.getState();
-    const res = await this.solver.solveStateAsync(snapshot, { maxStates: 60_000, timeoutMs: 2_500 });
-    if (res.status !== 'solvable' || res.solutionMoves.length === 0) {
-      this.showToast('Không có chuỗi lời giải từ trạng thái hiện tại — hãy Undo hoặc Chơi lại!', 2600);
+      this.showToast(res?.status === 'unsolvable'
+        ? 'Không còn lời giải. Hãy lùi một bước hoặc chơi lại.'
+        : 'Chưa tìm được lời giải. Hãy thử lại.', 2600);
       return;
     }
 
-    if (this.engine?.getState() !== snapshot || this.elSolverDrawer.classList.contains('hidden')) return;
     this.playtest.exclude();
-    btn.replaceChildren(uiIcon(Square), 'Dừng');
     const queue = [...res.solutionMoves];
     const stepNext = () => {
-      if (queue.length === 0 || !this.engine || this.engine.getState().status !== 'playing') {
-        this.stopAutoSolve();
-        btn.replaceChildren(uiIcon(Play), 'Auto-Solve');
-        return;
-      }
-      const nextId = queue.shift()!;
-      this.handleVehicleTap(nextId);
-      this.autoSolveTimer = window.setTimeout(stepNext, 620);
+      if (this.autoSolve !== run) return;
+      const nextId = queue.shift();
+      if (!nextId || this.engine?.getState().status !== 'playing') return this.stopAutoSolve();
+      this.handleVehicleTap(nextId, true);
+      if (this.autoSolve === run) run.timer = window.setTimeout(stepNext, 620);
     };
     stepNext();
   }
 
+  private setPlaybackButton(running: boolean): void {
+    this.btnPlayback.classList.toggle('running', running);
+    this.btnPlayback.title = running ? 'Dừng Auto-Solve' : 'Tự động giải từ vị trí hiện tại';
+    this.btnPlayback.querySelector('.act-label')!.textContent = running ? 'Dừng' : 'Auto-Solve';
+    const icon = running ? Square : Play;
+    this.btnPlayback.querySelector('.act-icon')!.replaceChildren(createElement(icon, { width: 20, height: 20 }));
+  }
+
   private stopAutoSolve(): void {
-    if (this.autoSolveTimer !== null) {
-      window.clearTimeout(this.autoSolveTimer);
-      this.autoSolveTimer = null;
-      const btn = document.getElementById('btn-solver-playback');
-      if (btn) btn.replaceChildren(uiIcon(Play), 'Auto-Solve');
-    }
+    if (!this.autoSolve) return;
+    window.clearTimeout(this.autoSolve.timer);
+    this.autoSolve = undefined;
+    this.setPlaybackButton(false);
   }
 
   private syncStreet(): void {
@@ -680,6 +694,8 @@ class SaigonRushApp {
   }
 
   private syncHud(level: LevelData, state: GameState): void {
+    if (state.status !== 'playing') this.setAnalysisOpen(false);
+    else if (!this.elSolverDrawer.classList.contains('hidden')) void this.analyzeCurrentStateInDrawer();
     this.syncStreet();
     this.elHudLevelNum.textContent = this.isCustomLabLevel ? 'CUSTOM' : `MÀN ${level.order}`;
     this.elHudLevelName.textContent = level.name;

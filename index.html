@@ -61,7 +61,7 @@
           </div>
         </div>
         <div class="hud-top-actions">
-          <button class="icon-btn" id="btn-solver-drawer" title="Mở Puzzle Solver & Auto-Solve" aria-label="Puzzle Solver"></button>
+          <button class="icon-btn" id="btn-solver-drawer" title="Phân tích bàn chơi" aria-label="Phân tích bàn chơi" aria-controls="solver-drawer" aria-expanded="false"></button>
           <button class="icon-btn" id="btn-pause" title="Tạm dừng" aria-label="Tạm dừng"></button>
         </div>
       </header>
@@ -90,21 +90,21 @@
             <span class="act-icon"></span>
             <span class="act-label">Chơi lại</span>
           </button>
+          <button class="action-pill" id="btn-solver-playback" title="Tự động giải từ vị trí hiện tại">
+            <span class="act-icon"></span>
+            <span class="act-label">Auto-Solve</span>
+          </button>
         </div>
       </footer>
     </div>
 
-    <!-- SOLVER INSPECTOR DRAWER (P1 Showcase: Live Solver Analysis + Auto-Solve Playback) -->
+    <!-- Solver analysis -->
     <div id="solver-drawer" class="solver-drawer hidden">
       <div class="solver-drawer-head">
-        <strong>Tìm đường đi</strong>
+        <strong>Phân tích bàn chơi</strong>
         <button class="icon-btn sm" id="btn-solver-close" aria-label="Đóng"></button>
       </div>
-      <div id="solver-stats" class="solver-stats">Nhấn phân tích để kiểm tra trạng thái hiện tại bằng thuật toán tìm kiếm đồ thị.</div>
-      <div class="solver-actions">
-        <button class="game-btn secondary sm" id="btn-solver-analyze">Phân tích ngay</button>
-        <button class="game-btn accent sm" id="btn-solver-playback">Auto-Solve</button>
-      </div>
+      <div id="solver-stats" class="solver-stats"></div>
     </div>
 
     <!-- PAUSE & SETTINGS MODAL -->
