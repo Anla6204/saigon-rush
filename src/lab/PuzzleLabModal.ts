@@ -851,14 +851,27 @@ export class PuzzleLabModal {
     }
     click('#lab-library', () => {
       const original = this.sources.get(level)?.original;
-      if (
-        (original
-          ? JSON.stringify(original) !== JSON.stringify(level)
-          : level.vehicles.length || level.obstacles.length) &&
-        !confirm('Bỏ thay đổi chưa lưu và về danh sách?')
-      )
-        return;
-      this.manage();
+      const changed = original
+        ? JSON.stringify(original) !== JSON.stringify(level)
+        : level.vehicles.length || level.obstacles.length;
+      if (!changed) return this.manage();
+
+      const box = document.createElement('dialog');
+      box.className = 'lab-save-sheet lab-confirm';
+      box.setAttribute('aria-labelledby', 'lab-leave-title');
+      box.setAttribute('aria-describedby', 'lab-leave-detail');
+      box.innerHTML = `<form method="dialog">
+        <h2 id="lab-leave-title">Về danh sách màn?</h2>
+        <p id="lab-leave-detail">Nếu quay về danh sách, bạn sẽ mất các thay đổi chưa lưu.</p>
+        <div><button autofocus value="cancel">Ở lại</button>
+          <button class="danger" value="discard">Bỏ thay đổi</button></div>
+      </form>`;
+      document.body.append(box);
+      box.onclose = () => {
+        box.remove();
+        if (box.returnValue === 'discard') this.manage();
+      };
+      box.showModal();
     });
     click('#lab-save', () => {
       const source = this.sources.get(level);
