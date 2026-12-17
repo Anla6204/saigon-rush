@@ -18,7 +18,7 @@ document.getElementById('menu-street')!.innerHTML = streetArt;
 for (const [id, icon] of Object.entries({
   resume: Play, 'solver-playback': Play, 'levels-back': X, 'solver-close': X,
   play: Play, levels: Map, lab: PencilRuler, 'menu-settings': Settings,
-  'solver-drawer': Route, pause: Pause, undo: Undo2, hint: Lightbulb, restart: RotateCcw,
+  'solver-drawer': Route, pause: Pause, 'game-settings': Settings, undo: Undo2, hint: Lightbulb, restart: RotateCcw,
 })) {
   const button = document.getElementById('btn-' + id)!;
   (button.querySelector('.act-icon') ?? button).prepend(createElement(icon, { width: 20, height: 20, 'stroke-width': 2.5 }));
@@ -234,19 +234,23 @@ class SaigonRushApp {
       this.audio.playUiClick();
       this.restartCurrentLevel();
     });
-    document.getElementById('btn-pause')?.addEventListener('click', () => {
+    const openGamePanel = (settings: boolean) => {
+      if (this.engine?.getState().status !== 'playing') return;
       this.audio.playUiClick();
+      this.setAnalysisOpen(false);
       this.stopAutoSolve();
       this.playtest.pause(true);
       this.audio.setStreetTheme();
       this.settingsOpenedFromMenu = false;
-      this.elPauseTitle.textContent = 'Tạm dừng';
-      document.getElementById('btn-resume')!.textContent = 'Tiếp tục';
-      document.getElementById('btn-pause-restart')?.classList.remove('hidden');
-      document.getElementById('btn-pause-menu')?.classList.remove('hidden');
+      this.elPauseTitle.textContent = settings ? 'Cài đặt' : 'Tạm dừng';
+      document.getElementById('btn-resume')!.textContent = settings ? 'Xong' : 'Tiếp tục';
+      document.getElementById('btn-pause-restart')?.classList.toggle('hidden', settings);
+      document.getElementById('btn-pause-menu')?.classList.toggle('hidden', settings);
       this.sceneCtrl.setInputLocked(true);
       this.elPauseModal.classList.remove('hidden');
-    });
+    };
+    document.getElementById('btn-pause')?.addEventListener('click', () => openGamePanel(false));
+    document.getElementById('btn-game-settings')?.addEventListener('click', () => openGamePanel(true));
 
     this.btnAnalysis.addEventListener('click', () => {
       this.audio.playUiClick();
@@ -700,7 +704,9 @@ class SaigonRushApp {
     this.elHudLevelNum.textContent = this.isCustomLabLevel ? 'CUSTOM' : `MÀN ${level.order}`;
     this.elHudLevelName.textContent = level.name;
     const queued = state.garages.reduce((a, g) => a + g.remainingQueue.length, 0);
-    this.elHudRemaining.textContent = queued ? `${state.boardVehicles.length} trên phố · ${queued} trong gara` : `Còn ${state.boardVehicles.length} xe trên phố`;
+    const onStreet = state.boardVehicles.length;
+    this.elHudRemaining.textContent = queued ? `${onStreet} trên phố · ${queued} trong gara` : `Còn ${onStreet} xe trên phố`;
+    this.elHudRemaining.dataset.compact = queued ? `Phố ${onStreet} · Gara ${queued}` : `Còn ${onStreet} xe`;
 
     // Undo button counter
     const undosLeft = this.engine?.getUndosRemaining() ?? 0;

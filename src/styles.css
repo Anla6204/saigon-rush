@@ -359,6 +359,7 @@ html, body {
 }
 
 .hud-level-pill {
+  min-width: 0;
   pointer-events: auto;
   display: flex;
   align-items: center;
@@ -371,6 +372,7 @@ html, body {
 }
 
 .hud-level-num {
+  white-space: nowrap;
   background: var(--primary);
   color: #fff;
   font-weight: 900;
@@ -380,12 +382,16 @@ html, body {
 }
 
 .hud-level-meta {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   line-height: 1.25;
 }
 
 .hud-level-meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 14px;
 }
 
@@ -396,6 +402,7 @@ html, body {
 }
 
 .hud-top-actions {
+  flex-shrink: 0;
   pointer-events: auto;
   display: flex;
   gap: 8px;
@@ -692,6 +699,10 @@ body { font-weight: 500 }
  .loading-status { color:white }
 }
 @media (max-width:480px) {
+ .hud-top { gap:6px }
+ .hud-level-pill { gap:6px; padding:6px }
+ .hud-level-num { padding:6px; font-size:11px }
+ .hud-level-meta span { font-size:11px }
  .action-pill { font-size:13px; padding:10px 9px }
  .hud-level-meta strong { font-size:12px }
  .hud-top-actions { gap:5px }
@@ -699,6 +710,14 @@ body { font-weight: 500 }
  .level-tile { padding:10px 6px }
  .level-tile h3 { font-size:14px }
  .level-stars { font-size:14px; white-space:nowrap }
+}
+@media (max-width: 389px) {
+  .hud-layer { padding-inline: 8px; }
+  .hud-layer:not(.learning) #hud-remaining[data-compact] { font-size: 0; }
+  .hud-layer:not(.learning) #hud-remaining[data-compact]::before {
+    content: attr(data-compact);
+    font-size: 11px;
+  }
 }
 @media (max-height:540px) and (orientation:landscape) {
 
@@ -718,7 +737,7 @@ body { font-weight: 500 }
 
 
 .hud-layer.learning :is(.hud-controls, #btn-solver-drawer),
-.hud-layer.lesson-won #btn-pause { display: none; }
+.hud-layer.lesson-won .hud-top-actions { display: none; }
 #lesson-prompt {
   position: absolute;
   bottom: calc(12px + var(--safe-bottom));
